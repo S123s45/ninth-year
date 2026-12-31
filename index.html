@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2563EB">
+<title>آکادمی هوشمند پایه نهم</title>
+<meta name="description" content="اپلیکیشن آموزشی ۱۰۰٪ آفلاین پایه نهم مطابق کتاب درسی ایران با تمرکز ویژه بر ریاضی، تمرین‌های طبقه‌بندی‌شده، پاسخ تشریحی، نمودارهای برداری، آزمون‌های فصل‌به‌فصل و ابزارهای مطالعه.">
+<meta property="og:title" content="آکادمی هوشمند پایه نهم">
+<meta property="og:description" content="همراه هوشمند و معلم خصوصی آفلاین برای دانش‌آموزان پایه نهم ایران">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#F4F7FC;
+  --surface:#FFFFFF;
+  --surface-2:#EEF2F9;
+  --text:#0F172A;
+  --muted:#475569;
+  --border:#E2E8F0;
+  --blue:#2563EB;
+  --blue-soft:#DBEAFE;
+  --blue-dark:#1D4ED8;
+  --green:#10B981;
+  --green-soft:#D1FAE5;
+  --amber:#F59E0B;
+  --amber-soft:#FEF3C7;
+  --coral:#F43F5E;
+  --coral-soft:#FFE4E6;
+  --indigo:#4F46E5;
+  --indigo-soft:#E0E7FF;
+  --shadow:0 2px 10px rgba(15,23,42,.06);
+  --shadow-lg:0 12px 30px rgba(15,23,42,.14);
+  --radius:16px;
+  --radius-sm:12px;
+  --header-h:58px;
+}
+body.dark{
+  --bg:#0B1120;
+  --surface:#151F32;
+  --surface-2:#1E293B;
+  --text:#F1F5F9;
+  --muted:#94A3B8;
+  --border:#26334D;
+  --blue:#3B82F6;
+  --blue-soft:rgba(59,130,246,.18);
+  --blue-dark:#60A5FA;
+  --green:#10B981;
+  --green-soft:rgba(16,185,129,.18);
+  --amber:#F59E0B;
+  --amber-soft:rgba(245,158,11,.18);
+  --coral:#FB7185;
+  --coral-soft:rgba(244,63,94,.18);
+  --indigo:#818CF8;
+  --indigo-soft:rgba(99,102,241,.2);
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+  --shadow-lg:0 12px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:"Vazirmatn","IRANSans","Tahoma","Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.75;
+  font-size:15px;
+  overflow-x:hidden;
+  transition:background .2s ease,color .2s ease;
+}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+a{color:var(--blue);text-decoration:none}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+.mono{font-family:ui-monospace,Consolas,Menlo,monospace;direction:ltr;unicode-bidi:embed}
+.num{font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+/* Header */
+.app-header{
+  position:sticky;top:0;z-index:40;height:var(--header-h);
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;gap:8px;box-shadow:0 1px 6px rgba(15,23,42,.04);
+}
+.hdr-right,.hdr-left{display:flex;align-items:center;gap:6px;min-width:0}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;display:inline-flex;
+  align-items:center;justify-content:center;color:var(--text);
+  background:var(--surface-2);border:1px solid transparent;transition:transform .12s,background .15s;
+}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:20px;height:20px;display:block}
+.app-title{
+  font-size:16px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;user-select:none;padding:4px 2px;
+  cursor:pointer;color:var(--text);
+}
+.app-title span{color:var(--blue)}
+.coin-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--amber-soft);color:#B45309;font-weight:800;
+  padding:5px 10px;border-radius:99px;font-size:13px;white-space:nowrap;
+}
+body.dark .coin-pill{color:#FCD34D}
+
+/* Main */
+.app-main{max-width:860px;margin:0 auto;padding:16px 14px 88px}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+  margin-bottom:14px;
+}
+.card-title{font-size:16px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;
+  transition:transform .12s,opacity .15s,background .15s;
+  border:1px solid transparent;line-height:1.3;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{opacity:.94}
+.btn-green{background:var(--green);color:#fff}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-indigo{background:var(--indigo);color:#fff}
+.btn-soft{background:var(--surface-2);color:var(--text);border-color:var(--border)}
+.btn-outline{background:transparent;color:var(--blue);border-color:var(--blue)}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn-block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Home Hero */
+.hero-greeting{
+  background:linear-gradient(135deg,#2563EB 0%,#1D4ED8 55%,#4F46E5 100%);
+  color:#fff;border-radius:20px;padding:20px 18px;margin-bottom:14px;
+  box-shadow:0 8px 24px rgba(37,99,235,.22);position:relative;overflow:hidden;
+}
+.hero-greeting h1{margin:0 0 6px;font-size:20px;font-weight:900}
+.hero-greeting p{margin:0;font-size:14px;opacity:.93}
+.hero-deco{position:absolute;left:-24px;bottom:-28px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1)}
+.stats-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:12px 8px;text-align:center;box-shadow:var(--shadow);
+}
+.stat-val{font-size:20px;font-weight:900;line-height:1.2}
+.stat-lbl{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:600}
+.continue-card{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--surface);border:1.5px solid var(--blue);
+  border-radius:16px;padding:15px;margin-bottom:16px;cursor:pointer;
+  box-shadow:var(--shadow);
+}
+.continue-card:active{transform:scale(.99)}
+.continue-icon{
+  width:46px;height:46px;border-radius:13px;background:var(--blue-soft);
+  color:var(--blue);display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.math-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:480px){.math-grid{grid-template-columns:1fr}}
+.ch-tile{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:13px 14px;display:flex;flex-direction:column;gap:8px;
+  box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,border-color .15s;
+}
+.ch-tile:hover{border-color:var(--blue)}
+.ch-tile:active{transform:scale(.98)}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch-num{
+  width:30px;height:30px;border-radius:9px;background:var(--blue-soft);
+  color:var(--blue);font-weight:900;font-size:14px;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0;
+}
+.ch-name{font-weight:800;font-size:14.5px;flex:1}
+.prog-bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:99px;transition:width .25s ease}
+.ch-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+/* Drawer */
+.drawer-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:60;
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);
+  background:var(--surface);z-index:70;transform:translateX(102%);
+  transition:transform .24s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;box-shadow:var(--shadow-lg);
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.drawer-body{flex:1;overflow-y:auto;padding:10px 10px 26px}
+.drawer-sec-lbl{
+  font-size:11.5px;font-weight:800;color:var(--muted);
+  padding:10px 8px 4px;letter-spacing:.2px;
+}
+.acc-item{border:1px solid var(--border);border-radius:12px;margin-bottom:6px;overflow:hidden;background:var(--surface)}
+.acc-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;font-weight:800;font-size:14px;text-align:right;
+  background:var(--surface);gap:8px;
+}
+.acc-head .arrow{transition:transform .2s;font-size:12px;color:var(--muted)}
+.acc-item.open .acc-head .arrow{transform:rotate(180deg)}
+.acc-item.open .acc-head{background:var(--surface-2)}
+.acc-panel{display:none;border-top:1px solid var(--border);padding:6px 8px;background:var(--bg)}
+.acc-item.open .acc-panel{display:block}
+.acc-ch-title{font-size:12.5px;font-weight:800;color:var(--blue);padding:6px 6px 2px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.acc-ch-actions{display:flex;gap:4px}
+.mini-chip{
+  font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+  background:var(--blue-soft);color:var(--blue);
+}
+.mini-chip.exam{background:var(--amber-soft);color:#B45309}
+body.dark .mini-chip.exam{color:#FCD34D}
+.acc-lesson-btn{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  padding:6px 8px;border-radius:8px;font-size:13px;text-align:right;color:var(--text);
+}
+.acc-lesson-btn:hover,.acc-lesson-btn:active{background:var(--surface-2)}
+.acc-lesson-btn .done-dot{color:var(--green);font-weight:900;font-size:12px}
+.drawer-link{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  padding:10px 12px;border-radius:11px;font-size:14px;font-weight:700;
+  color:var(--text);text-align:right;margin-bottom:3px;
+}
+.drawer-link:hover,.drawer-link:active{background:var(--surface-2)}
+.drawer-link .dl-main{display:flex;align-items:center;gap:9px}
+.badge-count{
+  background:var(--coral);color:#fff;font-size:11px;font-weight:800;
+  padding:1px 7px;border-radius:99px;min-width:20px;text-align:center;
+}
+
+/* Lesson View */
+.breadcrumb{font-size:12.5px;color:var(--muted);margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.tutor-box{
+  background:var(--indigo-soft);border-right:4px solid var(--indigo);
+  border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;
+}
+.tutor-box strong{color:var(--indigo)}
+.lesson-sec{
+  background:var(--surface);border:1px solid var(--border);border-radius:15px;
+  padding:15px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.lesson-sec h3{margin:0 0 8px;font-size:15.5px;font-weight:800;color:var(--blue)}
+.rule-box{
+  background:var(--blue-soft);border:1px solid rgba(37,99,235,.25);
+  border-radius:12px;padding:11px 13px;margin:10px 0;font-weight:700;font-size:14px;
+}
+.example-box{
+  background:var(--surface-2);border-right:3px solid var(--green);
+  border-radius:10px;padding:10px 13px;margin:10px 0;font-size:14px;
+}
+.simple-btn{
+  display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+  background:var(--amber-soft);color:#92400E;font-weight:800;font-size:13px;
+  padding:7px 12px;border-radius:10px;border:1px dashed var(--amber);
+}
+body.dark .simple-btn{color:#FCD34D}
+.simple-box{
+  margin-top:8px;background:var(--amber-soft);border-radius:11px;
+  padding:11px 13px;font-size:13.8px;color:var(--text);
+  border-right:3px solid var(--amber);
+}
+.svg-wrap{
+  background:#fff;border:1px solid var(--border);border-radius:14px;
+  padding:10px;margin:12px 0;text-align:center;overflow-x:auto;
+}
+body.dark .svg-wrap{background:#F8FAFC}
+.svg-wrap svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.svg-caption{font-size:12px;color:#475569;margin-top:6px;font-weight:700}
+
+/* Practice & Tier Badges */
+.tier-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tier-tab{
+  padding:7px 12px;border-radius:99px;font-size:13px;font-weight:800;
+  border:1.5px solid var(--border);background:var(--surface);color:var(--muted);
+}
+.tier-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tier-tab.green.active{background:var(--green);border-color:var(--green)}
+.tier-tab.amber.active{background:var(--amber);border-color:var(--amber)}
+.tier-badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;
+  font-weight:800;padding:3px 9px;border-radius:99px;
+}
+.tier-green{background:var(--green-soft);color:#065F46}
+.tier-blue{background:var(--blue-soft);color:#1E40AF}
+.tier-gold{background:var(--amber-soft);color:#92400E}
+body.dark .tier-green{color:#6EE7B7}
+body.dark .tier-blue{color:#93C5FD}
+body.dark .tier-gold{color:#FCD34D}
+
+.q-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.q-stem{font-size:15px;font-weight:700;margin:8px 0 12px;line-height:1.8}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:520px){.opts-grid{grid-template-columns:1fr}}
+.opt-btn{
+  border:1.5px solid var(--border);background:var(--surface-2);
+  border-radius:12px;padding:11px 12px;text-align:right;font-weight:700;
+  font-size:14px;display:flex;align-items:center;gap:8px;transition:all .15s;
+}
+.opt-btn:hover{border-color:var(--blue)}
+.opt-btn.correct{background:var(--green-soft);border-color:var(--green);color:#065F46}
+.opt-btn.wrong{background:var(--coral-soft);border-color:var(--coral);color:#9F1239}
+body.dark .opt-btn.correct{color:#6EE7B7}
+body.dark .opt-btn.wrong{color:#FDA4AF}
+.opt-idx{
+  width:24px;height:24px;border-radius:7px;background:var(--surface);
+  font-size:12px;font-weight:800;display:inline-flex;align-items:center;
+  justify-content:center;flex-shrink:0;border:1px solid var(--border);
+}
+.feedback-box{margin-top:10px;border-radius:12px;padding:11px 13px;font-size:14px}
+.feedback-box.ok{background:var(--green-soft);border-right:4px solid var(--green)}
+.feedback-box.err{background:var(--coral-soft);border-right:4px solid var(--coral)}
+.sol-box{
+  margin-top:8px;padding:10px 12px;border-radius:10px;
+  background:var(--surface-2);font-size:13.5px;border:1px solid var(--border);
+}
+
+/* Forms & Inputs */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13px;font-weight:800;margin-bottom:5px;color:var(--muted)}
+.input,textarea,select{
+  width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text);outline:none;transition:border-color .15s;
+}
+.input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:82px;line-height:1.65}
+
+/* Photo slot & Video cards */
+.photo-preview{max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--border);margin-top:10px;cursor:pointer;display:block}
+.video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+@media(max-width:560px){.video-grid{grid-template-columns:1fr}}
+.vid-card{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:12px;
+  padding:11px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;
+}
+.vid-card:active{transform:scale(.98)}
+.vid-card .vic{font-size:22px;display:block;margin-bottom:4px}
+
+/* Flashcard */
+.flash-stage{perspective:900px;margin:12px 0}
+.flash-card{
+  background:var(--surface);border:2px solid var(--blue);border-radius:20px;
+  min-height:190px;padding:24px 18px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  box-shadow:var(--shadow);transition:transform .16s ease,border-color .16s;
+}
+.flash-card.flipped{border-color:var(--green);background:var(--green-soft)}
+.flash-card:active{transform:scale(.985)}
+
+/* Pomodoro */
+.pomo-ring-wrap{width:210px;height:210px;margin:14px auto;position:relative;display:flex;align-items:center;justify-content:center}
+.pomo-time{font-size:40px;font-weight:900;position:absolute;font-variant-numeric:tabular-nums}
+
+/* FAB Scratchpad */
+.fab{
+  position:fixed;bottom:18px;left:18px;z-index:45;
+  width:52px;height:52px;border-radius:16px;background:var(--indigo);
+  color:#fff;box-shadow:0 8px 22px rgba(79,70,229,.35);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.fab:active{transform:scale(.94)}
+
+/* Modals */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:90;
+  display:none;align-items:center;justify-content:center;padding:14px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  width:min(540px,100%);max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.modal.wide{width:min(700px,100%)}
+.modal-head{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;font-weight:800;
+}
+.modal-body{padding:14px 16px;overflow-y:auto;flex:1}
+.scratch-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.color-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
+.color-dot.active{border-color:var(--blue);transform:scale(1.12)}
+#scratchCanvas{
+  width:100%;height:340px;background:#FFFFFF;border:1.5px solid var(--border);
+  border-radius:12px;touch-action:none;display:block;cursor:crosshair;
+}
+#scratchCanvas.grid-bg{
+  background-image:linear-gradient(to right,#E2E8F0 1px,transparent 1px),linear-gradient(to bottom,#E2E8F0 1px,transparent 1px);
+  background-size:24px 24px;
+}
+
+/* Confetti & Toast */
+#confettiLayer{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
+.conf-piece{
+  position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;
+  animation:confFall 1.35s ease-out forwards;
+}
+@keyframes confFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(560deg);opacity:0}
+}
+#toast{
+  position:fixed;bottom:22px;right:50%;transform:translateX(50%) translateY(20px);
+  background:#0F172A;color:#fff;padding:10px 18px;border-radius:99px;
+  font-size:13.5px;font-weight:700;z-index:130;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;box-shadow:var(--shadow-lg);max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+
+/* Utility Helpers */
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gap-8{display:flex;flex-direction:column;gap:8px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.pill-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.exam-timer{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 11px;
+  border-radius:99px;background:var(--coral-soft);color:var(--coral);
+  font-weight:900;font-size:13.5px;font-variant-numeric:tabular-nums;
+}
+.announce-bar{
+  background:var(--amber-soft);border:1px solid rgba(245,158,11,.4);
+  border-radius:12px;padding:10px 13px;margin-bottom:12px;font-size:13.5px;font-weight:700;
+}
+.score-circle{
+  width:116px;height:116px;border-radius:50%;margin:8px auto 12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--blue-soft);border:4px solid var(--blue);font-weight:900;
+}
+.score-circle .big{font-size:32px;line-height:1.1;color:var(--blue)}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-btn{
+  padding:11px 10px;border-radius:11px;border:1.5px solid var(--border);
+  background:var(--surface-2);font-weight:700;font-size:13.5px;text-align:center;
+}
+.match-btn.sel{border-color:var(--blue);background:var(--blue-soft)}
+.match-btn.done{border-color:var(--green);background:var(--green-soft);opacity:.65;pointer-events:none}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="hdr-right">
+    <button class="icon-btn" id="menuBtn" aria-label="منو">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="app-title" id="appTitleTap">آکادمی هوشمند <span>پایه نهم</span></div>
+  </div>
+  <div class="hdr-left">
+    <span class="coin-pill num" id="hdrCoins">🪙 ۰</span>
+    <button class="icon-btn" id="soundBtn" title="صدا">🔊</button>
+    <button class="icon-btn" id="themeBtn" title="حالت شب">🌙</button>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-label="فهرست دروس">
+  <div class="drawer-head">
+    <strong>فهرست دروس و ابزارها</strong>
+    <button class="icon-btn" id="closeDrawerBtn" aria-label="بستن">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<main class="app-main" id="appMain"></main>
+
+<button class="fab hidden" id="scratchFab" title="تخته چرک‌نویس جادویی">✏️</button>
+
+<!-- Scratchpad Modal -->
+<div class="modal-backdrop" id="scratchModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span>✏️ تخته چرک‌نویس جادویی</span>
+      <button class="icon-btn" onclick="closeModal('scratchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="scratch-toolbar">
+        <button class="color-dot active" data-sc="#0F172A" style="background:#0F172A"></button>
+        <button class="color-dot" data-sc="#2563EB" style="background:#2563EB"></button>
+        <button class="color-dot" data-sc="#F43F5E" style="background:#F43F5E"></button>
+        <button class="color-dot" data-sc="#10B981" style="background:#10B981"></button>
+        <button class="btn btn-soft btn-sm" id="scGridBtn">شبکه شطرنجی</button>
+        <button class="btn btn-soft btn-sm" id="scUndoBtn">↩ برگرد</button>
+        <button class="btn btn-coral btn-sm" id="scClearBtn">پاک کردن</button>
+      </div>
+      <canvas id="scratchCanvas" class="grid-bg"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Zoom Modal -->
+<div class="modal-backdrop" id="photoModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span>عکس صفحه کتاب درسی</span>
+      <button class="icon-btn" onclick="closeModal('photoModal')">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center">
+      <img id="photoModalImg" src="" alt="تصویر کتاب" style="max-width:100%;border-radius:12px">
+    </div>
+  </div>
+</div>
+
+<!-- Hidden 5-Tap PIN Modal -->
+<div class="modal-backdrop" id="secretPinModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span>کد دسترسی</span>
+      <button class="icon-btn" onclick="closeModal('secretPinModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>رمز چهار رقمی را وارد کنید</label>
+        <input class="input ltr" type="password" inputmode="numeric" id="secretPinInput" placeholder="••••">
+      </div>
+      <button class="btn btn-primary btn-block" id="secretPinSubmit">تأیید و ورود</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden 5-Tap Studio Modal -->
+<div class="modal-backdrop" id="secretModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span>تنظیمات انتشار، منبع آنلاین و محتوا</span>
+      <button class="icon-btn" onclick="closeModal('secretModal')">✕</button>
+    </div>
+    <div class="modal-body" id="secretModalBody"></div>
+  </div>
+</div>
+
+<div id="confettiLayer"></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var APP_VERSION = '1.0.0';
+var STORAGE_KEY = 'smart_academy_9_state_v1';
+
+/* ---------- Helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function safeUrl(u){
+  if(!u) return '';
+  var t = String(u).trim();
+  if(/^https?:\/\//i.test(t)) return t;
+  return '';
+}
+var FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function faNum(v){
+  return String(v).replace(/\d/g, function(d){ return FA_DIGITS[Number(d)]; });
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+function toast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+function openModal(id){ $(id).classList.add('open'); }
+function closeModal(id){ $(id).classList.remove('open'); }
+window.openModal = openModal;
+window.closeModal = closeModal;
+
+function compareSemver(a, b){
+  var pa = String(a || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
+  var pb = String(b || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
+  for(var i=0;i<3;i++){
+    if((pa[i]||0) > (pb[i]||0)) return 1;
+    if((pa[i]||0) < (pb[i]||0)) return -1;
+  }
+  return 0;
+}
+
+/* ---------- Encouraging Messages ---------- */
+var PRAISE = [
+  'آفرین! دقیق و عالی حل کردی 🌟',
+  'ایول! مثل یک استاد واقعی جلو میری 🚀',
+  'محشر بود! ذهنت فوق‌العاده کار می‌کنه 🎯',
+  'باریکلا! یک قدم دیگه به نمره ۲۰ نزدیک‌تر شدی 🏆',
+  'درست زدی! همین پشتکار تو رو موفق می‌کنه ✨',
+  'عالی بود شاگرد پرتلاش من! 👏'
+];
+function randPraise(){ return PRAISE[Math.floor(Math.random()*PRAISE.length)]; }
+
+/* ---------- Audio Chime (Zero files) ---------- */
+var audioCtx = null;
+function playTone(type){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    var now = audioCtx.currentTime;
+    var freqs = type === 'ok' ? [523.25, 659.25, 783.99] : (type === 'done' ? [523.25,659.25,783.99,1046.5] : [260, 210]);
+    freqs.forEach(function(f, idx){
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type === 'err' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.08, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.3);
+    });
+  }catch(e){}
+}
+
+/* ---------- Confetti Burst ---------- */
+function celebrate(){
+  var layer = $('confettiLayer');
+  var colors = ['#2563EB','#10B981','#F59E0B','#F43F5E','#8B5CF6','#06B6D4'];
+  for(var i=0;i<26;i++){
+    var p = document.createElement('div');
+    p.className = 'conf-piece';
+    p.style.left = (Math.random()*96 + 2) + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random()*0.22) + 's';
+    p.style.animationDuration = (1.05 + Math.random()*0.6) + 's';
+    layer.appendChild(p);
+    (function(node){
+      setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); }, 1800);
+    })(p);
+  }
+}
+
+/* ---------- IndexedDB Photo Store (with localStorage fallback) ---------- */
+var photoDB = null;
+function initPhotoDB(cb){
+  if(!window.indexedDB){ cb && cb(); return; }
+  try{
+    var req = indexedDB.open('smart_academy_photos_v1', 1);
+    req.onupgradeneeded = function(e){
+      var db = e.target.result;
+      if(!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+    };
+    req.onsuccess = function(e){ photoDB = e.target.result; cb && cb(); };
+    req.onerror = function(){ cb && cb(); };
+  }catch(e){ cb && cb(); }
+}
+function saveLessonPhoto(lessonKey, dataUrl, cb){
+  if(photoDB){
+    try{
+      var tx = photoDB.transaction('photos','readwrite');
+      tx.objectStore('photos').put(dataUrl, lessonKey);
+      tx.oncomplete = function(){ cb && cb(true); };
+      tx.onerror = function(){ cb && cb(false); };
+      return;
+    }catch(e){}
+  }
+  try{
+    localStorage.setItem('sa_photo_' + lessonKey, dataUrl);
+    cb && cb(true);
+  }catch(e){ cb && cb(false); }
+}
+function getLessonPhoto(lessonKey, cb){
+  if(photoDB){
+    try{
+      var tx = photoDB.transaction('photos','readonly');
+      var req = tx.objectStore('photos').get(lessonKey);
+      req.onsuccess = function(){ cb(req.result || null); };
+      req.onerror = function(){ cb(null); };
+      return;
+    }catch(e){}
+  }
+  try{ cb(localStorage.getItem('sa_photo_' + lessonKey)); }catch(e){ cb(null); }
+}
+function deleteLessonPhoto(lessonKey, cb){
+  if(photoDB){
+    try{
+      var tx = photoDB.transaction('photos','readwrite');
+      tx.objectStore('photos').delete(lessonKey);
+      tx.oncomplete = function(){ cb && cb(); };
+      return;
+    }catch(e){}
+  }
+  try{ localStorage.removeItem('sa_photo_' + lessonKey); }catch(e){}
+  cb && cb();
+}
+
+/* ---------- Persistent State ---------- */
+function defaultState(){
+  return {
+    studentName: 'شاگرد پرتلاش',
+    theme: 'light',
+    sound: true,
+    coins: 20,
+    streak: 1,
+    lastActiveDate: todayStr(),
+    lastLessonRef: { subj:'math', ch:0, l:0 },
+    completedLessons: {},
+    solvedExercises: {},
+    wrongBank: {},
+    bookmarks: {},
+    notes: {},
+    examHistory: [],
+    flashMastered: {},
+    pin: '1234',
+    otaConfig: {
+      jsonBinUrl: '',
+      masterKey: '',
+      githubUrl: '',
+      latestVersion: APP_VERSION,
+      changelog: ''
+    },
+    customContent: {
+      lessons: [],
+      exercises: [],
+      links: {},
+      announcements: []
+    }
+  };
+}
+var state = loadState();
+function loadState(){
+  var def = defaultState();
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return def;
+    var parsed = JSON.parse(raw);
+    for(var k in def){
+      if(parsed[k] === undefined) parsed[k] = def[k];
+    }
+    if(!parsed.otaConfig) parsed.otaConfig = def.otaConfig;
+    if(!parsed.customContent) parsed.customContent = def.customContent;
+    if(!parsed.customContent.lessons) parsed.customContent.lessons = [];
+    if(!parsed.customContent.exercises) parsed.customContent.exercises = [];
+    if(!parsed.customContent.links) parsed.customContent.links = {};
+    if(!parsed.customContent.announcements) parsed.customContent.announcements = [];
+    return parsed;
+  }catch(e){ return def; }
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  updateHeaderUI();
+}
+function updateStreak(){
+  var t = todayStr();
+  if(state.lastActiveDate !== t){
+    var last = new Date(state.lastActiveDate);
+    var now = new Date(t);
+    var diff = Math.round((now - last) / 86400000);
+    if(diff === 1) state.streak = (state.streak || 1) + 1;
+    else if(diff > 1) state.streak = 1;
+    state.lastActiveDate = t;
+    saveState();
+  }
+}
+function addCoins(n){
+  state.coins = (state.coins || 0) + n;
+  saveState();
+}
+
+/* ---------- Authentic Educational SVG Diagrams ---------- */
+var SVGS = {
+  setsVenn: {
+    cap: 'نمودار ون اشتراک (A ∩ B)، اجتماع (A ∪ B) و تفاضل (A − B)',
+    svg: '<svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="6" y="6" width="348" height="158" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>'
+      + '<circle cx="140" cy="88" r="56" fill="#DBEAFE" fill-opacity="0.8" stroke="#2563EB" stroke-width="2.5"/>'
+      + '<circle cx="220" cy="88" r="56" fill="#D1FAE5" fill-opacity="0.8" stroke="#10B981" stroke-width="2.5"/>'
+      + '<text x="108" y="83" font-size="14" font-weight="bold" fill="#1E40AF" text-anchor="middle">A − B</text>'
+      + '<text x="108" y="102" font-size="12" fill="#1E3A8A" text-anchor="middle">۱ ، ۲</text>'
+      + '<text x="180" y="83" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="middle">A ∩ B</text>'
+      + '<text x="180" y="102" font-size="12" fill="#0F172A" text-anchor="middle">۳ ، ۴</text>'
+      + '<text x="252" y="83" font-size="14" font-weight="bold" fill="#065F46" text-anchor="middle">B − A</text>'
+      + '<text x="252" y="102" font-size="12" fill="#065F46" text-anchor="middle">۵ ، ۶</text>'
+      + '<text x="112" y="27" font-size="14" font-weight="bold" fill="#2563EB">مجموعه A</text>'
+      + '<text x="220" y="27" font-size="14" font-weight="bold" fill="#10B981">مجموعه B</text>'
+      + '<text x="180" y="156" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">A ∪ B = { ۱، ۲، ۳، ۴، ۵، ۶ }</text></svg>'
+  },
+  setsSubset: {
+    cap: 'زیرمجموعه بودن (A ⊆ B) و مجموعه مرجع',
+    svg: '<svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="8" y="8" width="344" height="139" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>'
+      + '<text x="24" y="28" font-size="12" font-weight="bold" fill="#475569">U (مجموعه مرجع)</text>'
+      + '<ellipse cx="180" cy="84" rx="122" ry="52" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>'
+      + '<text x="86" y="70" font-size="14" font-weight="bold" fill="#1D4ED8">B</text>'
+      + '<ellipse cx="205" cy="86" rx="64" ry="34" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>'
+      + '<text x="205" y="91" font-size="13" font-weight="bold" fill="#92400E" text-anchor="middle">A ⊆ B</text>'
+      + '<text x="180" y="142" font-size="11.5" font-weight="bold" fill="#1E293B" text-anchor="middle">هر عضو A عضو B هم هست ← A ∩ B = A و A ∪ B = B</text></svg>'
+  },
+  numberLine: {
+    cap: 'محور اعداد حقیقی (گویا و گنگ در کنار هم محور را پر می‌کنند)',
+    svg: '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="130" rx="12" fill="#F8FAFC"/>'
+      + '<line x1="20" y1="68" x2="340" y2="68" stroke="#0F172A" stroke-width="2.5"/>'
+      + '<polygon points="344,68 334,62 334,74" fill="#0F172A"/>'
+      + '<polygon points="16,68 26,62 26,74" fill="#0F172A"/>'
+      + '<g font-size="12" font-weight="bold" text-anchor="middle">'
+      + '<line x1="60" y1="60" x2="60" y2="76" stroke="#334155" stroke-width="2"/><text x="60" y="93">-2</text>'
+      + '<line x1="120" y1="60" x2="120" y2="76" stroke="#334155" stroke-width="2"/><text x="120" y="93">-1</text>'
+      + '<line x1="180" y1="58" x2="180" y2="78" stroke="#2563EB" stroke-width="2.5"/><text x="180" y="93" fill="#2563EB">0</text>'
+      + '<line x1="240" y1="60" x2="240" y2="76" stroke="#334155" stroke-width="2"/><text x="240" y="93">1</text>'
+      + '<line x1="300" y1="60" x2="300" y2="76" stroke="#334155" stroke-width="2"/><text x="300" y="93">2</text>'
+      + '<circle cx="265" cy="68" r="5" fill="#F43F5E"/><text x="265" y="42" fill="#F43F5E">√2 ≈ 1.41</text>'
+      + '<line x1="265" y1="47" x2="265" y2="62" stroke="#F43F5E" stroke-dasharray="3,2"/>'
+      + '<circle cx="76" cy="68" r="5" fill="#10B981"/><text x="76" y="42" fill="#065F46">-√3 ≈ -1.73</text>'
+      + '<line x1="76" y1="47" x2="76" y2="62" stroke="#10B981" stroke-dasharray="3,2"/>'
+      + '<text x="180" y="118" font-size="11.5" fill="#475569">ℝ = ℚ (گویا) ∪ ℚ′ (گنگ)</text></g></svg>'
+  },
+  intervalOpenClosed: {
+    cap: 'نمایش بازه نیمه‌باز [a , b) روی محور',
+    svg: '<svg viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="110" rx="12" fill="#F8FAFC"/>'
+      + '<line x1="28" y1="56" x2="332" y2="56" stroke="#94A3B8" stroke-width="2"/>'
+      + '<line x1="115" y1="56" x2="255" y2="56" stroke="#2563EB" stroke-width="6"/>'
+      + '<circle cx="115" cy="56" r="7" fill="#2563EB"/>'
+      + '<circle cx="255" cy="56" r="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>'
+      + '<text x="115" y="36" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">a = −۱ (شامل)</text>'
+      + '<text x="255" y="36" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">b = ۳ (غیرشامل)</text>'
+      + '<text x="185" y="88" font-size="12.5" font-weight="bold" fill="#0F172A" text-anchor="middle">{ x ∈ ℝ | −۱ ≤ x &lt; ۳ }  =  [−۱ , ۳)</text></svg>'
+  },
+  geoParallel: {
+    cap: 'دو خط موازی (d₁ ∥ d₂) و خط مورب — زاویه‌های متبادل و متوافق برابرند',
+    svg: '<svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="160" rx="12" fill="#F8FAFC"/>'
+      + '<line x1="30" y1="50" x2="330" y2="50" stroke="#2563EB" stroke-width="3"/>'
+      + '<line x1="30" y1="115" x2="330" y2="115" stroke="#2563EB" stroke-width="3"/>'
+      + '<line x1="110" y1="18" x2="255" y2="148" stroke="#F43F5E" stroke-width="2.5"/>'
+      + '<path d="M168 50 A22 22 0 0 1 157 68" fill="none" stroke="#10B981" stroke-width="2.5"/>'
+      + '<path d="M196 115 A22 22 0 0 1 207 97" fill="none" stroke="#10B981" stroke-width="2.5"/>'
+      + '<text x="42" y="42" font-size="12" font-weight="bold" fill="#1D4ED8">d₁</text>'
+      + '<text x="42" y="107" font-size="12" font-weight="bold" fill="#1D4ED8">d₂</text>'
+      + '<text x="178" y="68" font-size="12" font-weight="bold" fill="#065F46">α</text>'
+      + '<text x="182" y="103" font-size="12" font-weight="bold" fill="#065F46">α</text>'
+      + '<text x="180" y="150" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">زاویه‌های متبادل داخلی با هم برابرند (α = α)</text></svg>'
+  },
+  geoThales: {
+    cap: 'قضیه تالس: خط موازی با قاعده، اضلاع را به یک نسبت تقسیم می‌کند',
+    svg: '<svg viewBox="0 0 360 165" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="165" rx="12" fill="#F8FAFC"/>'
+      + '<polygon points="180,22 70,136 290,136" fill="#DBEAFE" fill-opacity="0.5" stroke="#2563EB" stroke-width="2.5"/>'
+      + '<line x1="125" y1="79" x2="235" y2="79" stroke="#F43F5E" stroke-width="3"/>'
+      + '<text x="180" y="16" font-size="13" font-weight="bold" fill="#1E40AF" text-anchor="middle">A</text>'
+      + '<text x="58" y="140" font-size="13" font-weight="bold" fill="#1E40AF">B</text>'
+      + '<text x="295" y="140" font-size="13" font-weight="bold" fill="#1E40AF">C</text>'
+      + '<text x="108" y="81" font-size="12" font-weight="bold" fill="#BE123C">D</text>'
+      + '<text x="242" y="81" font-size="12" font-weight="bold" fill="#BE123C">E</text>'
+      + '<text x="180" y="156" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">DE ∥ BC  ⇒  AD / AB = AE / AC = DE / BC</text></svg>'
+  },
+  powersSquare: {
+    cap: 'تفسیر هندسی توان دو (مساحت مربع) و ریشه دوم (ضلع مربع)',
+    svg: '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="150" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="55" y="25" width="90" height="90" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>'
+      + '<line x1="85" y1="25" x2="85" y2="115" stroke="#93C5FD"/><line x1="115" y1="25" x2="115" y2="115" stroke="#93C5FD"/>'
+      + '<line x1="55" y1="55" x2="145" y2="55" stroke="#93C5FD"/><line x1="55" y1="85" x2="145" y2="85" stroke="#93C5FD"/>'
+      + '<text x="100" y="133" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">ضلع = ۳ = √۹</text>'
+      + '<text x="100" y="75" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="middle">۳² = ۹</text>'
+      + '<rect x="200" y="32" width="126" height="76" rx="12" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="263" y="60" font-size="12.5" font-weight="bold" fill="#065F46" text-anchor="middle">aᵐ × aⁿ = aᵐ⁺ⁿ</text>'
+      + '<text x="263" y="84" font-size="12.5" font-weight="bold" fill="#065F46" text-anchor="middle">aᵐ ÷ aⁿ = aᵐ⁻ⁿ</text></svg>'
+  },
+  algebraArea: {
+    cap: 'اثبات تصویری اتحاد مربع دوجمله‌ای: (a + b)² = a² + 2ab + b²',
+    svg: '<svg viewBox="0 0 360 175" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="175" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="105" y="20" width="90" height="90" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<rect x="195" y="20" width="50" height="90" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<rect x="105" y="110" width="90" height="50" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<rect x="195" y="110" width="50" height="50" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<g font-size="13" font-weight="bold" text-anchor="middle" fill="#0F172A">'
+      + '<text x="150" y="70">a²</text><text x="220" y="70">ab</text>'
+      + '<text x="150" y="140">ab</text><text x="220" y="140">b²</text>'
+      + '<text x="150" y="14" font-size="12" fill="#1D4ED8">a</text><text x="220" y="14" font-size="12" fill="#065F46">b</text>'
+      + '<text x="92" y="69" font-size="12" fill="#1D4ED8">a</text><text x="92" y="139" font-size="12" fill="#065F46">b</text></g></svg>'
+  },
+  algebraDiff: {
+    cap: 'اتحاد مزدوج: (a − b)(a + b) = a² − b²',
+    svg: '<svg viewBox="0 0 360 135" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="135" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="42" y="22" width="90" height="90" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<rect x="96" y="22" width="36" height="36" fill="#FFE4E6" stroke="#F43F5E" stroke-width="2" stroke-dasharray="4,2"/>'
+      + '<text x="72" y="76" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">a² − b²</text>'
+      + '<text x="114" y="45" font-size="11" font-weight="bold" fill="#BE123C" text-anchor="middle">b²</text>'
+      + '<text x="165" y="70" font-size="22" font-weight="bold" fill="#475569">=</text>'
+      + '<rect x="195" y="42" width="128" height="48" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="259" y="71" font-size="13" font-weight="bold" fill="#065F46" text-anchor="middle">(a + b)(a − b)</text></svg>'
+  },
+  lineGraph: {
+    cap: 'نمودار خط y = 2x − 1 با شیب (m = 2) و عرض از مبدأ (b = −1)',
+    svg: '<svg viewBox="0 0 360 175" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="175" rx="12" fill="#F8FAFC"/>'
+      + '<g stroke="#E2E8F0" stroke-width="1">'
+      + '<line x1="120" y1="15" x2="120" y2="160"/><line x1="150" y1="15" x2="150" y2="160"/>'
+      + '<line x1="210" y1="15" x2="210" y2="160"/><line x1="240" y1="15" x2="240" y2="160"/>'
+      + '<line x1="80" y1="30" x2="280" y2="30"/><line x1="80" y1="60" x2="280" y2="60"/>'
+      + '<line x1="80" y1="120" x2="280" y2="120"/><line x1="80" y1="150" x2="280" y2="150"/></g>'
+      + '<line x1="75" y1="90" x2="285" y2="90" stroke="#334155" stroke-width="2"/>'
+      + '<line x1="180" y1="12" x2="180" y2="163" stroke="#334155" stroke-width="2"/>'
+      + '<line x1="145" y1="160" x2="230" y2="15" stroke="#2563EB" stroke-width="3"/>'
+      + '<circle cx="180" cy="120" r="5" fill="#F43F5E"/>'
+      + '<circle cx="210" cy="60" r="5" fill="#10B981"/>'
+      + '<line x1="180" y1="120" x2="210" y2="120" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,2"/>'
+      + '<line x1="210" y1="120" x2="210" y2="60" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,2"/>'
+      + '<text x="195" y="135" font-size="11" font-weight="bold" fill="#B45309" text-anchor="middle">Δx=1</text>'
+      + '<text x="230" y="95" font-size="11" font-weight="bold" fill="#B45309">Δy=2</text>'
+      + '<text x="128" y="124" font-size="11" font-weight="bold" fill="#BE123C">(0, −1)</text>'
+      + '<text x="242" y="55" font-size="11" font-weight="bold" fill="#065F46">(1, 1)</text>'
+      + '<text x="275" y="28" font-size="12" font-weight="bold" fill="#1D4ED8">y = 2x − 1</text></svg>'
+  },
+  rationalSimp: {
+    cap: 'ساده‌سازی عبارت گویا (مخرج هیچ‌گاه نباید صفر شود!)',
+    svg: '<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="120" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="20" y="28" width="110" height="60" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="75" y="53" font-size="13" font-weight="bold" fill="#1E3A8A" text-anchor="middle">x² − 4</text>'
+      + '<line x1="45" y1="60" x2="105" y2="60" stroke="#1E3A8A" stroke-width="2"/>'
+      + '<text x="75" y="77" font-size="13" font-weight="bold" fill="#1E3A8A" text-anchor="middle">x − 2</text>'
+      + '<text x="150" y="64" font-size="18" font-weight="bold" fill="#475569">=</text>'
+      + '<rect x="170" y="28" width="115" height="60" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<text x="227" y="53" font-size="11.5" font-weight="bold" fill="#92400E" text-anchor="middle">(x−2)(x+2)</text>'
+      + '<line x1="190" y1="60" x2="265" y2="60" stroke="#92400E" stroke-width="2"/>'
+      + '<text x="227" y="77" font-size="12" font-weight="bold" fill="#92400E" text-anchor="middle">x − 2</text>'
+      + '<text x="320" y="56" font-size="15" font-weight="bold" fill="#065F46" text-anchor="middle">= x+2</text>'
+      + '<text x="320" y="76" font-size="11" font-weight="bold" fill="#BE123C" text-anchor="middle">(x ≠ 2)</text></svg>'
+  },
+  solidCylinder: {
+    cap: 'استوانه و فرمول‌های مساحت و حجم',
+    svg: '<svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="155" rx="12" fill="#F8FAFC"/>'
+      + '<ellipse cx="105" cy="40" rx="46" ry="15" fill="#93C5FD" stroke="#2563EB" stroke-width="2"/>'
+      + '<path d="M59 40 V115 A46 15 0 0 0 151 115 V40" fill="#DBEAFE" fill-opacity="0.7" stroke="#2563EB" stroke-width="2"/>'
+      + '<line x1="105" y1="40" x2="151" y2="40" stroke="#F43F5E" stroke-width="2"/>'
+      + '<text x="128" y="34" font-size="11" font-weight="bold" fill="#BE123C">r</text>'
+      + '<line x1="48" y1="40" x2="48" y2="115" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="35" y="82" font-size="12" font-weight="bold" fill="#065F46">h</text>'
+      + '<g font-size="12" font-weight="bold" fill="#0F172A">'
+      + '<text x="180" y="52">حجم:  V = π r² h</text>'
+      + '<text x="180" y="82">مساحت جانبی:  S = 2π r h</text>'
+      + '<text x="180" y="112">مساحت کل:  2π r h + 2π r²</text></g></svg>'
+  },
+  solidSphereCone: {
+    cap: 'مخروط و کره — مقایسه فرمول‌های حجم و مساحت',
+    svg: '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="150" rx="12" fill="#F8FAFC"/>'
+      + '<polygon points="90,26 46,112 134,112" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<ellipse cx="90" cy="112" rx="44" ry="12" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>'
+      + '<text x="90" y="141" font-size="11.5" font-weight="bold" fill="#92400E" text-anchor="middle">مخروط: V = ⅓ π r² h</text>'
+      + '<circle cx="265" cy="70" r="44" fill="#D1FAE5" stroke="#10B981" stroke-width="2.5"/>'
+      + '<ellipse cx="265" cy="70" rx="44" ry="13" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3"/>'
+      + '<line x1="265" y1="70" x2="309" y2="70" stroke="#F43F5E" stroke-width="2"/>'
+      + '<text x="287" y="65" font-size="11" font-weight="bold" fill="#BE123C">r</text>'
+      + '<text x="265" y="132" font-size="11.5" font-weight="bold" fill="#065F46" text-anchor="middle">V = ⁴⁄₃ π r³  |  S = 4π r²</text></svg>'
+  },
+  sciAtom: {
+    cap: 'مدل اتمی بور: هسته (پروتون و نوترون) و مدارهای الکترونی',
+    svg: '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="150" rx="12" fill="#F8FAFC"/>'
+      + '<circle cx="180" cy="75" r="56" fill="none" stroke="#93C5FD" stroke-width="2" stroke-dasharray="5,3"/>'
+      + '<circle cx="180" cy="75" r="34" fill="none" stroke="#2563EB" stroke-width="2"/>'
+      + '<circle cx="180" cy="75" r="16" fill="#F43F5E"/>'
+      + '<text x="180" y="79" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">هسته</text>'
+      + '<circle cx="180" cy="41" r="6" fill="#10B981"/><circle cx="180" cy="109" r="6" fill="#10B981"/>'
+      + '<circle cx="236" cy="75" r="6" fill="#F59E0B"/><circle cx="124" cy="75" r="6" fill="#F59E0B"/>'
+      + '<text x="28" y="42" font-size="11.5" font-weight="bold" fill="#1D4ED8">مدار اول: حداکثر ۲ الکترون</text>'
+      + '<text x="28" y="124" font-size="11.5" font-weight="bold" fill="#B45309">مدار دوم: حداکثر ۸ الکترون</text></svg>'
+  },
+  sciForce: {
+    cap: 'نیروهای وارد بر جسم روی سطح افقی (قانون‌های نیوتن)',
+    svg: '<svg viewBox="0 0 360 145" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="145" rx="12" fill="#F8FAFC"/>'
+      + '<line x1="28" y1="100" x2="332" y2="100" stroke="#64748B" stroke-width="3"/>'
+      + '<rect x="145" y="54" width="70" height="46" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="180" y="82" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">m</text>'
+      + '<line x1="180" y1="54" x2="180" y2="18" stroke="#10B981" stroke-width="3"/><text x="190" y="28" font-size="11" font-weight="bold" fill="#065F46">N (عمودی)</text>'
+      + '<line x1="180" y1="100" x2="180" y2="132" stroke="#F43F5E" stroke-width="3"/><text x="190" y="128" font-size="11" font-weight="bold" fill="#BE123C">W = mg</text>'
+      + '<line x1="215" y1="77" x2="275" y2="77" stroke="#2563EB" stroke-width="3"/><text x="279" y="81" font-size="11" font-weight="bold" fill="#1D4ED8">F (رانش)</text>'
+      + '<line x1="145" y1="77" x2="90" y2="77" stroke="#F59E0B" stroke-width="3"/><text x="52" y="81" font-size="11" font-weight="bold" fill="#B45309">f (اصطکاک)</text></svg>'
+  },
+  sciPlates: {
+    cap: 'انواع مرزهای ورقه‌های سنگ‌کره (دور شونده، نزدیک شونده، لغزنده)',
+    svg: '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="130" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="18" y="45" width="96" height="44" rx="6" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>'
+      + '<text x="66" y="71" font-size="11" font-weight="bold" text-anchor="middle">←  → دور شونده</text>'
+      + '<text x="66" y="108" font-size="10.5" fill="#475569" text-anchor="middle">ساخت اقیانوس جدید</text>'
+      + '<rect x="132" y="45" width="96" height="44" rx="6" fill="#FECDD3" stroke="#F43F5E" stroke-width="2"/>'
+      + '<text x="180" y="71" font-size="11" font-weight="bold" text-anchor="middle">→  ← نزدیک شونده</text>'
+      + '<text x="180" y="108" font-size="10.5" fill="#475569" text-anchor="middle">کوه‌زایی و زلزله</text>'
+      + '<rect x="246" y="45" width="96" height="44" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="294" y="71" font-size="11" font-weight="bold" text-anchor="middle">⇅ لغزنده</text>'
+      + '<text x="294" y="108" font-size="10.5" fill="#475569" text-anchor="middle">گسل‌های بزرگ</text></svg>'
+  }
+};
+
+/* ---------- Complete Official Iranian 9th-Grade Curriculum ---------- */
+var CURRICULUM = [
+  {
+    id:'math', name:'ریاضی نهم', icon:'📐', color:'#2563EB', primary:true,
+    chapters:[
+      {
+        title:'فصل ۱: مجموعه‌ها',
+        lessons:[
+          {
+            t:'معرفی مجموعه، عضویت و زیرمجموعه',
+            intro:'سلام شاگرد پرتلاش من! امروز اولین فصل ریاضی نهم رو شروع می‌کنیم. قول میدم بعد از چند دقیقه همه‌چیز مثل آب خوردن برات روشن بشه.',
+            svg:'setsSubset',
+            sections:[
+              {h:'تعریف مجموعه و نماد عضویت', body:'مجموعه به دسته‌ای از اشیای کاملاً مشخص و متمایز گفته می‌شود. هر شیء داخل مجموعه را «عضو» آن می‌نامیم. مثلاً عددهای اول کوچکتر از ۱۰ یک مجموعه است: A = {2, 3, 5, 7}. اما «دانش‌آموزان خوب کلاس» مجموعه نیست چون معیار دقیقی ندارد.', rule:'اگر x عضو A باشد می‌نویسیم x ∈ A و اگر عضو نباشد می‌نویسیم x ∉ A. مجموعه بدون عضو را تهی می‌نامند (∅ یا { }).', ex:'آیا ۵ ∈ {2, 3, 5, 7}؟ بله! آیا {2} ∈ {2, 3}؟ خیر، {2} یک «زیرمجموعه» است نه عضو.', simple:'مجموعه مثل یک جعبه مرتب با برچسب دقیق است! اگر بگی «میوه‌های استوایی خوشمزه» هر کسی یه چیزی می‌ذاره تو جعبه، پس مجموعه نیست. ولی «روزهای هفته» دقیق و معلومه!'},
+              {h:'زیرمجموعه و تعداد زیرمجموعه‌ها', body:'اگر همه اعضای مجموعه A درون مجموعه B باشند، می‌گوییم A زیرمجموعه B است (A ⊆ B). تهی (∅) زیرمجموعه همه مجموعه‌ها است و هر مجموعه زیرمجموعه خودش هست.', rule:'اگر مجموعه‌ای n عضو داشته باشد، تعداد کل زیرمجموعه‌های آن برابر 2ⁿ است.', ex:'مجموعه A = {1, 2, 3} دارای ۳ عضو است؛ پس 2³ = 8 زیرمجموعه دارد: ∅, {1}, {2}, {3}, {1,2}, {1,3}, {2,3}, {1,2,3}.', simple:'برای هر عضو دو انتخاب داری: یا بذاریش تو زیرمجموعه یا نذاریش! برای ۳ عضو میشه ۲×۲×۲ = ۸ حالت!'}
+            ]
+          },
+          {
+            t:'مجموعه‌های برابر و نمایش به زبان ریاضی',
+            intro:'حالا یاد می‌گیریم چطور یک مجموعه بزرگ رو خیلی شیک و کوتاه با زبان ریاضی بنویسیم تا مجبور نشیم هزار تا عدد رو لیست کنیم!',
+            sections:[
+              {h:'مجموعه‌های برابر', body:'دو مجموعه A و B برابرند هرگاه دقیقاً همان اعضا را داشته باشند. ترتیب اعضا و تکرار آن‌ها در مجموعه هیچ تأثیری ندارد.', rule:'{1, 2, 2, 3} = {3, 1, 2}  و  A = B ⇔ A ⊆ B و B ⊆ A', ex:'مجموعه حروف کلمه «مادر» برابر {م، ا، د، ر} و چهارعضوی است.', simple:'اگر تو کیفت مداد و خودکار باشه و تو کیف دوستت خودکار و مداد باشه، محتوای هر دو کیف یکیه! ترتیب مهم نیست.'},
+              {h:'نمایش به زبان ریاضی (ویژگی مشترک)', body:'به شکل { x ∈ U | شرط } نوشته می‌شود و خوانده می‌شود: «مجموعه تمام x هایی در مجموعه U که این شرط را دارند».', rule:'مثال: اعداد طبیعی فرد کوچکتر از ۱۰ ← { 2k − 1 | k ∈ ℕ, k ≤ 5 }', ex:'{ x ∈ ℤ | −2 ≤ x < 2 } = {−2, −1, 0, 1}', simple:'این علامت | یعنی «به طوری که». مثل اینکه به کتابدار بگی: همه کتاب‌های قفسه اول به طوری که موضوعش ریاضی باشه!'}
+            ]
+          },
+          {
+            t:'اجتماع، اشتراک، تفاضل و نمودار ون',
+            intro:'این درس یکی از شیرین‌ترین و پرامتحان‌ترین قسمت‌های فصل یکه. با نمودار ون هیچ‌وقت قاطی نمی‌کنی!',
+            svg:'setsVenn',
+            sections:[
+              {h:'سه عمل اصلی روی مجموعه‌ها', body:'اشتراک (A ∩ B): اعضای مشترک هر دو. اجتماع (A ∪ B): تمام اعضای A و B با هم بدون تکرار. تفاضل (A − B): اعضایی که فقط در A هستند و در B نیستند.', rule:'فرمول طلایی تعداد اعضا:  n(A ∪ B) = n(A) + n(B) − n(A ∩ B)', ex:'اگر A = {1,2,3,4} و B = {3,4,5,6} آنگاه: A∩B={3,4}، A∪B={1,2,3,4,5,6}، A−B={1,2} و B−A={5,6}.', simple:'فکر کن تو و دوستت هر کدوم لیست دوستاتون رو نوشتید: اشتراک = دوستای مشترک، اجتماع = کل دعوتی‌های مهمونی (بدون اسم تکراری!)، A−B = فقط دوستای خودت!'}
+            ]
+          }
+        ]
+      },
+      {
+        title:'فصل ۲: عددهای حقیقی',
+        lessons:[
+          {
+            t:'عددهای گویا و گنگ',
+            intro:'سلام دوباره! تو فصل دوم می‌بینیم که غیر از عددهای کسری که تا حالا می‌شناختیم، یه دنیای جدید از عددهای بی‌انتهای غیرتکراری هم هست!',
+            svg:'numberLine',
+            sections:[
+              {h:'تفاوت عدد گویا (ℚ) و عدد گنگ (ℚ′)', body:'هر عددی که بتوان آن را به صورت کسر a/b (که a, b صحیح و b ≠ 0) نوشت گویاست. اعشاری مختوم و اعشاری متناوب همگی گویا هستند. عددهایی مثل √2، √3، √5 و π که اعشاریِ نامختوم و غیرمتناوب دارند گنگ‌اند.', rule:'ℚ ∩ ℚ′ = ∅   و   ℚ ∪ ℚ′ = ℝ (مجموعه عددهای حقیقی)', ex:'0.333... = 1/3 (گویا)  |  0.1212... = 12/99 = 4/33 (گویا)  |  √7 (گنگ)  |  √9 = 3 (گویا!).', simple:'عدد گویا مثل کسیه که آدرس دقیق داره (یا تموم میشه یا یه الگوی تکراری داره). عدد گنگ مثل پیاده‌رویی بی‌انتهاست که هیچ‌وقت دقیق تکرار نمیشه!'}
+            ]
+          },
+          {
+            t:'محور اعداد حقیقی و بازه‌ها',
+            intro:'هر نقطه روی محور یک عدد حقیقی است و برعکس! حالا بازه‌ها رو یاد می‌گیریم تا یک تیکه از محور رو سریع نشون بدیم.',
+            svg:'intervalOpenClosed',
+            sections:[
+              {h:'نمایش بازه‌ها (باز، بسته، نیمه‌باز)', body:'کروشه [ ] یعنی نقطه انتهایی شامل مجموعه هست (دایره توپر). پرانتز ( ) یعنی شامل نیست (دایره توخالی).', rule:'[a, b] = {x∈ℝ | a≤x≤b}   |   (a, b) = {x∈ℝ | a<x<b}', ex:'تقاطع بازه [−2, 3) با (0, 5] می‌شود (0, 3).', simple:'دایره توپر مثل درِ بسته محکم (عدد خودش هم میاد تو)، دایره توخالی مثل درِ شیشه‌ای قفل (تا بیخِش می‌رسی ولی خودش نه)!'}
+            ]
+          },
+          {
+            t:'قدر مطلق و محاسبات تقریبی',
+            intro:'قدر مطلق همیشه فاصله عدد تا صفر رو میگه و فاصله هیچ‌وقت منفی نمیشه! این قانون کل امتحان رو برات تضمین می‌کنه.',
+            sections:[
+              {h:'تعریف قدر مطلق', body:'فاصله هر عدد حقیقی x تا صفر روی محور را قدر مطلق می‌نامیم و با |x| نشان می‌دهیم. اگر عبارت داخل مثبت باشد خودش بیرون می‌آید و اگر منفی باشد قرینه‌اش بیرون می‌آید!', rule:'|a| = a اگر a ≥ 0  و  |a| = −a اگر a < 0.  فاصله دو عدد a و b روی محور: |a − b|.', ex:'|√2 − 2| چون √2≈1.41 کمتر از ۲ است داخل منفی است؛ پس برابر 2 − √2 می‌شود!', simple:'قدر مطلق مثل کیلومترشمار ماشینه؛ چه ۲ کیلومتر بری جلو چه ۲ کیلومتر بیای عقب، مسافت طی‌شده همیشه +۲ کیلومتره!'}
+            ]
+          }
+        ]
+      },
+      {
+        title:'فصل ۳: استدلال و اثبات در هندسه',
+        lessons:[
+          {
+            t:'استدلال، فرض و حکم',
+            intro:'اینجا یاد می‌گیریم مثل یک کارآگاه دقیق با دلیل و منطق حرف بزنیم، نه فقط با حدس و نگاه کردن به شکل!',
+            svg:'geoParallel',
+            sections:[
+              {h:'اجزای یک قضیه هندسی', body:'در هر قضیه شرطی «اگر ... آنگاه ...»، بخش اول «فرض» (داده‌های معلوم) و بخش دوم «حکم» (چیزی که باید اثبات کنیم) است. با یک مثال نقض می‌توان ادعای غلط را رد کرد.', rule:'اگر d₁ ∥ d₂ و یک خط مورب آن‌ها را قطع کند: زاویه‌های متبادل داخلی، متبادل خارجی و متوافق برابرند.', ex:'ادعای «هر عدد فرد اول است» با مثال نقض ۹ (که بر ۳ بخش‌پذیر است) رد می‌شود.', simple:'فرض = مدارک سر صحنه جرم! حکم = نتیجه‌ای که کارآگاه باید با قانون ثابتش کنه!'}
+            ]
+          },
+          {
+            t:'هم‌نهشتی مثلث‌ها',
+            intro:'دو مثلث هم‌نهشت یعنی دقیقاً کپِ هم! حتی اگر یکیشون چرخیده باشه، همه اضلاع و زاویه‌های متناظر برابرند.',
+            sections:[
+              {h:'حالت‌های هم‌نهشتی مثلث‌ها', body:'۱) سه‌ضلع برابر (ض‌ض‌ض)  ۲) دو ضلع و زاویه بین (ض‌ز‌ض)  ۳) دو زاویه و ضلع بین (ز‌ض‌ز)  ۴) در مثلث قائم‌الزاویه: وتر و یک ضلع (و‌ض) یا وتر و یک زاویه تند (و‌ز).', rule:'علامت هم‌نهشتی: ≅  —  اگر دو مثلث هم‌نهشت شوند، باقی اجزای متناظرشان هم برابرند.', ex:'در مثلث متساوی‌الساقین ارتفاع وارد بر قاعده، آن را به دو مثلث هم‌نهشت (و‌ض) تقسیم می‌کند پس نیمساز و میانه هم هست!', simple:'اگه یک مثلث مقوایی ببری و دقیقا بذاری روی دومی و کامل همو بپوشونن، هم‌نهشتن!'}
+            ]
+          },
+          {
+            t:'تشابه، قضیه تالس و نسبت مساحت‌ها',
+            intro:'وقتی عکست رو توی گوشی زوم می‌کنی، شکلش همونه فقط بزرگ‌تر میشه — به این میگن تشابه!',
+            svg:'geoThales',
+            sections:[
+              {h:'قضیه تالس و نسبت تشابه (k)', body:'اگر خطی موازی یک ضلع مثلث رسم شود، مثلث جدید با مثلث اصلی متشابه است. اگر نسبت اضلاع متناظر k باشد، نسبت محیط‌ها k و نسبت مساحت‌ها k² است.', rule:'DE ∥ BC ⇒ AD/AB = AE/AC = DE/BC = k  و  S₁/S₂ = k²', ex:'اگر نسبت اضلاع دو مثلث متشابه ۳/۲ باشد و مساحت کوچکتر ۱۲ باشد، مساحت بزرگتر برابر 12 × (9/4) = 27 است.', simple:'وقتی ضلع یک مربع رو دو برابر می‌کنی، مساحتش ۲ برابر نمیشه، ۲×۲=۴ برابر میشه! برای همین مساحت‌ها همیشه مجذور نسبت (k²) دارند.'}
+            ]
+          }
+        ]
+      },
+      {
+        title:'فصل ۴: توان و ریشه',
+        lessons:[
+          {
+            t:'قوانین توان صحیح و نماد علمی',
+            intro:'توان یعنی یه میانبر جادویی برای ضرب‌های تکراری! با قوانینش عددهای نجومی کهکشان‌ها رو توی یک خط می‌نویسیم.',
+            svg:'powersSquare',
+            sections:[
+              {h:'قوانین کلیدی توان (a ≠ 0)', body:'ضرب با پایه مساوی: توان‌ها جمع. تقسیم با پایه مساوی: توان‌ها کم. توانِ توان: توان‌ها ضرب. توان منفی: عدد را معکوس می‌کند.', rule:'aᵐ·aⁿ = aᵐ⁺ⁿ  |  aᵐ÷aⁿ = aᵐ⁻ⁿ  |  (aᵐ)ⁿ = aᵐⁿ  |  a⁰ = 1  |  a⁻ⁿ = 1/aⁿ', ex:'نماد علمی 0.00045 برابر 4.5 × 10⁻⁴ است (ضریب باید بین ۱ تا ۱۰ باشد: 1 ≤ a < 10).', simple:'توان منفی نشونه منفی شدن جواب نیست! فقط میگه این عدد باید بره پایین (یا بیاد بالا) تو مخرج و صورت کسر!'}
+            ]
+          },
+          {
+            t:'ریشه دوم، ریشه سوم و رادیکال‌ها',
+            intro:'ریشه دقیقاً برعکس توانه! و قوانین ضرب و تقسیمش فوق‌العاده ساده‌اند، فقط حواست باشه تو جمع و تفریق گول نخوری!',
+            sections:[
+              {h:'ساده‌سازی و گویا کردن مخرج', body:'√(a·b) = √a · √b و √(a/b) = √a / √b (برای a,b≥0). اما √(a+b) ≠ √a + √b! برای گویا کردن مخرج تک‌جمله‌ای √b، صورت و مخرج را در √b ضرب می‌کنیم.', rule:'1/√b = √b / b   |   a√x + b√x = (a+b)√x', ex:'√50 + √18 = 5√2 + 3√2 = 8√2.  |  6/√3 = 6√3 / 3 = 2√3.', simple:'رادیکال‌ها تو جمع مثل سیب و پرتقالن! ۲√۳ به اضافه ۵√۳ میشه ۷√۳؛ ولی ۲√۳ و ۵√۲ با هم جمع نمیشن!'}
+            ]
+          }
+        ]
+      },
+      {
+        title:'فصل ۵: عبارت‌های جبری',
+        lessons:[
+          {
+            t:'عبارت‌های جبری و اتحادهای سه‌گانه',
+            intro:'رسیدیم به قلب تپنده ریاضی نهم و دبیرستان! این ۳ تا اتحاد رو مثل اسمت یاد بگیر، نصف امتحان‌های نهم رو بردی!',
+            svg:'algebraArea',
+            sections:[
+              {h:'سه اتحاد طلایی نهم', body:'۱) مربع مجموع: (a + b)² = a² + 2ab + b²  |  ۲) مربع تفاضل: (a − b)² = a² − 2ab + b²  |  ۳) مزدوج: (a − b)(a + b) = a² − b²  |  ۴) جمله مشترک: (x + a)(x + b) = x² + (a+b)x + ab', rule:'هرگز ننویس (a+b)² = a² + b²! جمله وسطی (2ab) رو هیچ‌وقت جا ننداز!', ex:'(2x − 3)² = 4x² − 12x + 9.   |   102 × 98 = (100+2)(100−2) = 10000 − 4 = 9996!', simple:'به شکل مربع کنارش نگاه کن! دو تا مستطیل کوچیک (ab و ab) وسطش هستن که اگه فراموششون کنی مربع کامل نمیشه!'}
+            ]
+          },
+          {
+            t:'تجزیه عبارت‌های جبری',
+            intro:'تجزیه یعنی برعکس ضرب کردن! یه عبارت گسترده رو تبدیل می‌کنیم به ضرب چند تا پرانتز مرتب.',
+            svg:'algebraDiff',
+            sections:[
+              {h:'روش‌های تجزیه (به ترتیب بررسی)', body:'۱) ابتدا همیشه فاکتورگیری از عامل مشترک (ب.م.م). ۲) سپس بررسی مزدوج (دو جمله‌ای تفریق مربع‌ها). ۳) بررسی اتحاد مربع کامل یا جمله مشترک.', rule:'a² − b² = (a − b)(a + b)   |   x² + Sx + P = (x + a)(x + b) با a+b=S و ab=P', ex:'3x² − 27 = 3(x² − 9) = 3(x − 3)(x + 3).  |  x² + 5x + 6 = (x + 2)(x + 3).', simple:'همیشه اول ببین چیزی هست که همه جمله‌ها داشته باشن تا بکشی بیرون (فاکتور)! بعد برو سراغ اتحادها.'}
+            ]
+          }
+        ]
+      },
+      {
+        title:'فصل ۶: خط و معادله‌های خطی',
+        lessons:[
+          {
+            t:'شیب خط، عرض از مبدأ و معادله خط',
+            intro:'با یه معادله کوچولو مثل y = mx + b می‌تونی یه خط کامل رو توی صفحه مختصات کنترل کنی!',
+            svg:'lineGraph',
+            sections:[
+              {h:'فرم استاندارد معادله خط', body:'در y = mx + b، عدد m شیب خط (تغییرات y تقسیم بر تغییرات x) و b عرض از مبدأ (محل تقاطع خط با محور عمودی y) است.', rule:'m = (y₂ − y₁) / (x₂ − x₁)  —  دو خط موازی شیب برابر دارند (m₁ = m₂).', ex:'شیب خط گذرا از (1, 2) و (3, 6): m = (6−2)/(3−1) = 2. معادله: y − 2 = 2(x − 1) ⇒ y = 2x.', simple:'شیب یعنی تندی جاده! وقتی شیب مثبته خط به سمت بالا میره (سربالایی)، وقتی منفیه میره پایین (سرازیری)، و وقتی صفره جاده کاملاً صافه!'}
+            ]
+          },
+          {
+            t:'دستگاه دو معادله و دو مجهول',
+            intro:'برای پیدا کردن محل تلاقی دو خط، کافیه دستگاهشون رو با روش حذفی یا جایگذاری حل کنیم.',
+            sections:[
+              {h:'تعداد جواب‌های دستگاه', body:'اگر شیب‌ها متفاوت باشد ← دقیقاً یک جواب (دو خط متقاطع). اگر شیب‌ها برابر و عرض از مبدأ متفاوت ← بی‌جواب (موازی). اگر هر دو خط یکی باشند ← بی‌شمار جواب (منطبق).', rule:'روش حذفی: ضریب یکی از مجهول‌ها را قرینه می‌کنیم و دو معادله را با هم جمع می‌زنیم.', ex:'x + y = 7 و x − y = 3 ← با جمع زدن: 2x = 10 ⇒ x = 5 و y = 2.', simple:'مثل دو تا دوچرخه‌سوار که روی دو مسیر مستقیم حرکت می‌کنن؛ جواب دستگاه همون نقطه‌ایه که به هم می‌رسن!'}
+            ]
+          }
+        ]
+      },
+      {
+        title:'فصل ۷: عبارت‌های گویا',
+        lessons:[
+          {
+            t:'دامنه (مقدار مجاز) و ساده‌سازی عبارت‌های گویا',
+            intro:'کسرهای جبری دقیقاً مثل کسرهای معمولی عمل می‌کنن، فقط یک قانون طلایی داره: مخرج کسر هیچ‌وقت نباید صفر بشه!',
+            svg:'rationalSimp',
+            sections:[
+              {h:'تعیین مقدار مجاز و ساده‌سازی', body:'برای یافتن مقادیر غیرمجاز، مخرج را مساوی صفر قرار می‌دهیم. برای ساده‌سازی، صورت و مخرج را کاملاً تجزیه می‌کنیم و سپس عامل‌های مشترک ضربی را خط می‌زنیم.', rule:'هرگز جملات جمع و تفریق شده را ساده نکن! فقط عامل‌های ضربی بعد از تجزیه مجازند.', ex:'در (x+3)/(x²−9) ابتدا x²−9=0 ⇒ x=±3 غیرمجاز است. ساده شده: 1/(x−3).', simple:'اگه تو صورت و مخرج + یا − دیدی، اول با تجزیه تبدیلش کن به ضرب، بعد بزن! بدون تجزیه خط زدن ممنوعه!'}
+            ]
+          },
+          {
+            t:'ضرب، تقسیم، جمع، تفریق و تقسیم چندجمله‌ای',
+            intro:'حالا چهار عمل اصلی رو روی عبارت‌های گویا یاد می‌گیریم تا همه تمرین‌های خرداد برات ساده بشه.',
+            sections:[
+              {h:'قواعد عملیات روی عبارت‌های گویا', body:'ضرب: صورت در صورت، مخرج در مخرج (بعد از تجزیه و ساده‌سازی). تقسیم: اولی ضربدر معکوس دومی. جمع/تفریق: ابتدا مخرج مشترک (ک.م.م مخرج‌ها) می‌گیریم.', rule:'A/B ÷ C/D = (A/B) × (D/C)   |   A/C + B/C = (A+B)/C', ex:'1/(x−1) + 1/(x+1) = [(x+1)+(x−1)] / (x²−1) = 2x / (x²−1).', simple:'تقسیم کسرها همیشه همون قاعده آشنای «کسر اول بمونه، ضربدر وارون کسر دوم» هست!'}
+            ]
+          }
+        ]
+      },
+      {
+        title:'فصل ۸: حجم و مساحت',
+        lessons:[
+          {
+            t:'حجم و مساحت استوانه، هرم و مخروط',
+            intro:'آخرین فصل ریاضی نهم پر از شکل‌های واقعی دور و برمونه: قوطی نوشابه (استوانه)، کلاه تولد (مخروط) و اهرام مصر!',
+            svg:'solidCylinder',
+            sections:[
+              {h:'فرمول‌های اصلی حجم و مساحت جانبی', body:'استوانه: V = πr²h و مساحت جانبی = 2πrh. مخروط: V = ⅓ πr²h. هرم: V = ⅓ × مساحت قاعده × h. منشور: V = مساحت قاعده × h.', rule:'حجم مخروط دقیقاً یک‌سوم حجم استوانه هم‌قاعده و هم‌ارتفاع خودش است!', ex:'استوانه‌ای به شعاع ۳ و ارتفاع ۱۰: V = π × 9 × 10 = 90π. مخروط هم‌قاعده و هم‌ارتفاع: 30π.', simple:'اگه یک لیوان استوانه‌ای و یک قیف مخروطی هم‌قد و هم‌دهانه داشته باشی، باید ۳ بار قیف رو پر آب کنی تا لیوان پر بشه!'}
+            ]
+          },
+          {
+            t:'کره و نیم‌کره',
+            intro:'توپ فوتبال، سیاره زمین و حباب صابون همگی کره هستند! دوتا فرمول طلایی کره رو یاد بگیر و تمام!',
+            svg:'solidSphereCone',
+            sections:[
+              {h:'مساحت و حجم کره', body:'مساحت سطح کره برابر ۴ دایره هم‌شعاع است! حجم کره هم از فرمول ⁴⁄₃ π r³ به دست می‌آید. حواست به مساحت کل نیم‌کره توپر باشد (2πr² + πr² = 3πr²).', rule:'S_کره = 4πr²   |   V_کره = ⁴⁄₃ πr³   |   S_کل_نیم‌کره_توپر = 3πr²', ex:'اگر شعاع کره ۲ برابر شود، مساحت آن ۴ برابر (2²) و حجم آن ۸ برابر (2³) می‌شود!', simple:'وقتی یه هندوانه رو از وسط نصف می‌کنی، علاوه بر پوست سبزش (2πr²)، یه دایره قرمز جدید هم پیدا می‌شه (πr²). پس کل مساحتش 3πr² میشه!'}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id:'science', name:'علوم تجربی نهم', icon:'🔬', color:'#10B981',
+    chapters:[
+      {title:'فصل ۱ تا ۳: مواد، شیمی و تکامل', lessons:[
+        {t:'فصل ۱: مواد و نقش آن‌ها در زندگی', intro:'سلام! بیا ببینیم دنیای اطراف ما از چه عنصرهایی ساخته شده.', svg:'sciAtom', sections:[{h:'مدل اتمی و طبقه‌بندی عناصر', body:'در جدول تناوبی عناصر هم‌گروه تعداد الکترون‌های مدار آخر یکسان دارند و خواص شیمیایی مشابهی از خود نشان می‌دهند. فلزات رسانای برق و گرما هستند و نافلزات اغلب نارسانا.', rule:'تعداد الکترون‌های مدار اول حداکثر ۲ و مدار دوم حداکثر ۸ است.', ex:'فلوئور و کلر هر دو در گروه ۱۷ قرار دارند و نافلز بسیار فعال‌اند.', simple:'جدول تناوبی مثل کلاس‌بندی میزهاست؛ بچه‌های یک ستون رفتارای شبیه به هم دارن!'}]},
+        {t:'فصل ۲: رفتار اتم‌ها با یکدیگر', intro:'اتم‌ها هم دوست دارن پایدار بشن؛ برای همین با هم ترکیب می‌شن!', sections:[{h:'پیوند یونی و کووالانسی', body:'در پیوند یونی الکترون از فلز به نافلز منتقل می‌شود (مثل NaCl). در پیوند کووالانسی الکترون‌ها بین نافلزها به اشتراک گذاشته می‌شوند (مثل H₂O). محلول ترکیبات یونی رسانای برق است.', rule:'فلز + نافلز ← یونی  |  نافلز + نافلز ← کووالانسی', ex:'نمک طعام (NaCl) یونی است و در آب رسانای جریان الکتریکی می‌شود.', simple:'یونی مثل قرض دادن دائمی خودکاره؛ کووالانسی مثل اینه که دوتایی شریکی از یک کتاب بخونید!'}]},
+        {t:'فصل ۳: به دنبال محیطی بهتر برای زندگی', intro:'چطور بدون آسیب به زمین از انرژی و سوخت استفاده کنیم؟', sections:[{h:'هیدروکربن‌ها و پلاستیک‌ها', body:'نفت خام مخلوطی از هیدروکربن‌هاست که در برج تقطیر بر اساس تفاوت نقطه جوش جدا می‌شوند. با افزایش تعداد کربن، نقطه جوش و گرانروی افزایش می‌یابد.', rule:'هیدروکربن = فقط کربن (C) و هیدروژن (H)', ex:'متان (CH₄) گاز است و از هیدروکربن‌های سنگین‌تر زودتر به جوش می‌آید.', simple:'برج تقطیر مثل الک حرارتی است؛ سبک‌ترها تا بالا پرواز می‌کنن و سنگین‌ترها پایین می‌مونن!'}]}
+      ]},
+      {title:'فصل ۴ تا ۶: حرکت، نیرو و زمین‌ساخت', lessons:[
+        {t:'فصل ۴: حرکت چیست؟', intro:'سرعت، تندی و شتاب رو یک بار برای همیشه قاطعانه یاد می‌گیریم.', sections:[{h:'تندی، سرعت و شتاب', body:'تندی متوسط = مسافت ÷ زمان. سرعت متوسط = جابه‌جایی ÷ زمان (دارای جهت است). شتاب متوسط = تغییر سرعت ÷ زمان.', rule:'v = d / t   |   a = Δv / Δt', ex:'اگر متحرک ۱۲۰ متر را در ۶ ثانیه طی کند، تندی متوسط ۲۰ متر بر ثانیه است.', simple:'مسافت کل پیاده‌روییه که رفتی؛ جابه‌جایی فقط خط مستقیم از خونه تا مدرسه‌ست!'}]},
+        {t:'فصل ۵: نیرو', intro:'قوانین نیوتن دنیای فیزیک رو می‌چرخونن!', svg:'sciForce', sections:[{h:'قوانین اول، دوم و سوم نیوتن', body:'قانون اول: تمایل جسم به حفظ حالت خود (لختی). قانون دوم: F = m × a. قانون سوم: هر عملی عکس‌العملی برابر و در خلاف جهت دارد.', rule:'وزن: W = m × g  (واحد نیرو نیوتن N است و g ≈ 10 m/s²)', ex:'وزن جسم ۶ کیلوگرمی روی زمین حدود ۶۰ نیوتن است.', simple:'جرم مقدار مواد بدن توئه و همه جای فضا ثابته؛ وزن نیروی جاذبه است که روی ماه یک‌ششم زمین میشه!'}]},
+        {t:'فصل ۶: زمین‌ساخت ورقه‌ای', intro:'قاره‌ها ثابت نیستن و آروم مثل تیکه‌های پازل حرکت می‌کنن!', svg:'sciPlates', sections:[{h:'انواع مرز ورقه‌ها', body:'ورقه‌های سنگ‌کره روی نرم‌کره حرکت می‌کنند. مرز دورشونده (ساخت پوسته اقیانوسی)، نزدیک‌شونده (کوه‌زایی مثل زاگرس و هیمالیا)، لغزنده (ایجاد گسل و زلزله).', rule:'شواهد وگنر: انطباق سواحل آفریقا و آمریکای جنوبی و فسیل‌های مشابه.', ex:'رشته‌کوه زاگرس حاصل برخورد ورقه عربستان و ایران است.', simple:'پوسته زمین مثل پوست ترک‌خورده تخم‌مرغ آب‌پزه که تکه‌هاش روی هم آروم سر می‌خورن!'}]}
+      ]},
+      {title:'فصل ۷ تا ۱۰: گذشته زمین، فشار و ماشین‌ها', lessons:[
+        {t:'فصل ۷ و ۸: آثاری از گذشته زمین و فشار', intro:'فسیل‌ها راز میلیون‌ها سال قبل رو میگن و فشار توضیح میده چرا سوزن تیزه!', sections:[{h:'فسیل و فشار در جامدات و مایعات', body:'فسیل‌ها بهترین شرایط تشکیل را در رسوبات دریایی آرام دارند. فشار برابر نیرو تقسیم بر مساحت سطح است (P = F/A). در مایعات فشار با عمق افزایش می‌یابد.', rule:'P = F / A (واحد: پاسکال Pa). کاهش سطح ← افزایش فشار.', ex:'چاقوی تیز سطح تماس کمی دارد پس با نیروی کم فشار زیادی وارد می‌کند.', simple:'راه رفتن با کفش پاشنه‌بلند روی برف بیشتر فرو میره چون تمام وزن روی نقطه کوچیک جمع میشه!'}]},
+        {t:'فصل ۹ و ۱۰: ماشین‌ها و نگاهی به فضا', intro:'اهرم، قرقره و منظومه شمسی رو سریع مرور کنیم.', sections:[{h:'مزیت مکانیکی و اجرام فضایی', body:'مزیت مکانیکی واقعی = نیروی مقاوم ÷ نیروی محرک (R/E). قرقره ثابت فقط جهت نیرو را تغییر می‌دهد ولی قرقره متحرک نیرو را نصف می‌کند. ستاره‌ها از گازهای داغ (هیدروژن و هلیم) ساخته شده‌اند و نور می‌دهند.', rule:'سال نوری واحد «مسافت» است نه زمان!', ex:'فاصله زمین تا خورشید یک واحد نجومی (AU) نام دارد.', simple:'ماشین ساده کار را کمتر نمی‌کند؛ فقط کمک می‌کند با نیروی کمتر یا راحت‌تر انجامش بدیم!'}]}
+      ]},
+      {title:'فصل ۱۱ تا ۱۵: دنیای زنده و زیست‌شناسی', lessons:[
+        {t:'فصل ۱۱ و ۱۲: گوناگونی جانداران و دنیای گیاهان', intro:'طبقه‌بندی موجودات زنده و ساختار گیاهان آوندی و بی‌آوند.', sections:[{h:'پنج فرمانرو و گیاهان', body:'پروکاریوت‌ها (باکتری‌ها بدون هسته مشخص)، آغازیان، قارچ‌ها، گیاهان و جانوران. گیاهان بی‌آوند (خزه‌ها) و آوندی (سرخس‌ها و دانه‌داران).', rule:'تولیدمثل گیاهان گل‌دار با گرده‌افشانی و لقاح انجام می‌شود.', ex:'قارچ‌ها سبزینه ندارند و فتوسنتز نمی‌کنند.', simple:'پنج فرمانرو مثل پنج قفسه بزرگ کتابخانه طبیعت‌اند که هر جاندار آدرس خودش را دارد!'}]},
+        {t:'فصل ۱۳ تا ۱۵: جانوران و بوم‌سازگان', intro:'تفاوت مهره‌داران و بی‌مهره‌گان و زنجیره‌های غذایی.', sections:[{h:'زنجیره غذایی و تعادل بوم‌سازگان', body:'هر بوم‌سازگان از عوامل زنده و غیرزنده تشکیل شده است. انرژی از تولیدکننده‌ها (گیاهان) به مصرف‌کننده‌ها منتقل می‌شود و تجزیه‌کننده‌ها مواد را به خاک برمی‌گردانند.', rule:'در طول زنجیره غذایی مقدار انرژی قابل دسترس در هر حلقه کاهش می‌یابد.', ex:'گیاه ← ملخ ← قورباغه ← مار ← عقاب.', simple:'تجزیه‌کننده‌ها رفتگرهای زحمتکش طبیعت‌اند که همه‌چیز رو بازیافت می‌کنن!'}]}
+      ]}
+    ]
+  },
+  {
+    id:'persian', name:'ادبیات فارسی و نگارش نهم', icon:'📚', color:'#F43F5E',
+    chapters:[
+      {title:'ستایش و فصل ۱ و ۲: زیبایی آفرینش و شکفتن', lessons:[
+        {t:'ستایش و درس ۱ تا ۴ (آفرینش، چشمه، آفرینشگر، شوق خواندن)', intro:'سلام! در ادبیات نهم هم معنی کلمات مهمه هم آرایه‌های ادبی و دستور زبان.', sections:[{h:'نکات کلیدی آرایه‌ها و دستور', body:'تشبیه (مشبه، مشبه‌به، وجه شبه، ادات)، تشخیص (جان‌بخشی)، کنایه و تلمیح. در دستور زبان: تشخیص نهاد، گزاره، مفعول، متمم و مسند.', rule:'مسند معمولاً با فعل‌های اسنادی (است، بود، شد، گشت، گردید) می‌آید.', ex:'در جمله «آسمان آبی است»، «آبی» مسند و «است» فعل اسنادی است.', simple:'برای پیدا کردن فعل اسنادی ببین فعل فقط حالت رو وصل می‌کنه یا کار واقعی انجام میشه!'}]},
+        {t:'درس ۵ تا ۹: سبک زندگی و ادبیات پایداری', intro:'مفاهیم اصلی درس‌های میانی کتاب فارسی نهم.', sections:[{h:'ساختمان فعل و زمان‌ها', body:'بن ماضی (از مصدر بدون «ن»)، بن مضارع (از امر بدون «ب»). شناخت زمان‌های ماضی ساده، استمراری، نقلی، بعید و التزامی.', rule:'ماضی نقلی = صفت مفعولی + ام، ای، است، ایم، اید، اند (مثل: رفته‌ام).', ex:'مصدر «نوشتن» ← بن ماضی «نوشت»، بن مضارع «نویس».', simple:'همیشه برای بن مضارع فعل رو امر کن: «بنویس»! ب رو بنداز، می‌مونه «نویس»!'}]},
+        {t:'درس ۱۰ تا ۱۷: نام‌آوران، ایران و نگارش', intro:'نکات پایانی شعر، نثر و اصول نگارش نهم.', sections:[{h:'انواع جمله، جمله‌واره و نگارش', body:'جمله ساده فقط یک فعل دارد؛ جمله مرکب دو یا چند فعل (وابسته و هسته). در انشا و نگارش رعایت مقدمه، بدنه (استدلال و مثال) و نتیجه‌گیری الزامی است.', rule:'در شعر و نثر کهن، یافتن مرجع ضمیر و مفهوم کلی بیت کلید پاسخ امتحانی است.', ex:'«سعدیا مرد نکونام نمیرد هرگز» ← مرگ نام نیک از میان نمی‌رود.', simple:'یک انشای خوب مثل یک ساندویچ منظمه: مقدمه جذاب، بدنه پر از مثال و جمع‌بندی به یادماندنی!'}]}
+      ]}
+    ]
+  },
+  {
+    id:'english', name:'زبان انگلیسی نهم', icon:'🇬🇧', color:'#4F46E5',
+    chapters:[
+      {title:'Units 1–3: Personality, Travel, Festivals', lessons:[
+        {t:'Lesson 1: Personality (شخصیت)', intro:'Hi! توی درس اول یاد می‌گیریم درباره اخلاق و ویژگی‌های آدما با فعل to be صحبت کنیم.', sections:[{h:'گرامر و واژگان کلیدی', body:'صفت‌های مهم: friendly (خوش‌برخورد), polite (مودب), patient (صبور), selfish (خودخواه), generous (بخشنده), shy (خجالتی), hard-working (سخت‌کوش). گرامر: am / is / are در جملات مثبت، منفی و سوالی.', rule:'What is he like? (اخلاقش چطوره؟)  —  He is kind and funny.', ex:'Are they polite? Yes, they are. / No, they aren’t.', simple:'فرق What is he like? با What does he look like? اینه که اولی درباره اخلاق می‌پرسه و دومی درباره ظاهر!'}]},
+        {t:'Lesson 2: Travel (سفر)', intro:'زمان حال استمراری برای کارهایی که همین الان در حال انجامه!', sections:[{h:'Present Continuous (حال استمراری)', body:'ساختار: subject + am/is/are + verb-ing. واژگان: passport, ticket, airport, hotel, check in, timetable, luggage.', rule:'We are going to Shiraz tomorrow. / Is she booking a room?', ex:'She is talking on the phone right now.', simple:'هر وقت خواستی بگی «دارم الان انجام میدم» فقط کافیه am/is/are و ing رو بچسبونی!'}]},
+        {t:'Lesson 3: Festivals & Ceremonies (جشن‌ها)', intro:'جشنواره و آیین‌های ایرانی مثل نوروز و یلدا به انگلیسی!', sections:[{h:'واژگان و افعال ترکیبی', body:'celebrate (جشن گرفتن), bake a cake, watch fireworks, buy goldfish, visit relatives, set the Haft-Seen table, hold a ceremony.', rule:'Do you celebrate Nowruz? Yes, we visit our relatives and give gifts.', ex:'People wear new clothes and clean their houses before Nowruz.', simple:'فعل‌های ترکیبی رو یک‌تکه حفظ کن تا موقع جمله سازی گیر نکنی!'}]}
+      ]},
+      {title:'Units 4–6: Services, Media, Health', lessons:[
+        {t:'Lesson 4: Services (خدمات)', intro:'سوال پرسیدن با کلمات پرسشی (Wh-questions) و اماکن خدماتی.', sections:[{h:'واژگان خدمات و Wh-questions', body:'post office, bank, drugstore, police station, fire station, recharge a phone, send a parcel. کلمات پرسشی: Who, Where, When, Why, How.', rule:'Where do you buy medicine? At the drugstore.', ex:'How often do you go to the library? Twice a week.', simple:'اول کلمه پرسشی، بعد do/does، بعد فاعل و فعل ساده!'}]},
+        {t:'Lesson 5: Media (رسانه‌ها)', intro:'زمان گذشته ساده (Simple Past) با افعال باقاعده و بی‌قاعده!', sections:[{h:'Past Simple & Media Vocab', body:'افعال باقاعده با -ed (watched, interviewed, searched) و بی‌قاعده (read, wrote, saw, sent). در منفی و سوالی از didn’t / Did + فعل ساده استفاده می‌کنیم!', rule:'Did you watch the news? Yes, I watched it last night.', ex:'I didn’t see the documentary yesterday.', simple:'وقتی Did یا didn’t وارد جمله میشه، فعل دیگه ed نمی‌پذیره و برمی‌گرده به حالت ساده‌اش!'}]},
+        {t:'Lesson 6: Health & Injuries (سلامت)', intro:'توصیه‌های پزشکی و آسیب‌ها در زبان انگلیسی نهم.', sections:[{h:'واژگان و گذشته استمراری', body:'headache, stomachache, fever, cough, broken leg, burn, bleed, take medicine, rest. ساختار گذشته استمراری: was/were + verb-ing.', rule:'He was playing football when he hurt his knee.', ex:'I burned my hand while I was cooking.', simple:'کار طولانی‌تر با was/were + ing میاد و اتفاق ناگهانی کوتاه‌تر با گذشته ساده!'}]}
+      ]}
+    ]
+  },
+  {
+    id:'arabic', name:'عربی نهم', icon:'📖', color:'#0D9488',
+    chapters:[
+      {title:'درس ۱ تا ۵: افعال و قواعد پایه', lessons:[
+        {t:'درس ۱ و ۲: مرور ماضی، مضارع و جمله‌های فعلیه/اسمیه', intro:'سلام! قواعد عربی نهم خیلی شیرینه وقتی فرمول‌های صیغه‌ها رو منظم حفظ کنی.', sections:[{h:'تبدیل ماضی و مضارع و ضمایر', body:'صرف فعل ماضی (ذَهَبَ، ذَهَبا، ذَهَبوا...) و مضارع (یَذهَبُ، تَذهَبُ، أَذهَبُ، نَذهَبُ). تشخیص مفرد، مثنی (انِ / ینِ) و جمع مذکر سالم (ونَ / ینَ).', rule:'تَذهَبانِ (مثنی)، یَذهَبونَ (جمع مذکر)، یَذهَبنَ (جمع مونث).', ex:'اَلمُعلّمونَ قادِمونَ (معلمان می‌آیند).', simple:'نشانه مثنی همیشه «انِ/ینِ» و نشانه جمع مذکر سالم «ونَ/ینَ» هست؛ خیلی زود چشمت عادت می‌کنه!'}]},
+        {t:'درس ۳ و ۴: فعل مستقبل (آینده) و حروف ناصبه/جازمه', intro:'ساختن زمان آینده با «سَـ» و «سَوْفَ» و جملات منفی با «لا / لَمْ».', sections:[{h:'مستقبل و فعل نفی', body:'سَـ و سَوْفَ بر سر فعل مضارع آمده و معنای آینده می‌دهند. حرف «لَمْ» بر سر فعل مضارع می‌آید و معنای آن را به ماضی منفی تبدیل می‌کند!', rule:'سَـ + مضارع = آینده نزدیک  |  لَمْ + مضارع = ماضی منفی (مثال: لَمْ یَکْتُبْ = ننوشت).', ex:'سَنَسافِرُ غَداً (فردا سفر خواهیم کرد).', simple:'هر وقت «لَمْ» دیدی، سریع تو ترجمه بگو «نـ...» گذشته! مثلا لَمْ یَذهَبْ = نرفت!'}]},
+        {t:'درس ۵: فعل امر و نهی', intro:'دستور دادن (امر) و منع کردن (نهی) در عربی.', sections:[{h:'ساخت فعل امر و نهی', body:'برای امر مخاطب: «تَـ» را از اول مضارع حذف می‌کنیم و اگر ساکن بود همزه (اُ یا اِ) می‌گذاریم. نهی: «لا» بر سر فعل مضارع مخاطب با حرکت ساکن/حذف نون.', rule:'تَکتُبُ ← اُکتُبْ (بنویس)  |  لا تَکتُبْ (ننویس).', ex:'اِسمَعوا کَلامَ المُعلِّمِ (سخن معلم را بشنوید).', simple:'توی فعل نهی همون «لا» میاد و آخر فعل ساکن میشه (یا نونش میفته)!'}]}
+      ]},
+      {title:'درس ۶ تا ۱۰: عددها و ترجمه کاربردی', lessons:[
+        {t:'درس ۶ تا ۱۰: اعداد ترتیبی، زمان و قواعد تکمیلی', intro:'یادگیری اعداد ۱ تا ۱۰۰ و بیان ساعت و روزهای هفته.', sections:[{h:'ساعت‌ها و اعداد ترتیبی', body:'السّاعةُ الواحدةُ (ساعت یک)، الثّانیةُ (دو)، الثّالثةُ (سه)... و در ترجمه همیشه به جمع مکسرها و فعل/فاعل دقت کنید.', rule:'در جمله فعلیه، فعل اول جمله همیشه به صورت مفرد می‌آید حتی اگر فاعل جمع باشد.', ex:'ذَهَبَ الطُّلّابُ إِلَی المَدرَسَةِ (دانش‌آموزان به مدرسه رفتند).', simple:'توی فارسی میگیم «دانش‌آموزان رفتند» (فعل جمع)، ولی توی عربی فعل اول جمله همیشه مفرد میاد!'}]}
+      ]}
+    ]
+  },
+  {
+    id:'social', name:'مطالعات اجتماعی نهم', icon:'🌍', color:'#D97706',
+    chapters:[
+      {title:'جغرافیا (درس ۱ تا ۶)', lessons:[
+        {t:'کره زمین، آب‌وهوا و قاره‌های آسیا و اروپا', intro:'سفر دور دنیا بدون بلیت! ویژگی‌های جغرافیایی قاره‌ها رو مرور می‌کنیم.', sections:[{h:'نکات مهم جغرافیا', body:'عوامل مؤثر بر آب‌وهوا: عرض جغرافیایی (مهم‌ترین)، ارتفاع، دوری و نزدیکی به دریا، جریان‌های دریایی و جهت بادها. آسیا پهناورترین و پرجمعیت‌ترین قاره جهان است.', rule:'خط استوا زمین را به دو نیم‌کره شمالی و جنوبی تقسیم می‌کند.', ex:'قاره اروپا با وجود وسعت کم، آب‌وهوای معتدل و شبه‌جزیره‌های فراوان دارد.', simple:'هر چی از خط استوا دورتر بشیم و به قطب‌ها نزدیک‌تر بشیم، هوا سردتر میشه!'}]}
+      ]},
+      {title:'تاریخ و مدنی (درس ۷ تا ۱۲)', lessons:[
+        {t:'ایران در دوره صفویه تا انقلاب اسلامی و مفاهیم مدنی', intro:'آشنایی با تاریخ معاصر ایران و حقوق و وظایف شهروندی.', sections:[{h:'سیر تحولات و سازمان‌های جهانی', body:'دوره صفویه با اتحاد ملی و رسمیت یافتن مذهب تشیع و شکوفایی هنر همراه بود. انقلاب اسلامی ۱۳۵۷ به رهبری امام خمینی(ره) استقلال و جمهوری اسلامی را بنیان نهاد. آشنایی با قوای سه‌گانه و شورای نگهبان در بخش مدنی.', rule:'قوای سه‌گانه: مقننه (مجلس)، مجریه (دولت)، قضاییه (دادگستری).', ex:'هر شهروند علاوه بر برخورداری از حقوق (آموزش، امنیت)، وظایفی مانند رعایت قانون دارد.', simple:'قانون مثل خط‌کشی خیابونه؛ وقتی همه رعایت کنن، ترافیک نمیشه و همه سالم می‌رسن!'}]}
+      ]}
+    ]
+  },
+  {
+    id:'payam', name:'پیام‌های آسمان نهم', icon:'🌙', color:'#7C3AED',
+    chapters:[
+      {title:'درس‌های ۱ تا ۱۲ (معارف و احکام)', lessons:[
+        {t:'خلاصه نکات کلیدی درس‌های ۱ تا ۶ (اعتقادات و سیره)', intro:'مفاهیم اصلی ایمان، معاد، رهبری و اخلاق اسلامی به زبان ساده.', sections:[{h:'توحید، معاد و ولایت', body:'باور به آخرت به زندگی هدف و معنا می‌دهد. رعایت امانت، پرهیز از غیبت، تهمت و تمسخر از پایه‌های سلامت اجتماعی است. ویژگی‌های دوست خوب و تأثیر همنشین در شکل‌گیری شخصیت.', rule:'«قُل هُوَ اللّهُ أَحَدٌ» بیانگر یکتایی و بی‌نیازی خداوند است.', ex:'تقوا یعنی مراقبت از خود در برابر خطا و حرکت در مسیر درست.', simple:'تقوا مثل سپر محافظه که کمک می‌کنه توی جاده شلوغ زندگی از چاله‌ها رد بشی!'}]},
+        {t:'خلاصه نکات کلیدی درس‌های ۷ تا ۱۲ (احکام و سبک زندگی)', intro:'احکام بلوغ، نماز، روزه، خمس و احترام به والدین.', sections:[{h:'احکام عملی و حقوق دیگران', body:'شناخت واجبات و محرمات، شرایط صحیح بودن نماز و روزه، احکام وضو و غسل و نقش نماز در آرامش دل و دوری از گناه.', rule:'پرهیز از اصراف و کمک به نیازمندان از مهم‌ترین جلوه‌های ایمان عملی است.', ex:'وضو شامل شستن صورت، دست راست، دست چپ، مسح سر و مسح پاهاست.', simple:'احکام برای سخت‌گیری نیست؛ مثل راهنمای استفاده سالم از زندگی و آرامش روحه!'}]}
+      ]}
+    ]
+  },
+  {
+    id:'defense_tech', name:'آمادگی دفاعی و کاروفناوری نهم', icon:'🛡️', color:'#475569',
+    chapters:[
+      {title:'آمادگی دفاعی نهم', lessons:[
+        {t:'امنیت ملی، دفاع مقدس و مدیریت بحران', intro:'آشنایی با دفاع همه‌جانبه، پدافند غیرعامل و کمک‌های اولیه.', sections:[{h:'پدافند غیرعامل و ایمنی در زلزله', body:'پدافند غیرعامل مجموعه‌ای از اقدامات غیرمسلحانه است که باعث افزایش بازدارندگی و کاهش آسیب‌پذیری می‌شود (مثل استتار، اختفا، استحکام‌سازی). در هنگام زلزله: پناه‌گیری، حفظ آرامش و دوری از پنجره و کمدهای غیرثابت.', rule:'سه اصل طلایی در زلزله: بنشین، پناه بگیر، محکم نگه دار!', ex:'طراحی مناسب ساختمان‌های مقاوم در برابر زلزله نوعی پدافند غیرعامل است.', simple:'پدافند غیرعامل یعنی قبل از اینکه حادثه‌ای بیفته، خودمون رو هوشمندانه مقاوم و آماده کنیم!'}]}
+      ]},
+      {title:'کاروفناوری نهم', lessons:[
+        {t:'الگوریتم، فلوچارت، طراحی و مشاغل', intro:'مهارت‌های عملی برای دنیای فناوری و انتخاب رشته آگاهانه!', sections:[{h:'مبانی تفکر الگوریتمی و کسب‌وکار', body:'الگوریتم مجموعه مراحل مرتب و محدود برای حل یک مسئله است. در فلوچارت: بیضی (شروع/پایان)، متوازی‌الأضلاع (ورودی/خروجی)، مستطیل (پردازش/محاسبه)، لوزی (تصمیم‌گیری بله/خیر).', rule:'هر الگوریتم خوب باید دقیق، ساده، محدود و دارای خروجی مشخص باشد.', ex:'مثال لوزی: «آیا نمره ≥ ۱۰ است؟» ← بله (قبول)، خیر (نیاز به تلاش بیشتر).', simple:'الگوریتم دقیقاً مثل دستور پخت قورمه‌سبزیه؛ اگه مرحله‌ها دقیق و به ترتیب باشن، غذات عالی میشه!'}]}
+      ]}
+    ]
+  }
+];
+
+/* ---------- Deterministic Option Shuffler ---------- */
+function uniqOpts(correct, d1, d2, d3, seed){
+  var arr = [String(correct)];
+  [d1, d2, d3].forEach(function(x){
+    var s = String(x);
+    if(arr.indexOf(s) === -1) arr.push(s);
+  });
+  var k = 1;
+  var baseStr = String(correct);
+  function shiftLastNum(str, delta){
+    var faMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+    var matched = false;
+    var out = str.replace(/([0-9۰-۹]+)(?=[^0-9۰-۹]*$)/, function(m){
+      matched = true;
+      var isFa = /[۰-۹]/.test(m);
+      var ascii = m.replace(/[۰-۹]/g, function(ch){ return faMap[ch]; });
+      var val = parseInt(ascii, 10) + delta;
+      if(val <= 0) val = Math.abs(parseInt(ascii, 10)) + delta + 3;
+      return isFa ? faNum(val) : String(val);
+    });
+    return matched ? out : (str + ' ');
+  }
+  var deltas = [2, 3, 5, 7, 1, 4, 6];
+  while(arr.length < 4){
+    var dlt = deltas[(k - 1) % deltas.length] + (k > deltas.length ? k : 0);
+    var cand = shiftLastNum(baseStr, dlt);
+    if(arr.indexOf(cand) === -1) arr.push(cand);
+    k++;
+    if(k > 25) break;
+  }
+  // deterministic rotate/swap by seed
+  var idxs = [0,1,2,3];
+  for(var i=3;i>0;i--){
+    var j = (Math.abs(seed * 31 + i * 17)) % (i + 1);
+    var tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp;
+  }
+  var opts = idxs.map(function(ix){ return arr[ix]; });
+  return { opts: opts, ans: opts.indexOf(String(correct)) };
+}
+
+function mkQ(id, tier, stem, correct, d1, d2, d3, sol, seed, meta){
+  var u = uniqOpts(correct, d1, d2, d3, seed || id.length * 7);
+  return { id:id, tier:tier, q:stem, opts:u.opts, ans:u.ans, sol:sol, subj:(meta&&meta.subj)||'math', ch:(meta&&meta.ch)!==undefined?meta.ch:0 };
+}
+
+/* ---------- 54 Verified Step-by-Step Math Exercises PER Chapter (432 Total!) ---------- */
+var MATH_CACHE = {};
+function getMathExercises(chIdx){
+  if(MATH_CACHE[chIdx]) return MATH_CACHE[chIdx];
+  var list = [];
+  var i, a, b, c, n, m, r, h, x, y, k;
+
+  if(chIdx === 0){
+    // Chapter 1: مجموعه‌ها (Sets) - 18 Green + 18 Blue + 18 Gold = 54
+    for(i=0;i<6;i++){
+      n = 2 + i; var total = Math.pow(2, n);
+      list.push(mkQ('m0_g_'+i, 'green', 'مجموعه‌ای با '+faNum(n)+' عضو، چند زیرمجموعه دارد؟', faNum(total), faNum(total-1), faNum(n*2), faNum(total+2), 'فرمول تعداد زیرمجموعه‌ها برابر 2ⁿ است. پس 2^'+n+' = '+total+'.', i+1));
+      a = i+1; b = i+5;
+      list.push(mkQ('m0_g_u'+i, 'green', 'اگر A={'+faNum(a)+','+faNum(a+1)+','+faNum(a+2)+'} و B={'+faNum(a+2)+','+faNum(a+3)+'} باشند، تعداد اعضای A∪B کدام است؟', faNum(4), faNum(5), faNum(3), faNum(2), 'A∪B = {'+a+','+(a+1)+','+(a+2)+','+(a+3)+'}؛ عضو تکراری '+ (a+2) +' فقط یک بار شمرده می‌شود پس ۴ عضو دارد.', i+11));
+      list.push(mkQ('m0_g_in'+i, 'green', 'کدام عدد عضو مجموعه اعداد اول کوچکتر از '+faNum(10+i*3)+' نیست؟', faNum(9), faNum(2), faNum(3), faNum(5), 'عدد ۹ بر ۳ بخش‌پذیر است (۹ = ۳×۳) پس اول نیست.', i+21));
+    }
+    for(i=0;i<6;i++){
+      a = 10 + i*2; b = 8 + i*3; c = 4 + i; var res = a + b - c;
+      list.push(mkQ('m0_b_'+i, 'blue', 'اگر n(A)='+faNum(a)+'، n(B)='+faNum(b)+' و n(A∩B)='+faNum(c)+' باشد، n(A∪B) چقدر است؟', faNum(res), faNum(a+b), faNum(res+2), faNum(res-c), 'طبق فرمول n(A∪B) = n(A) + n(B) − n(A∩B) = '+a+' + '+b+' − '+c+' = '+res+'.', i+31));
+      var na = 5+i, nsub = Math.pow(2, na) - 1;
+      list.push(mkQ('m0_b_p'+i, 'blue', 'تعداد زیرمجموعه‌های ناتُهی یک مجموعه '+faNum(na)+' عضوی چقدر است؟', faNum(nsub), faNum(nsub+1), faNum(nsub-1), faNum(na*2), 'کل زیرمجموعه‌ها 2^'+na+' = '+(nsub+1)+' است. با حذف مجموعه تهی (∅)، '+nsub+' زیرمجموعه ناتُهی باقی می‌ماند.', i+41));
+      var x1 = i+2;
+      list.push(mkQ('m0_b_d'+i, 'blue', 'اگر A={'+faNum(x1)+','+faNum(x1+2)+','+faNum(x1+4)+'} و B={'+faNum(x1+2)+','+faNum(x1+6)+'} باشد، n(A−B) کدام است؟', faNum(2), faNum(1), faNum(3), faNum(0), 'تنها عضو مشترک '+(x1+2)+' است؛ پس A−B = {'+x1+','+(x1+4)+'} و ۲ عضو دارد.', i+51));
+    }
+    for(i=0;i<6;i++){
+      var diff = 2+i, s1 = 15+i*2, s2 = 12+i; var onlyA = s1 - diff;
+      list.push(mkQ('m0_y_'+i, 'gold', 'در کلاسی '+faNum(s1)+' نفر عضو تیم فوتبال، '+faNum(s2)+' نفر عضو والیبال و '+faNum(diff)+' نفر عضو هر دو هستند. چند نفر «فقط» عضو فوتبال‌اند؟', faNum(onlyA), faNum(s1), faNum(s1+s2-diff), faNum(s2-diff), 'n(فقط فوتبال) = n(فوتبال) − n(هر دو) = '+s1+' − '+diff+' = '+onlyA+'.', i+61));
+      var p = 2 + i; var val = Math.pow(2, p+1) - Math.pow(2, p);
+      list.push(mkQ('m0_y_s'+i, 'gold', 'اگر با افزودن یک عضو جدید به مجموعه A، تعداد زیرمجموعه‌هایش '+faNum(val)+' تا زیاد شود، n(A) ابتدا چقدر بوده است؟', faNum(p), faNum(p+1), faNum(p-1), faNum(p+2), 'با اضافه شدن یک عضو، تعداد زیرمجموعه‌ها دو برابر می‌شود: 2^(n+1) − 2^n = 2^n = '+val+' ⇒ n = '+p+'.', i+71));
+      var k1 = 3+i, k2 = 10+i*4;
+      var mult = Math.floor(k2 / k1);
+      list.push(mkQ('m0_y_m'+i, 'gold', 'مجموعه { '+faNum(k1)+'x | x∈ℕ و '+faNum(k1)+'x ≤ '+faNum(k2)+' } چند عضو دارد؟', faNum(mult), faNum(mult+1), faNum(mult-1), faNum(k1), 'مضرب‌های طبیعی '+k1+' تا سقف '+k2+' برابر floor('+k2+'/'+k1+') = '+mult+' عدد هستند.', i+81));
+    }
+  } else if(chIdx === 1){
+    // Chapter 2: عددهای حقیقی (Real Numbers)
+    for(i=0;i<6;i++){
+      a = i+2; b = a*a;
+      list.push(mkQ('m1_g_'+i, 'green', 'کدام عدد یک عدد «گویا» است؟', '√'+faNum(b), '√'+faNum(b+2), '√'+faNum(b+3), 'π+'+faNum(i+1), 'زیرا √'+b+' = '+a+' یک عدد طبیعی (گویا) است، ولی ریشه اعداد غیرمربع کامل گنگ‌اند.', i+1));
+      var neg = -(i+3);
+      list.push(mkQ('m1_g_ab'+i, 'green', 'مقدار |'+faNum(neg)+'| + |'+faNum(i+2)+'| کدام است؟', faNum(2*i+5), faNum(1), faNum(-1), faNum(2*i+3), '|'+neg+'| = '+(i+3)+' و |'+(i+2)+'| = '+(i+2)+'. جمع برابر '+(2*i+5)+'.', i+11));
+      var low = i+2; var num = low*low + 2;
+      list.push(mkQ('m1_g_bt'+i, 'green', 'عدد √'+faNum(num)+' بین کدام دو عدد صحیح متوالی است؟', faNum(low)+' و '+faNum(low+1), faNum(low-1)+' و '+faNum(low), faNum(low+1)+' و '+faNum(low+2), faNum(num-1)+' و '+faNum(num), 'چون '+low+'² = '+(low*low)+' < '+num+' < '+((low+1)*(low+1))+' = '+(low+1)+'²، پس '+low+' < √'+num+' < '+(low+1)+'.', i+21));
+    }
+    for(i=0;i<6;i++){
+      var d = 1+i;
+      list.push(mkQ('m1_b_'+i, 'blue', 'کسر معادل عدد اعشاری متناوب ...0.'+faNum(d)+faNum(d)+faNum(d)+' کدام است؟', faNum(d)+'/۹', faNum(d)+'/۱۰', faNum(d)+'/۱۱', faNum(d)+'/۹۹', 'دوره گردش تک‌رقمی است؛ پس یک رقم روی ۹ قرار می‌گیرد: '+d+'/9.', i+31));
+      var m1 = i+2;
+      list.push(mkQ('m1_b_s'+i, 'blue', 'حاصل |√'+faNum(m1*m1+1)+' − '+faNum(m1+1)+'| کدام است؟', faNum(m1+1)+' − √'+faNum(m1*m1+1), '√'+faNum(m1*m1+1)+' − '+faNum(m1+1), '√'+faNum(m1*m1+1)+' + '+faNum(m1+1), 'صفر', 'چون √'+(m1*m1+1)+' < '+(m1+1)+'، عبارت داخل قدر مطلق منفی است پس قرینه‌اش بیرون می‌آید.', i+41));
+      var l1 = -2-i, r1 = 3+i, l2 = -1, r2 = 5+i;
+      list.push(mkQ('m1_b_iv'+i, 'blue', 'اشتراک دو بازه ['+faNum(l1)+','+faNum(r1)+'] و ('+faNum(l2)+','+faNum(r2)+'] کدام است؟', '('+faNum(l2)+','+faNum(r1)+']', '['+faNum(l1)+','+faNum(r2)+']', '('+faNum(l1)+','+faNum(r1)+')', '['+faNum(l2)+','+faNum(r1)+')', 'حد پایین بزرگ‌تر (−۱ با پرانتز باز) و حد بالای کوچک‌تر ('+r1+' با کروشه بسته) اشتراک بازه‌ها را می‌سازند.', i+51));
+    }
+    for(i=0;i<6;i++){
+      a = -(i+4); b = i+2; var dist = b - a;
+      list.push(mkQ('m1_y_'+i, 'gold', 'فاصله دو نقطه '+faNum(a)+' و '+faNum(b)+' روی محور اعداد حقیقی چقدر است؟', faNum(dist), faNum(Math.abs(a+b)), faNum(dist+2), faNum(dist-1), 'فاصله برابر |b − a| = |'+b+' − ('+a+')| = '+dist+'.', i+61));
+      var p1 = 2+i; var sq = p1*p1;
+      list.push(mkQ('m1_y_r'+i, 'gold', 'عدد 0.'+faNum(p1)+' با دوره گردش یک‌رقمی به علاوه '+(i+1)+'/9 برابر چه عددی است؟', faNum(p1+i+1)+'/۹', faNum(p1+i+1)+'/۱۰', faNum(p1+i)+'/۹', faNum(p1+i+2)+'/۹', p1+'/9 + '+(i+1)+'/9 = '+(p1+i+1)+'/9.', i+71));
+      var v = i+3;
+      list.push(mkQ('m1_y_c'+i, 'gold', 'مقدار تقریبی √('+faNum(v*v)+'.۰۱) به نزدیک‌ترین عدد صحیح کدام است؟', faNum(v), faNum(v+1), faNum(v-1), faNum(v+2), 'زیرا '+v*v+'.01 بسیار نزدیک به مربع کامل '+v*v+' است؛ پس ریشه دوم آن کمی بیشتر از '+v+' خواهد بود.', i+81));
+    }
+  } else if(chIdx === 2){
+    // Chapter 3: استدلال و اثبات در هندسه
+    for(i=0;i<6;i++){
+      a = 40 + i*5; b = 50 + i*3; c = 180 - a - b;
+      list.push(mkQ('m2_g_'+i, 'green', 'اگر دو زاویه مثلثی '+faNum(a)+'° و '+faNum(b)+'° باشند، زاویه سوم چند درجه است؟', faNum(c)+'°', faNum(c+10)+'°', faNum(c-5)+'°', faNum(180-c)+'°', 'مجموع زوایای داخلی مثلث ۱۸۰° است: 180 − ('+a+'+'+b+') = '+c+'°.', i+1));
+      n = 4 + i; var sumAng = (n-2)*180;
+      list.push(mkQ('m2_g_p'+i, 'green', 'مجموع زوایای داخلی یک '+faNum(n)+'‌ضلعی محدب چند درجه است؟', faNum(sumAng)+'°', faNum(n*180)+'°', faNum((n-1)*180)+'°', faNum((n-3)*180)+'°', 'فرمول: (n − 2) × 180° = ('+n+' − 2) × 180° = '+sumAng+'°.', i+11));
+      var ang = 35 + i*10;
+      list.push(mkQ('m2_g_s'+i, 'green', 'مکمل زاویه '+faNum(ang)+'° چند درجه است؟', faNum(180-ang)+'°', faNum(90-ang)+'°', faNum(ang)+'°', faNum(170-ang)+'°', 'مجموع دو زاویه مکمل ۱۸۰° است: 180 − '+ang+' = '+(180-ang)+'°.', i+21));
+    }
+    for(i=0;i<6;i++){
+      k = 2 + (i%3); a = 4 + i; var sSmall = 10 + i*2; var sBig = sSmall * k * k;
+      list.push(mkQ('m2_b_'+i, 'blue', 'در دو مثلث متشابه نسبت اضلاع '+faNum(k)+' است. اگر مساحت کوچکتر '+faNum(sSmall)+' باشد، مساحت بزرگتر چند است؟', faNum(sBig), faNum(sSmall*k), faNum(sSmall+k*k), faNum(sBig+sSmall), 'نسبت مساحت‌ها برابر مجذور نسبت تشابه (k²) است: '+sSmall+' × '+k+'² = '+sBig+'.', i+31));
+      var ad = 2+i, db = 4+2*i, ae = 3+i; var ec = (ae * db) / ad;
+      list.push(mkQ('m2_b_t'+i, 'blue', 'در مثلث ABC خط DE موازی BC است. اگر AD='+faNum(ad)+'، DB='+faNum(db)+' و AE='+faNum(ae)+' باشد، EC چقدر است؟', faNum(ec), faNum(ec+1), faNum(ec*2), faNum(ae+1), 'طبق قضیه تالس: AD/DB = AE/EC ⇒ '+ad+'/'+db+' = '+ae+'/EC ⇒ EC = '+ec+'.', i+41));
+      var vertex = 40 + i*10; var base = (180 - vertex)/2;
+      list.push(mkQ('m2_b_iso'+i, 'blue', 'در یک مثلث متساوی‌الساقین زاویه رأس '+faNum(vertex)+'° است. هر یک از زوایای قاعده چند درجه‌اند؟', faNum(base)+'°', faNum(180-vertex)+'°', faNum(base+10)+'°', faNum(vertex/2)+'°', 'دو زاویه قاعده برابرند: (180 − '+vertex+') ÷ 2 = '+base+'°.', i+51));
+    }
+    for(i=0;i<6;i++){
+      var p1 = 3*(i+1), p2 = 4*(i+1), hyp = 5*(i+1);
+      list.push(mkQ('m2_y_'+i, 'gold', 'در مثلث قائم‌الزاویه به اضلاع قائمه '+faNum(p1)+' و '+faNum(p2)+'، طول وتر کدام است؟', faNum(hyp), faNum(hyp+1), faNum(p1+p2), faNum(hyp-1), 'طبق قضیه فیثاغورس: c² = '+p1+'² + '+p2+'² = '+(p1*p1+p2*p2)+' ⇒ c = '+hyp+'.', i+61));
+      var ratio = i+2; var per = 12 + i*3;
+      list.push(mkQ('m2_y_p'+i, 'gold', 'نسبت تشابه دو چندضلعی '+faNum(ratio)+' است. اگر محیط کوچک‌تر '+faNum(per)+' باشد، محیط بزرگ‌تر چند است؟', faNum(per*ratio), faNum(per*ratio*ratio), faNum(per+ratio), faNum(per*(ratio+1)), 'نسبت محیط‌ها برابر خود نسبت تشابه (k) است: '+per+' × '+ratio+' = '+(per*ratio)+'.', i+71));
+      var m = 5+i;
+      list.push(mkQ('m2_y_d'+i, 'gold', 'در شکل دو خط موازی و خط مورب، دو زاویه متبادل داخلی '+faNum(2)+'x و '+faNum(m*10)+'° هستند. مقدار x چیست؟', faNum(m*5)+'°', faNum(m*10)+'°', faNum(180-m*5)+'°', faNum(m*2)+'°', 'زاویه‌های متبادل داخلی برابرند: 2x = '+(m*10)+' ⇒ x = '+(m*5)+'°.', i+81));
+    }
+  } else if(chIdx === 3){
+    // Chapter 4: توان و ریشه
+    for(i=0;i<6;i++){
+      a = 2+i; b = 3+(i%4);
+      list.push(mkQ('m3_g_'+i, 'green', 'حاصل ۳^'+faNum(a)+' × ۳^'+faNum(b)+' به صورت عدد توان‌دار کدام است؟', '۳^'+faNum(a+b), '۳^'+faNum(a*b), '۹^'+faNum(a+b), '۳^'+faNum(Math.abs(a-b)), 'در ضرب با پایه‌های مساوی توان‌ها جمع می‌شوند: '+a+' + '+b+' = '+(a+b)+'.', i+1));
+      n = 2+i;
+      list.push(mkQ('m3_g_r'+i, 'green', 'حاصل √'+faNum(n*n)+' + √'+faNum((n+1)*(n+1))+' کدام است؟', faNum(2*n+1), faNum(2*n), faNum(n*(n+1)), faNum(2*n+2), '√'+(n*n)+' = '+n+' و √'+((n+1)*(n+1))+' = '+(n+1)+'. جمع = '+(2*n+1)+'.', i+11));
+      var exp = 2 + i;
+      list.push(mkQ('m3_g_neg'+i, 'green', 'مقدار ۲ به توان منفی '+faNum(exp)+' (2⁻ⁿ) کدام کسر است؟', '۱/'+faNum(Math.pow(2,exp)), '−'+faNum(Math.pow(2,exp)), '۱/'+faNum(2*exp), faNum(Math.pow(2,exp)), 'توان منفی عدد را معکوس می‌کند: 2⁻'+exp+' = 1/'+(Math.pow(2,exp))+'.', i+21));
+    }
+    for(i=0;i<6;i++){
+      var coeff = 1.2 + i*0.5; var ex = 3 + i;
+      list.push(mkQ('m3_b_'+i, 'blue', 'نماد علمی عدد '+faNum(Math.round(coeff*1000))+' × ۱۰^'+faNum(ex-3)+' کدام است؟', coeff.toFixed(1)+' × 10^'+ex, (coeff*10).toFixed(0)+' × 10^'+(ex-1), coeff.toFixed(1)+' × 10^'+(ex-1), '0.'+coeff.toFixed(1).replace('.','')+' × 10^'+(ex+1), 'ممیز را ۳ رقم به چپ می‌بریم تا ضریب بین ۱ و ۱۰ شود پس ۳ واحد به توان ۱۰ اضافه می‌شود.', i+31));
+      var rad = 2 + (i%3); var c1 = 2+i, c2 = 3+i;
+      list.push(mkQ('m3_b_ar'+i, 'blue', 'حاصل '+faNum(c1)+'√'+faNum(rad)+' + '+faNum(c2)+'√'+faNum(rad)+' کدام است؟', faNum(c1+c2)+'√'+faNum(rad), faNum(c1+c2)+'√'+faNum(rad*2), faNum(c1*c2)+'√'+faNum(rad), faNum(c1+c2+rad), 'رادیکال‌های هم‌مرتبه و هم‌زیررادیکال با جمع ضرایب ساده می‌شوند: ('+c1+'+'+c2+')√'+rad+'.', i+41));
+      var numR = (2+i)*2;
+      list.push(mkQ('m3_b_rat'+i, 'blue', 'گویاشده کسر '+faNum(numR)+' / √۲ کدام است؟', faNum(numR/2)+'√۲', faNum(numR)+'√۲', faNum(numR/2), '√'+faNum(numR), 'صورت و مخرج را در √۲ ضرب می‌کنیم: ('+numR+'√2)/2 = '+(numR/2)+'√2.', i+51));
+    }
+    for(i=0;i<6;i++){
+      var p = 2+i;
+      list.push(mkQ('m3_y_'+i, 'gold', 'اگر ۲^x = '+faNum(Math.pow(2,p))+' باشد، مقدار ۴^x چند است؟', faNum(Math.pow(4,p)), faNum(Math.pow(2,p)*2), faNum(Math.pow(2,p)+4), faNum(Math.pow(2,p+1)), 'چون 4^x = (2²)^x = (2^x)²، پس ('+Math.pow(2,p)+')² = '+Math.pow(4,p)+'.', i+61));
+      var b1 = 3+i;
+      list.push(mkQ('m3_y_cb'+i, 'gold', 'حاصل ریشه سوم عدد '+faNum(b1*b1*b1)+' به اضافه ۵^۰ کدام است؟', faNum(b1+1), faNum(b1), faNum(b1+5), faNum(b1-1), '∛('+(b1*b1*b1)+') = '+b1+' و 5⁰ = 1؛ پس جمع برابر '+(b1+1)+' است.', i+71));
+      var mult2 = 2+i;
+      list.push(mkQ('m3_y_s'+i, 'gold', 'حاصل √('+faNum(mult2*mult2*2)+') − √('+faNum(2)+') کدام است؟', faNum(mult2-1)+'√۲', faNum(mult2)+'√۲', faNum(mult2-1), '√'+faNum(mult2*mult2*2-2), '√('+(mult2*mult2)+ '×2) = '+mult2+'√2. حالا '+mult2+'√2 − √2 = '+(mult2-1)+'√2.', i+81));
+    }
+  } else if(chIdx === 4){
+    // Chapter 5: عبارت‌های جبری
+    for(i=0;i<6;i++){
+      a = 2+i;
+      list.push(mkQ('m4_g_'+i, 'green', 'بسط اتحاد (x + '+faNum(a)+')² کدام است؟', 'x² + '+faNum(2*a)+'x + '+faNum(a*a), 'x² + '+faNum(a*a), 'x² + '+faNum(a)+'x + '+faNum(a*a), 'x² − '+faNum(2*a)+'x + '+faNum(a*a), 'طبق اتحاد مربع مجموع: x² + 2('+a+')x + '+a+'² = x² + '+(2*a)+'x + '+(a*a)+'.', i+1));
+      b = 1+i;
+      list.push(mkQ('m4_g_m'+i, 'green', 'بسط اتحاد مزدوج (x − '+faNum(b)+')(x + '+faNum(b)+') کدام است؟', 'x² − '+faNum(b*b), 'x² + '+faNum(b*b), 'x² − '+faNum(2*b)+'x − '+faNum(b*b), 'x² − '+faNum(b), 'مربع جمله اول منهای مربع جمله دوم: x² − '+(b*b)+'.', i+11));
+      var xv = 2+i;
+      list.push(mkQ('m4_g_v'+i, 'green', 'مقدار عددی عبارت 2x² − 1 به ازای x = '+faNum(xv)+' چقدر است؟', faNum(2*xv*xv-1), faNum(4*xv*xv-1), faNum(2*xv-1), faNum(2*xv*xv+1), 'ابتدا توان دو: '+xv+'² = '+(xv*xv)+'؛ سپس ضرب در ۲ و منهای ۱: '+(2*xv*xv-1)+'.', i+21));
+    }
+    for(i=0;i<6;i++){
+      a = 2+i; b = 3+i;
+      list.push(mkQ('m4_b_'+i, 'blue', 'تجزیه عبارت x² + '+faNum(a+b)+'x + '+faNum(a*b)+' کدام است؟', '(x+'+faNum(a)+')(x+'+faNum(b)+')', '(x−'+faNum(a)+')(x−'+faNum(b)+')', '(x+'+faNum(a)+')(x−'+faNum(b)+')', '(x+'+faNum(a+b)+')(x+1)', 'دو عدد می‌خواهیم که جمعشان '+(a+b)+' و ضربشان '+(a*b)+' باشد؛ یعنی '+a+' و '+b+'.', i+31));
+      var f = 2+i; var sq = 3;
+      list.push(mkQ('m4_b_f'+i, 'blue', 'تجزیه کامل عبارت '+faNum(f)+'x² − '+faNum(f*sq*sq)+' کدام است؟', faNum(f)+'(x−3)(x+3)', faNum(f)+'(x²+9)', '('+faNum(f)+'x−3)(x+3)', faNum(f)+'(x−9)(x+1)', 'ابتدا فاکتور از '+f+': '+f+'(x²−9) و سپس اتحاد مزدوج: '+f+'(x−3)(x+3).', i+41));
+      var n1 = 20+i*10;
+      list.push(mkQ('m4_b_num'+i, 'blue', 'حاصل ('+faNum(n1+1)+')('+faNum(n1-1)+') با اتحاد مزدوج کدام است؟', faNum(n1*n1-1), faNum(n1*n1+1), faNum(n1*n1-2), faNum(n1*n1), '('+n1+'+1)('+n1+'−1) = '+n1+'² − 1 = '+(n1*n1-1)+'.', i+51));
+    }
+    for(i=0;i<6;i++){
+      var s = 4+i, prod = 3+i; var ansSq = s*s - 2*prod;
+      list.push(mkQ('m4_y_'+i, 'gold', 'اگر a + b = '+faNum(s)+' و ab = '+faNum(prod)+' باشد، مقدار a² + b² کدام است؟', faNum(ansSq), faNum(s*s), faNum(s*s+2*prod), faNum(ansSq-prod), 'از اتحاد (a+b)² = a²+b²+2ab داریم: a²+b² = '+s+'² − 2('+prod+') = '+ansSq+'.', i+61));
+      var c2 = 2+i;
+      list.push(mkQ('m4_y_d'+i, 'gold', 'اگر a − b = '+faNum(c2)+' و a + b = '+faNum(c2+4)+' باشد، a² − b² چقدر است؟', faNum(c2*(c2+4)), faNum(2*c2+4), faNum(c2*c2+16), faNum(c2+4), 'اتحاد مزدوج: a² − b² = (a−b)(a+b) = '+c2+' × '+(c2+4)+' = '+(c2*(c2+4))+'.', i+71));
+      var k2 = 1+i;
+      list.push(mkQ('m4_y_k'+i, 'gold', 'برای اینکه عبارت x² + '+faNum(2*k2)+'x + k یک مربع کامل باشد، k باید چند باشد؟', faNum(k2*k2), faNum(2*k2), faNum(k2), faNum(4*k2*k2), 'نصف ضریب x را به توان ۲ می‌رسانیم: ('+(2*k2)+'/2)² = '+k2+'² = '+(k2*k2)+'.', i+81));
+    }
+  } else if(chIdx === 5){
+    // Chapter 6: خط و معادله‌های خطی
+    for(i=0;i<6;i++){
+      m = 2+i; b = -3+i;
+      list.push(mkQ('m5_g_'+i, 'green', 'شیب و عرض از مبدأ خط y = '+faNum(m)+'x + ('+faNum(b)+') به ترتیب کدام‌اند؟', 'm='+faNum(m)+' ، b='+faNum(b), 'm='+faNum(b)+' ، b='+faNum(m), 'm='+faNum(-m)+' ، b='+faNum(b), 'm='+faNum(m)+' ، b='+faNum(-b), 'در فرم استاندارد y = mx + b، ضریب x شیب (m) و عدد ثابت عرض از مبدأ (b) است.', i+1));
+      var x1 = i+1, y1 = 2+i, x2 = x1+2, y2 = y1 + 2*(i+1);
+      list.push(mkQ('m5_g_sl'+i, 'green', 'شیب خط گذرنده از دو نقطه ('+faNum(x1)+','+faNum(y1)+') و ('+faNum(x2)+','+faNum(y2)+') چقدر است؟', faNum(i+1), faNum(i+2), faNum(-(i+1)), faNum(2*(i+1)), 'm = (y₂−y₁)/(x₂−x₁) = ('+y2+'−'+y1+')/('+x2+'−'+x1+') = '+(i+1)+'.', i+11));
+      var solX = 2+i;
+      list.push(mkQ('m5_g_eq'+i, 'green', 'جواب معادله خطی 3x − 2 = '+faNum(3*solX-2)+' کدام است؟', faNum(solX), faNum(solX+1), faNum(solX-1), faNum(solX*2), '3x = '+(3*solX)+' ⇒ x = '+solX+'.', i+21));
+    }
+    for(i=0;i<6;i++){
+      var rx = 3+i, ry = 1+i;
+      list.push(mkQ('m5_b_'+i, 'blue', 'در دستگاه { x + y = '+faNum(rx+ry)+' ، x − y = '+faNum(rx-ry)+' } مقدار x کدام است؟', faNum(rx), faNum(ry), faNum(rx+ry), faNum(rx-1), 'با جمع دو معادله: 2x = '+(2*rx)+' ⇒ x = '+rx+'.', i+31));
+      var sl = 2+(i%3), c0 = 4+i;
+      list.push(mkQ('m5_b_par'+i, 'blue', 'کدام خط با خط y = '+faNum(sl)+'x + '+faNum(c0)+' موازی است؟', 'y = '+faNum(sl)+'x − 5', 'y = −'+faNum(sl)+'x + '+faNum(c0), 'y = '+faNum(sl+1)+'x + '+faNum(c0), 'y = x + '+faNum(sl), 'دو خط موازی شیب برابر (m₁ = m₂ = '+sl+') دارند.', i+41));
+      var m0 = 2, yi = 2*i+2;
+      list.push(mkQ('m5_b_xi'+i, 'blue', 'طول از مبدأ (محل قطع محور x) خط y = 2x − '+faNum(yi)+' چیست؟', faNum(yi/2), faNum(-yi), faNum(yi), faNum(-yi/2), 'برای طول از مبدأ قرار می‌دهیم y = 0 ← 2x − '+yi+' = 0 ⇒ x = '+(yi/2)+'.', i+51));
+    }
+    for(i=0;i<6;i++){
+      var age = 12+i; var mom = age*3;
+      list.push(mkQ('m5_y_'+i, 'gold', 'سن مادر ۳ برابر سن فرزند است و مجموع سن آن‌ها '+faNum(age+mom)+' سال است. سن فرزند چند سال است؟', faNum(age), faNum(age+2), faNum(age-2), faNum(mom), 'x + 3x = '+(age+mom)+' ⇒ 4x = '+(age+mom)+' ⇒ x = '+age+'.', i+61));
+      var k3 = 2+i;
+      list.push(mkQ('m5_y_no'+i, 'gold', 'به ازای چه مقدار k دستگاه { y = '+faNum(k3)+'x + 1 ، y = kx + 5 } بدون جواب است؟', faNum(k3), faNum(-k3), faNum(5), faNum(1), 'برای بی‌جواب بودن (دو خط موازی متمایز)، باید شیب‌ها برابر باشند: k = '+k3+'.', i+71));
+      var xp = 1+i, yp = 2*xp + 3;
+      list.push(mkQ('m5_y_on'+i, 'gold', 'اگر نقطه ('+faNum(xp)+' , a) روی خط y = 2x + 3 باشد، مقدار a چیست؟', faNum(yp), faNum(yp-1), faNum(yp+2), faNum(xp+3), 'مختصات نقطه را جایگذاری می‌کنیم: a = 2('+xp+') + 3 = '+yp+'.', i+81));
+    }
+  } else if(chIdx === 6){
+    // Chapter 7: عبارت‌های گویا
+    for(i=0;i<6;i++){
+      a = 2+i;
+      list.push(mkQ('m6_g_'+i, 'green', 'عبارت گویای (x + 1) / (x − '+faNum(a)+') به ازای چه مقدار x تعریف نشده است؟', 'x = '+faNum(a), 'x = −'+faNum(a), 'x = −1', 'x = 0', 'مخرج نباید صفر شود: x − '+a+' = 0 ⇒ x = '+a+' غیرمجاز است.', i+1));
+      b = 2+i;
+      list.push(mkQ('m6_g_s'+i, 'green', 'حاصل ساده‌شده کسر ('+faNum(b)+'x²y) / ('+faNum(b)+'xy) برای x,y ≠ 0 کدام است؟', 'x', 'y', 'xy', faNum(b)+'x', 'ضریب '+b+' و x و y بین صورت و مخرج ساده می‌شوند و تنها x می‌ماند.', i+11));
+      c = 1+i;
+      list.push(mkQ('m6_g_a'+i, 'green', 'حاصل '+faNum(c)+'/x + '+faNum(c+2)+'/x (با x ≠ 0) کدام است؟', faNum(2*c+2)+'/x', faNum(2*c+2)+'/2x', faNum(c*(c+2))+'/x²', faNum(2)+'x', 'مخرج‌ها یکسان‌اند پس صورت‌ها جمع می‌شوند: ('+c+'+'+(c+2)+')/x.', i+21));
+    }
+    for(i=0;i<6;i++){
+      a = 2+i;
+      list.push(mkQ('m6_b_'+i, 'blue', 'حاصل ساده‌شده (x² − '+faNum(a*a)+') / (x − '+faNum(a)+') برای x ≠ '+faNum(a)+' چیست؟', 'x + '+faNum(a), 'x − '+faNum(a), 'x² + '+faNum(a), faNum(a)+'x', 'صورت را با اتحاد مزدوج تجزیه می‌کنیم: (x−'+a+')(x+'+a+') / (x−'+a+') = x + '+a+'.', i+31));
+      var d0 = 2+i;
+      list.push(mkQ('m6_b_m'+i, 'blue', 'حاصل ضرب (x / '+faNum(d0)+') × ('+faNum(d0*2)+' / x) برای x ≠ 0 کدام است؟', '۲', '۲x', '۱/۲', faNum(d0), 'x با x خط می‌خورد و ('+(d0*2)+' ÷ '+d0+') = 2 باقی می‌ماند.', i+41));
+      var r0 = 1+i;
+      list.push(mkQ('m6_b_z'+i, 'blue', 'کسر (x − '+faNum(r0)+') / (x² − '+faNum(r0+5)+') چه زمانی برابر صفر است؟', 'x = '+faNum(r0), 'x = −'+faNum(r0), 'x = 0', 'هرگز صفر نمی‌شود', 'کسر وقتی صفر است که صورت آن برابر صفر باشد (و مخرج صفر نباشد): x = '+r0+'.', i+51));
+    }
+    for(i=0;i<6;i++){
+      var p0 = 2+i;
+      list.push(mkQ('m6_y_'+i, 'gold', 'عبارت (x + 3) / (x² − '+faNum(p0*p0)+') به ازای چند عدد حقیقی تعریف‌نشده است؟', '۲ عدد (±'+faNum(p0)+')', '۱ عدد ('+faNum(p0)+')', '۰ عدد', '۳ عدد', 'ریشه‌های مخرج x² = '+(p0*p0)+' دو عدد حقیقی '+p0+' و −'+p0+' هستند.', i+61));
+      var q0 = 2+i;
+      list.push(mkQ('m6_y_div'+i, 'gold', 'خارج‌قسمت تقسیم (x² + '+faNum(q0+1)+'x + '+faNum(q0)+') بر (x + 1) کدام است؟', 'x + '+faNum(q0), 'x + 1', 'x − '+faNum(q0), 'x + '+faNum(q0+1), 'صورت به صورت (x+1)(x+'+q0+') تجزیه می‌شود؛ پس خارج‌قسمت x + '+q0+' است.', i+71));
+      var s0 = 1+i;
+      list.push(mkQ('m6_y_eq'+i, 'gold', 'جواب معادله گویای 6 / (x − '+faNum(s0)+') = 2 کدام است؟', faNum(s0+3), faNum(s0+6), faNum(s0+2), faNum(s0-3), 'طرفین وسطین: 2(x − '+s0+') = 6 ⇒ x − '+s0+' = 3 ⇒ x = '+(s0+3)+'.', i+81));
+    }
+  } else {
+    // Chapter 8: حجم و مساحت (Volume & Surface Area)
+    for(i=0;i<6;i++){
+      r = 2+i; h = 5+i;
+      list.push(mkQ('m7_g_'+i, 'green', 'حجم استوانه‌ای به شعاع قاعده '+faNum(r)+' و ارتفاع '+faNum(h)+' کدام است؟', faNum(r*r*h)+'π', faNum(2*r*h)+'π', faNum(r*h)+'π', faNum(r*r*h/2)+'π', 'فرمول حجم استوانه: V = πr²h = π × '+(r*r)+' × '+h+' = '+(r*r*h)+'π.', i+1));
+      var rs = 1+i;
+      list.push(mkQ('m7_g_sp'+i, 'green', 'مساحت سطح کره‌ای به شعاع '+faNum(rs)+' کدام است؟', faNum(4*rs*rs)+'π', faNum(2*rs*rs)+'π', faNum(rs*rs)+'π', faNum(3*rs*rs)+'π', 'مساحت کره برابر S = 4πr² = 4π('+(rs*rs)+') = '+(4*rs*rs)+'π.', i+11));
+      var rc = 3; var hc = 3*(i+2);
+      list.push(mkQ('m7_g_co'+i, 'green', 'حجم مخروطی به شعاع قاعده ۳ و ارتفاع '+faNum(hc)+' کدام است؟', faNum(3*hc)+'π', faNum(9*hc)+'π', faNum(6*hc)+'π', faNum(hc)+'π', 'حجم مخروط: V = ⅓ πr²h = ⅓ × π × 9 × '+hc+' = '+(3*hc)+'π.', i+21));
+    }
+    for(i=0;i<6;i++){
+      r = 2+i; h = 4+i;
+      list.push(mkQ('m7_b_'+i, 'blue', 'مساحت جانبی استوانه‌ای به شعاع '+faNum(r)+' و ارتفاع '+faNum(h)+' چقدر است؟', faNum(2*r*h)+'π', faNum(r*r*h)+'π', faNum(r*h)+'π', faNum(2*r*r+2*r*h)+'π', 'مساحت جانبی: S = 2πrh = 2π × '+r+' × '+h+' = '+(2*r*h)+'π.', i+31));
+      var rk = 2+i;
+      list.push(mkQ('m7_b_hs'+i, 'blue', 'مساحت کل یک نیم‌کره «توپر» به شعاع '+faNum(rk)+' کدام است؟', faNum(3*rk*rk)+'π', faNum(2*rk*rk)+'π', faNum(4*rk*rk)+'π', faNum(rk*rk)+'π', 'پوسته نیم‌کره (2πr²) به اضافه دایره مقطع (πr²) = 3πr² = '+(3*rk*rk)+'π.', i+41));
+      var rvol = 3*(i+1);
+      list.push(mkQ('m7_b_vs'+i, 'blue', 'حجم کره‌ای به شعاع '+faNum(rvol)+' کدام است؟', faNum(4*rvol*rvol*rvol/3)+'π', faNum(4*rvol*rvol)+'π', faNum(rvol*rvol*rvol)+'π', faNum(2*rvol*rvol*rvol)+'π', 'V = (4/3)πr³ = (4/3)π('+rvol+'³) = '+(4*rvol*rvol*rvol/3)+'π.', i+51));
+    }
+    for(i=0;i<6;i++){
+      k = 2 + (i%3);
+      list.push(mkQ('m7_y_'+i, 'gold', 'اگر شعاع یک کره را '+faNum(k)+' برابر کنیم، حجم آن چند برابر می‌شود؟', faNum(k*k*k)+' برابر', faNum(k*k)+' برابر', faNum(k)+' برابر', faNum(3*k)+' برابر', 'حجم با توان سوم شعاع (r³) متناسب است؛ پس '+k+'³ = '+(k*k*k)+' برابر می‌شود.', i+61));
+      var r1 = 2+i;
+      list.push(mkQ('m7_y_cmp'+i, 'gold', 'نسبت حجم مخروط به استوانه هم‌قاعده و هم‌ارتفاع همیشه چقدر است؟', '۱ به ۳', '۱ به ۲', '۲ به ۳', '۳ به ۴', 'طبق رابطه هندسی، حجم مخروط همیشه یک‌سوم حجم استوانه هم‌قاعده و هم‌ارتفاع است.', i+71));
+      var baseA = 12 + i*3, pyrH = 6 + i;
+      list.push(mkQ('m7_y_py'+i, 'gold', 'هرمی با مساحت قاعده '+faNum(baseA)+' و ارتفاع '+faNum(pyrH)+' چه حجمی دارد؟', faNum((baseA*pyrH)/3), faNum(baseA*pyrH), faNum((baseA*pyrH)/2), faNum(baseA+pyrH), 'حجم هرم: V = ⅓ × مساحت قاعده × ارتفاع = ⅓ × '+baseA+' × '+pyrH+' = '+((baseA*pyrH)/3)+'.', i+81));
+    }
+  }
+  MATH_CACHE[chIdx] = list;
+  return list;
+}
+
+/* ---------- Other Subjects Exam Questions ---------- */
+var OTHER_EXAMS = {
+  science: [
+    mkQ('sc1','green','کدام گزینه از ویژگی‌های ترکیبات یونی است؟','رسانایی برق در حالت محلول','نقطه ذوب پایین','نارسانا در آب','ساخته‌شده از دو نافلز','ترکیبات یونی در آب به یون تفکیک شده و رسانای برق می‌شوند.',1,{subj:'science',ch:0}),
+    mkQ('sc2','green','واحد اندازه‌گیری نیرو در دستگاه SI چیست؟','نیوتن (N)','ژول (J)','پاسکال (Pa)','وات (W)','واحد نیرو نیوتن است.',2,{subj:'science',ch:0}),
+    mkQ('sc3','blue','اگر جرم جسمی ۵ کیلوگرم باشد، وزن آن روی زمین حدود چند نیوتن است؟','۵۰ نیوتن','۵ نیوتن','۵۰۰ نیوتن','۱۰ نیوتن','W = m × g = 5 × 10 = 50 N.',3,{subj:'science',ch:0}),
+    mkQ('sc4','blue','رشته‌کوه زاگرس حاصل کدام نوع حرکت ورقه‌هاست؟','نزدیک شونده','دور شونده','لغزنده','ثابت','برخورد ورقه عربستان و ایران موجب کوه‌زایی زاگرس شده است.',4,{subj:'science',ch:0}),
+    mkQ('sc5','gold','سال نوری واحد اندازه‌گیری کدام کمیت است؟','مسافت','زمان','سرعت','شتاب','سال نوری مسافتی است که نور در یک سال طی می‌کند.',5,{subj:'science',ch:0}),
+    mkQ('sc6','blue','در برج تقطیر نفت خام، جداسازی بر اساس تفاوت در کدام ویژگی است؟','نقطه جوش','چگالی','رنگ','جرم مولکولی','هیدروکربن‌ها بر اساس تفاوت نقطه جوش جدا می‌شوند.',6,{subj:'science',ch:0})
+  ],
+  persian: [
+    mkQ('pe1','green','در جمله «هوا بسیار سرد است»، کلمه «سرد» چه نقشی دارد؟','مسند','مفعول','متمم','نهاد','با فعل اسنادی «است»، «سرد» مسند محسوب می‌شود.',1,{subj:'persian',ch:0}),
+    mkQ('pe2','green','بن مضارع مصدر «نوشتن» کدام است؟','نویس','نوشت','بنویس','نوشته','از امر «بنویس»، پیشوند «ب» حذف می‌شود و بن مضارع «نویس» می‌ماند.',2,{subj:'persian',ch:0}),
+    mkQ('pe3','blue','ساختمان فعل «رفته‌ام» کدام زمان است؟','ماضی نقلی','ماضی بعید','ماضی استمراری','مضارع اخباری','صفت مفعولی + ام/ای/است نشان‌دهنده ماضی نقلی است.',3,{subj:'persian',ch:0}),
+    mkQ('pe4','blue','آرایه «جان‌بخشی به اشیا» چه نام دارد؟','تشخیص','کنایه','تلمیح','جناس','نسبت دادن ویژگی انسانی به غیرانسان تشخیص است.',4,{subj:'persian',ch:0})
+  ],
+  english: [
+    mkQ('en1','green','Which question asks about someone’s personality?','What is he like?','What does he look like?','Where is he?','How old is he?','سوال What is he like درباره اخلاق و شخصیت می‌پرسد.',1,{subj:'english',ch:0}),
+    mkQ('en2','green','Look! They ___ football right now.','are playing','play','played','will play','نشانه right now مربوط به زمان حال استمراری است.',2,{subj:'english',ch:0}),
+    mkQ('en3','blue','I ___ the movie last night.','didn’t watch','didn’t watched','don’t watch','wasn’t watch','بعد از didn’t فعل به صورت ساده می‌آید.',3,{subj:'english',ch:0}),
+    mkQ('en4','blue','Where do you buy medicine?','At the drugstore','At the post office','At the bank','At the airport','drugstore یعنی داروخانه.',4,{subj:'english',ch:0})
+  ],
+  arabic: [
+    mkQ('ar1','green','ترجمه صحیح «لَمْ یَکْتُبْ» چیست؟','ننوشت','نمی‌نویسد','نخواهد نوشت','بنویس','لَمْ بر سر فعل مضارع، معنای آن را ماضی منفی می‌کند.',1,{subj:'arabic',ch:0}),
+    mkQ('ar2','green','فعل امر «تَکتُبُ» کدام است؟','اُکتُبْ','اِکتُبْ','لا تَکتُبْ','کَتَبَ','چون عین‌الفعل مضموم است، همزه امر با ضمه می‌آید: اُکتُبْ.',2,{subj:'arabic',ch:0}),
+    mkQ('ar3','blue','کدام گزینه مثنی است؟','طالبانِ','طُلّاب','مُعلِّمونَ','کُتُب','نشانه مثنی در حالت رفعی «انِ» است.',3,{subj:'arabic',ch:0}),
+    mkQ('ar4','blue','ترجمه «سَنَذْهَبُ غَداً» کدام است؟','فردا خواهیم رفت','دیروز رفتیم','امروز می‌رویم','نرفتیم','حرف «سَـ» بر سر مضارع نشانه آینده است.',4,{subj:'arabic',ch:0})
+  ],
+  social: [
+    mkQ('so1','green','مهم‌ترین عامل مؤثر بر آب‌وهوای هر منطقه چیست؟','عرض جغرافیایی','جمعیت','وسعت','پوشش گیاهی','زاویه تابش خورشید با عرض جغرافیایی تعیین می‌شود.',1,{subj:'social',ch:0}),
+    mkQ('so2','green','پهناورترین و پرجمعیت‌ترین قاره جهان کدام است؟','آسیا','اروپا','آفریقا','آمریکا','قاره آسیا بزرگ‌ترین قاره از نظر مساحت و جمعیت است.',2,{subj:'social',ch:0}),
+    mkQ('so3','blue','قوه مقننه در جمهوری اسلامی ایران بر عهده کدام نهاد است؟','مجلس شورای اسلامی','هیئت دولت','دادگستری','شهرداری','قانون‌گذاری بر عهده مجلس شورای اسلامی است.',3,{subj:'social',ch:0})
+  ],
+  payam: [
+    mkQ('pa1','green','مراقبت از خود در برابر خطا و گناه چه نام دارد؟','تقوا','قناعت','ایثار','توکل','تقوا به معنای خودنگهداری و حرکت در مسیر درست است.',1,{subj:'payam',ch:0}),
+    mkQ('pa2','blue','کدام یک از ارکان وضو است؟','شستن صورت و دست‌ها و مسح سر و پاها','قیام','رکوع','تشهد','وضو شامل شستن صورت، دو دست و مسح سر و پاهاست.',2,{subj:'payam',ch:0})
+  ],
+  defense_tech: [
+    mkQ('dt1','green','در فلوچارت، نماد «لوزی» نشان‌دهنده چیست؟','تصمیم‌گیری (شرط)','شروع و پایان','ورودی و خروجی','پردازش','لوزی برای شرط‌ها و تصمیم‌های بله/خیر به کار می‌رود.',1,{subj:'defense_tech',ch:0}),
+    mkQ('dt2','blue','طراحی ساختمان مقاوم در برابر زلزله جزو کدام اقدام است؟','پدافند غیرعامل','پدافند عامل','حمله','تهاجم','اقدامات پیشگیرانه و غیرمسلحانه پدافند غیرعامل نامیده می‌شوند.',2,{subj:'defense_tech',ch:0})
+  ]
+};
+
+/* ---------- Comprehensive Formula Sheet ---------- */
+var FORMULAS = [
+  {cat:'فصل ۱: مجموعه‌ها', name:'تعداد زیرمجموعه‌ها', f:'2ⁿ', note:'برای مجموعه‌ای با n عضو'},
+  {cat:'فصل ۱: مجموعه‌ها', name:'تعداد اعضای اجتماع', f:'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)', note:'اعضای مشترک فقط یک بار شمرده می‌شوند'},
+  {cat:'فصل ۲: عددهای حقیقی', name:'فاصله دو نقطه روی محور', f:'d(a, b) = |a − b|', note:'همیشه نامنفی است'},
+  {cat:'فصل ۳: هندسه و اثبات', name:'مجموع زوایای داخلی n‌ضلعی', f:'(n − 2) × 180°', note:'برای مثلث ۱۸۰° و چهارضلعی ۳۶۰°'},
+  {cat:'فصل ۳: هندسه و اثبات', name:'نسبت مساحت‌های شکل‌های متشابه', f:'S₁ / S₂ = k²', note:'k نسبت اضلاع متناظر است'},
+  {cat:'فصل ۳: هندسه و اثبات', name:'قضیه فیثاغورس', f:'a² + b² = c²', note:'در مثلث قائم‌الزاویه با وتر c'},
+  {cat:'فصل ۴: توان و ریشه', name:'ضرب و تقسیم با پایه برابر', f:'aᵐ · aⁿ = aᵐ⁺ⁿ  |  aᵐ ÷ aⁿ = aᵐ⁻ⁿ', note:'a ≠ 0'},
+  {cat:'فصل ۴: توان و ریشه', name:'گویا کردن مخرج', f:'a / √b = (a√b) / b', note:'b > 0'},
+  {cat:'فصل ۵: اتحادها', name:'مربع دوجمله‌ای', f:'(a ± b)² = a² ± 2ab + b²', note:'جمله وسطی (2ab) را فراموش نکن!'},
+  {cat:'فصل ۵: اتحادها', name:'اتحاد مزدوج', f:'(a − b)(a + b) = a² − b²', note:'مربع اول منهای مربع دوم'},
+  {cat:'فصل ۵: اتحادها', name:'اتحاد جمله مشترک', f:'(x + a)(x + b) = x² + (a+b)x + ab', note:'مناسب برای تجزیه سه‌جمله‌ای'},
+  {cat:'فصل ۶: خط و دستگاه', name:'معادله خط و شیب', f:'y = mx + b  |  m = (y₂−y₁)/(x₂−x₁)', note:'دو خط موازی: m₁ = m₂'},
+  {cat:'فصل ۷: عبارت‌های گویا', name:'تقسیم عبارت‌های گویا', f:'(A/B) ÷ (C/D) = (A/B) × (D/C)', note:'قبل از ساده‌سازی تجزیه کن و مخرج صفر نشود'},
+  {cat:'فصل ۸: حجم و مساحت', name:'استوانه', f:'V = πr²h  |  S_جانبی = 2πrh', note:'S_کل = 2πrh + 2πr²'},
+  {cat:'فصل ۸: حجم و مساحت', name:'مخروط و هرم', f:'V = ⅓ × S_قاعده × h', note:'یک‌سوم استوانه/منشور هم‌قاعده'},
+  {cat:'فصل ۸: حجم و مساحت', name:'کره و نیم‌کره', f:'V = ⁴⁄₃ πr³  |  S = 4πr²', note:'مساحت کل نیم‌کره توپر: 3πr²'},
+  {cat:'علوم تجربی', name:'تندی، شتاب، نیرو و فشار', f:'v = d/t  |  F = ma  |  P = F/A', note:'W = mg با g ≈ 10 m/s²'}
+];
+
+/* ---------- Flashcards ---------- */
+var FLASHCARDS = [
+  {subj:'ریاضی', q:'تعداد زیرمجموعه‌های ناتُهی مجموعه n عضوی؟', a:'2ⁿ − 1'},
+  {subj:'ریاضی', q:'اتحاد مربع مجموع (a + b)² چیست؟', a:'a² + 2ab + b²'},
+  {subj:'ریاضی', q:'اتحاد مزدوج (a − b)(a + b) چیست؟', a:'a² − b²'},
+  {subj:'ریاضی', q:'شرط موازی بودن دو خط چیست؟', a:'شیب‌های برابر (m₁ = m₂)'},
+  {subj:'ریاضی', q:'حجم کره به شعاع r؟', a:'⁴⁄₃ π r³'},
+  {subj:'ریاضی', q:'مساحت کل نیم‌کره توپر؟', a:'3πr²'},
+  {subj:'ریاضی', q:'نسبت مساحت‌های دو مثلث متشابه با نسبت تشابه k؟', a:'k² (مجذور نسبت تشابه)'},
+  {subj:'ریاضی', q:'اگر a < 0 باشد، مقدار |a| چیست؟', a:'−a (مثبت می‌شود)'},
+  {subj:'علوم', q:'فرمول قانون دوم نیوتن؟', a:'F = m × a'},
+  {subj:'علوم', q:'فرمول فشار در جامدات؟', a:'P = F / A (پاسکال)'},
+  {subj:'علوم', q:'سال نوری واحد چیست؟', a:'مسافت (نه زمان!)'},
+  {subj:'فارسی', q:'فعل‌های اسنادی پرکاربرد؟', a:'است، بود، شد، گشت، گردید'},
+  {subj:'فارسی', q:'روش سریع ساخت بن مضارع؟', a:'امر فعل بدون «ب» (بنویس ← نویس)'},
+  {subj:'انگلیسی', q:'What is he like? چه معنایی دارد؟', a:'اخلاق و شخصیت او چطور است؟'},
+  {subj:'عربی', q:'لَمْ بر سر فعل مضارع چه می‌کند؟', a:'معنای فعل را به ماضی منفی تبدیل می‌کند'},
+  {subj:'کاروفناوری', q:'نماد لوزی در فلوچارت؟', a:'تصمیم‌گیری / شرط (بله یا خیر)'},
+  {subj:'مطالعات', q:'مهم‌ترین عامل مؤثر بر آب‌وهوا؟', a:'عرض جغرافیایی'}
+];
+
+/* ---------- Counseling Questions ---------- */
+var COUNSEL_QS = [
+  {q:'وقتی با یک معما یا مسئله عددی سخت روبه‌رو می‌شوی، چه حسی داری؟', opts:[['لذت می‌برم و تا حل نکنم ولش نمی‌کنم','math'],['ترجیح می‌دم آزمایشش کنم و علت طبیعیش رو بفهمم','exp'],['دوست دارم داستان یا دلیل تاریخیش رو بخونم','hum'],['می‌خوام سریع با دستام بسازمش یا عملی اجراش کنم','tech']]},
+  {q:'کدام محیط کاری برای آینده‌ات جذاب‌تر است؟', opts:[['طراحی الگوریتم، مهندسی، برنامه‌نویسی یا معماری','math'],['بیمارستان، آزمایشگاه، داروسازی یا دامپزشکی','exp'],['وکالت، نویسندگی، مشاوره، مدیریت یا تدریس','hum'],['کارگاه تخصصی، رباتیک، برق، گرافیک یا هنر فنی','tech']]},
+  {q:'در کدام درس‌ها معمولاً با انرژی بیشتری درس می‌خوانی؟', opts:[['ریاضی و مسائل منطقی','math'],['علوم (به‌خصوص زیست و شیمی)','exp'],['ادبیات فارسی، مطالعات اجتماعی و عربی','hum'],['کاروفناوری، طراحی و فعالیت‌های عملی','tech']]},
+  {q:'اگر قرار باشد یک پروژه مدرسه‌ای برداری، کدام را انتخاب می‌کنی؟', opts:[['ساخت یک مدل محاسباتی یا برنامه کامپیوتری','math'],['تحقیق درباره سلول‌ها، تغذیه و محیط‌زیست','exp'],['تدوین یک مقاله پژوهشی یا سخنرانی و مناظره','hum'],['ساخت یک مدار الکترونیکی، موکت یا پوستر حرفه‌ای','tech']]},
+  {q:'نقطه قوت اصلی تو در یادگیری چیست؟', opts:[['تفکر تحلیلی و حل گام‌به‌گام فرمول‌ها','math'],['حافظه مفهومی قوی + دقت علمی و جزئی‌نگری','exp'],['بیان خوب، تحلیل متن و درک اجتماع و فرهنگ','hum'],['مهارت دست، سرعت عمل و حل مسائل واقعی','tech']]}
+];
+
+/* ---------- Core Navigation & View State ---------- */
+var currentView = 'home';
+var activeParams = {};
+var examTimer = null;
+var pomoTimer = null;
+var localVideoUrl = null;
+var scHistory = [];
+
+function getSubject(id){
+  for(var i=0;i<CURRICULUM.length;i++) if(CURRICULUM[i].id === id) return CURRICULUM[i];
+  return CURRICULUM[0];
+}
+function findCustomLessonsFor(subjId, chIdx){
+  return (state.customContent.lessons || []).filter(function(x){
+    return x.subj === subjId && Number(x.ch) === Number(chIdx);
+  });
+}
+function getExercisesFor(subjId, chIdx){
+  var base = [];
+  if(subjId === 'math'){
+    base = getMathExercises(chIdx);
+  } else {
+    base = (OTHER_EXAMS[subjId] || []).slice();
+  }
+  var extras = (state.customContent.exercises || []).filter(function(x){
+    return x.subj === subjId && (Number(x.ch) === Number(chIdx) || subjId !== 'math');
+  });
+  return base.concat(extras);
+}
+function wrongCount(){ return Object.keys(state.wrongBank || {}).length; }
+function solvedCount(){ return Object.keys(state.solvedExercises || {}).length; }
+
+function updateHeaderUI(){
+  $('hdrCoins').textContent = '🪙 ' + faNum(state.coins || 0);
+  $('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+  $('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  document.body.classList.toggle('dark', state.theme === 'dark');
+}
+
+function toggleDrawer(open){
+  if(open) renderDrawer();
+  $('drawer').classList.toggle('open', open);
+  $('drawerBackdrop').classList.toggle('open', open);
+}
+
+function renderDrawer(){
+  var html = '<div class="drawer-sec-lbl">کتاب‌های درسی پایه نهم</div>';
+  CURRICULUM.forEach(function(s, si){
+    var isOpen = (activeParams.subj === s.id) || (currentView === 'home' && si === 0);
+    html += '<div class="acc-item'+(isOpen?' open':'')+'" data-acc="'+esc(s.id)+'">'
+      + '<button class="acc-head" onclick="this.parentNode.classList.toggle(\'open\')">'
+      + '<span>'+s.icon+' '+esc(s.name)+'</span><span class="arrow">▾</span></button>'
+      + '<div class="acc-panel">';
+    s.chapters.forEach(function(ch, ci){
+      html += '<div class="acc-ch-title"><span>'+esc(ch.title)+'</span><span class="acc-ch-actions">';
+      if(s.id === 'math'){
+        html += '<button class="mini-chip" onclick="go(\'practice\',{subj:\'math\',ch:'+ci+'})">تمرین</button>';
+      }
+      html += '<button class="mini-chip exam" onclick="startExam(\''+s.id+'\','+ci+')">آزمون</button></span></div>';
+      ch.lessons.forEach(function(ls, li){
+        var lkey = s.id+'_'+ci+'_'+li;
+        var done = state.completedLessons[lkey];
+        html += '<button class="acc-lesson-btn" onclick="go(\'lesson\',{subj:\''+s.id+'\',ch:'+ci+',l:'+li+'})">'
+          + '<span>'+esc(ls.t)+'</span>'+(done?'<span class="done-dot">✓</span>':'')+'</button>';
+      });
+      var cust = findCustomLessonsFor(s.id, ci);
+      cust.forEach(function(cl, cli){
+        html += '<button class="acc-lesson-btn" onclick="go(\'lesson\',{subj:\''+s.id+'\',ch:'+ci+',customIdx:'+cli+'})">'
+          + '<span>★ '+esc(cl.t)+'</span></button>';
+      });
+    });
+    html += '</div></div>';
+  });
+
+  var wc = wrongCount();
+  html += '<div class="drawer-sec-lbl">ابزارهای مطالعه و مرور</div>'
+    + '<button class="drawer-link" onclick="go(\'home\')"><span class="dl-main">🏠 صفحه اصلی</span></button>'
+    + '<button class="drawer-link" onclick="go(\'mistakes\')"><span class="dl-main">🔁 بانک اشتباهات من (تکرار تمرین)</span>'+(wc?'<span class="badge-count num">'+faNum(wc)+'</span>':'')+'</button>'
+    + '<button class="drawer-link" onclick="go(\'formulas\')"><span class="dl-main">🧾 فرمول‌نامه جامع</span></button>'
+    + '<button class="drawer-link" onclick="go(\'flashcards\')"><span class="dl-main">🗂️ فلش‌کارت مرور سریع</span></button>'
+    + '<button class="drawer-link" onclick="go(\'exams\')"><span class="dl-main">📝 آزمون‌های جامع</span></button>'
+    + '<button class="drawer-link" onclick="go(\'games\')"><span class="dl-main">🎮 بازی‌های آموزشی</span></button>'
+    + '<button class="drawer-link" onclick="go(\'pomodoro\')"><span class="dl-main">⏱️ تایمر مطالعه پومودورو</span></button>'
+    + '<button class="drawer-link" onclick="go(\'counseling\')"><span class="dl-main">🧭 مشاوره انتخاب رشته نهم</span></button>'
+    + '<button class="drawer-link" onclick="go(\'settings\')"><span class="dl-main">⚙️ تنظیمات</span></button>';
+
+  $('drawerBody').innerHTML = html;
+}
+
+function stopTimers(){
+  if(examTimer){ clearInterval(examTimer); examTimer = null; }
+}
+
+function go(view, params){
+  stopTimers();
+  toggleDrawer(false);
+  currentView = view;
+  activeParams = params || {};
+  var showFab = (view === 'lesson' || view === 'practice' || view === 'exams' || view === 'mistakes' || view === 'exam_run');
+  $('scratchFab').classList.toggle('hidden', !showFab);
+  window.scrollTo(0, 0);
+  if(view === 'home') renderHome();
+  else if(view === 'lesson') renderLesson();
+  else if(view === 'practice') renderPractice();
+  else if(view === 'mistakes') renderMistakes();
+  else if(view === 'exams') renderExamsHub();
+  else if(view === 'formulas') renderFormulas();
+  else if(view === 'flashcards') renderFlashcards();
+  else if(view === 'games') renderGames();
+  else if(view === 'pomodoro') renderPomodoro();
+  else if(view === 'counseling') renderCounseling();
+  else if(view === 'settings') renderSettings();
+}
+window.go = go;
+
+/* ---------- Minimal Calm Home Screen ---------- */
+function renderHome(){
+  var ref = state.lastLessonRef || {subj:'math',ch:0,l:0};
+  var sObj = getSubject(ref.subj);
+  var chObj = sObj.chapters[ref.ch] || sObj.chapters[0];
+  var lsObj = chObj.lessons[ref.l] || chObj.lessons[0];
+
+  var annHtml = '';
+  if(state.customContent.announcements && state.customContent.announcements.length){
+    var latest = state.customContent.announcements[state.customContent.announcements.length - 1];
+    annHtml = '<div class="announce-bar">📢 ' + esc(latest) + '</div>';
+  }
+
+  var math = getSubject('math');
+  var tiles = '';
+  math.chapters.forEach(function(ch, ci){
+    var exs = getMathExercises(ci);
+    var solved = exs.filter(function(q){ return state.solvedExercises[q.id]; }).length;
+    var pct = Math.round((solved / exs.length) * 100);
+    tiles += '<div class="ch-tile" onclick="go(\'lesson\',{subj:\'math\',ch:'+ci+',l:0})">'
+      + '<div class="ch-top"><span class="ch-num num">'+faNum(ci+1)+'</span>'
+      + '<span class="ch-name">'+esc(ch.title.replace(/^فصل\s*[۰-۹\d]+:\s*/,''))+'</span></div>'
+      + '<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div>'
+      + '<div class="ch-meta"><span>'+faNum(solved)+' از '+faNum(exs.length)+' تمرین</span><span class="num">'+faNum(pct)+'٪</span></div>'
+      + '</div>';
+  });
+
+  $('appMain').innerHTML = annHtml
+    + '<section class="hero-greeting">'
+    + '<div class="hero-deco"></div>'
+    + '<h1>سلام '+esc(state.studentName)+'! 👋</h1>'
+    + '<p>امروز قدم‌به‌قدم و با آرامش، یکی دیگه از مباحث پایه نهم رو عالی یاد می‌گیریم.</p>'
+    + '</section>'
+    + '<section class="stats-strip">'
+    + '<div class="stat-box"><div class="stat-val num" style="color:var(--amber)">🔥 '+faNum(state.streak || 1)+'</div><div class="stat-lbl">روز پیوسته</div></div>'
+    + '<div class="stat-box"><div class="stat-val num" style="color:var(--blue)">🪙 '+faNum(state.coins || 0)+'</div><div class="stat-lbl">سکه امتیاز</div></div>'
+    + '<div class="stat-box"><div class="stat-val num" style="color:var(--green)">✓ '+faNum(solvedCount())+'</div><div class="stat-lbl">تمرین حل‌شده</div></div>'
+    + '</section>'
+    + '<div class="continue-card" onclick="go(\'lesson\',{subj:\''+ref.subj+'\',ch:'+ref.ch+',l:'+ref.l+'})">'
+    + '<div style="display:flex;align-items:center;gap:12px;min-width:0">'
+    + '<div class="continue-icon">▶</div>'
+    + '<div style="min-width:0"><div class="tiny muted" style="font-weight:800">ادامه مطالعه</div>'
+    + '<div style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(lsObj.t)+'</div>'
+    + '<div class="tiny muted">'+esc(sObj.name)+' • '+esc(chObj.title)+'</div></div></div>'
+    + '<span class="btn btn-primary btn-sm">ادامه</span></div>'
+    + '<div class="row-between" style="margin:6px 2px 10px">'
+    + '<h2 style="margin:0;font-size:16.5px;font-weight:900">📐 ریاضی نهم (۸ فصل کامل)</h2>'
+    + '<button class="btn btn-soft btn-sm" onclick="toggleDrawer(true)">سایر دروس از منو ☰</button></div>'
+    + '<div class="math-grid">'+tiles+'</div>'
+    + '<p class="small muted" style="text-align:center;margin-top:18px">برای دسترسی به سایر دروس، آزمون‌ها، بانک اشتباهات و ابزارها، منوی سه‌خط (☰) بالای صفحه را بزنید.</p>';
+}
+
+/* ---------- Lesson View (Private Tutor + SVG + Photo + Offline/Shad/Aparat Video) ---------- */
+function renderLesson(){
+  var sObj = getSubject(activeParams.subj || 'math');
+  var ci = activeParams.ch || 0;
+  var chObj = sObj.chapters[ci] || sObj.chapters[0];
+  var isCustom = activeParams.customIdx !== undefined;
+  var lsObj, lkey;
+  if(isCustom){
+    var custList = findCustomLessonsFor(sObj.id, ci);
+    lsObj = custList[activeParams.customIdx] || chObj.lessons[0];
+    lkey = sObj.id + '_' + ci + '_custom_' + activeParams.customIdx;
+  } else {
+    var li = activeParams.l || 0;
+    lsObj = chObj.lessons[li] || chObj.lessons[0];
+    lkey = sObj.id + '_' + ci + '_' + li;
+    state.lastLessonRef = { subj:sObj.id, ch:ci, l:li };
+    saveState();
+  }
+
+  var isDone = !!state.completedLessons[lkey];
+  var isBook = !!state.bookmarks[lkey];
+  var noteVal = state.notes[lkey] || '';
+  var savedLinks = (state.customContent.links && state.customContent.links[lkey]) || {};
+
+  var html = '<div class="breadcrumb">'
+    + '<button class="muted" onclick="go(\'home\')">خانه</button> ‹ '
+    + '<span>'+esc(sObj.name)+'</span> ‹ <span>'+esc(chObj.title)+'</span></div>'
+    + '<div class="card">'
+    + '<div class="row-between">'
+    + '<h2 style="margin:0;font-size:18px;font-weight:900">'+esc(lsObj.t)+'</h2>'
+    + '<button class="btn btn-soft btn-sm" id="bmBtn">'+(isBook?'⭐ نشان‌شده':'☆ نشان کردن')+'</button>'
+    + '</div>'
+    + '<div class="tutor-box" style="margin-top:12px"><strong>🗣️ معلم خصوصی تو:</strong> '+esc(lsObj.intro || 'سلام شاگرد پرتلاش من! بیا این درس رو قدم‌به‌قدم و خیلی ساده با هم یاد بگیریم.')+'</div>';
+
+  if(lsObj.svg && SVGS[lsObj.svg]){
+    html += '<div class="svg-wrap">'+SVGS[lsObj.svg].svg+'<div class="svg-caption">'+esc(SVGS[lsObj.svg].cap)+'</div></div>';
+  }
+  html += '</div>';
+
+  var secs = lsObj.sections || [{h:'آموزش کامل', body:lsObj.body || '', simple:lsObj.simple || ''}];
+  secs.forEach(function(sec, idx){
+    html += '<div class="lesson-sec">'
+      + '<h3>'+esc(sec.h)+'</h3>'
+      + '<div>'+esc(sec.body).replace(/\n/g,'<br>')+'</div>'
+      + (sec.rule ? '<div class="rule-box">📌 نکته کلیدی: '+esc(sec.rule)+'</div>' : '')
+      + (sec.ex ? '<div class="example-box"><strong>✍️ مثال حل‌شده:</strong> '+esc(sec.ex)+'</div>' : '')
+      + (sec.simple ? '<button class="simple-btn" onclick="document.getElementById(\'smp_'+idx+'\').classList.toggle(\'hidden\')">💡 استاد، این قسمت را ساده‌تر توضیح بده!</button>'
+        + '<div class="simple-box hidden" id="smp_'+idx+'"><strong>توضیح خیلی ساده با مثال روزمره:</strong> '+esc(sec.simple)+'</div>' : '')
+      + '</div>';
+  });
+
+  /* Custom Textbook Photo Slot */
+  html += '<div class="card">'
+    + '<div class="row-between"><strong style="font-size:14.5px">📷 عکس صفحه کتاب درسی (آفلاین)</strong>'
+    + '<label class="btn btn-outline btn-sm" style="cursor:pointer">افزودن عکس از صفحه کتاب درسی'
+    + '<input type="file" accept="image/*" id="bookPhotoInput" class="hidden"></label></div>'
+    + '<div id="bookPhotoBox" class="small muted" style="margin-top:8px">می‌توانید عکس صفحه کتاب یا جزوه خود را از گالری انتخاب کنید تا همیشه کنار این درس بماند.</div>'
+    + '</div>';
+
+  /* Data-Saving Video Section */
+  html += '<div class="card">'
+    + '<strong style="font-size:14.5px">🎬 ویدیوهای آموزشی (صرفه‌جویی در اینترنت)</strong>'
+    + '<p class="tiny muted" style="margin:4px 0 8px">هیچ ویدیویی به صورت خودکار بارگذاری نمی‌شود تا حجم اینترنت شما مصرف نشود.</p>'
+    + '<div class="video-grid">'
+    + '<label class="vid-card" style="cursor:pointer"><span class="vic">📱</span>پخش ویدیوی آفلاین از حافظه گوشی<input type="file" accept="video/*" id="localVidInput" class="hidden"></label>'
+    + '<button class="vid-card" id="openShadBtn"><span class="vic">🎓</span>باز کردن در اپلیکیشن شاد (Shad)</button>'
+    + '<button class="vid-card" id="openAparatBtn"><span class="vic">▶️</span>پخش از آپارات (Aparat)</button>'
+    + '</div>'
+    + '<div id="videoPlayerSlot" style="margin-top:10px"></div>'
+    + '</div>';
+
+  /* Personal Note */
+  html += '<div class="card">'
+    + '<strong style="font-size:14.5px">📝 یادداشت شخصی من برای این درس</strong>'
+    + '<textarea id="lessonNoteArea" style="margin-top:8px" placeholder="نکته یا سوال مهمت را اینجا بنویس... (خودکار ذخیره می‌شود)">'+esc(noteVal)+'</textarea>'
+    + '</div>';
+
+  /* Action Bar */
+  html += '<div class="btn-row">'
+    + '<button class="btn btn-green" id="completeLessonBtn">'+(isDone?'✓ این درس تکمیل شده':'✓ تکمیل و یادگیری (+۱۵ سکه)')+'</button>'
+    + (sObj.id === 'math' ? '<button class="btn btn-primary" onclick="go(\'practice\',{subj:\'math\',ch:'+ci+'})">🧩 تمرین‌های طبقه‌بندی‌شده فصل ('+faNum(getMathExercises(ci).length)+')</button>' : '')
+    + '<button class="btn btn-amber" onclick="startExam(\''+sObj.id+'\','+ci+')">📝 آزمون پایان فصل (از ۲۰)</button>'
+    + '</div>';
+
+  $('appMain').innerHTML = html;
+
+  $('bmBtn').onclick = function(){
+    if(state.bookmarks[lkey]) delete state.bookmarks[lkey];
+    else state.bookmarks[lkey] = {subj:sObj.id, ch:ci, t:lsObj.t};
+    saveState(); renderLesson();
+  };
+  $('completeLessonBtn').onclick = function(){
+    if(!state.completedLessons[lkey]){
+      state.completedLessons[lkey] = true;
+      addCoins(15); playTone('ok'); celebrate();
+      toast('آفرین! ۱۵ سکه پاداش یادگیری گرفتی 🌟');
+      renderLesson();
+    } else toast('این درس قبلاً تکمیل شده است.');
+  };
+  $('lessonNoteArea').oninput = function(){
+    state.notes[lkey] = this.value;
+    saveState();
+  };
+
+  /* Photo Load / Save */
+  function showPhoto(dataUrl){
+    var box = $('bookPhotoBox');
+    if(!dataUrl){ box.innerHTML = 'هنوز عکسی برای این درس اضافه نشده است.'; return; }
+    box.innerHTML = '<img class="photo-preview" src="'+dataUrl+'" alt="عکس کتاب" id="savedBookImg">'
+      + '<div class="btn-row" style="margin-top:8px"><button class="btn btn-soft btn-sm" id="delPhotoBtn">حذف عکس</button></div>';
+    $('savedBookImg').onclick = function(){
+      $('photoModalImg').src = dataUrl; openModal('photoModal');
+    };
+    $('delPhotoBtn').onclick = function(){
+      deleteLessonPhoto(lkey, function(){ showPhoto(null); toast('عکس حذف شد.'); });
+    };
+  }
+  getLessonPhoto(lkey, showPhoto);
+
+  $('bookPhotoInput').onchange = function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var canvas = document.createElement('canvas');
+        var maxW = 900;
+        var scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var compressed = canvas.toDataURL('image/jpeg', 0.72);
+        saveLessonPhoto(lkey, compressed, function(ok){
+          if(ok){ showPhoto(compressed); toast('عکس صفحه کتاب آفلاین ذخیره شد ✓'); }
+          else toast('فضای ذخیره‌سازی گوشی پر است.');
+        });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  /* Video Options */
+  $('localVidInput').onchange = function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    if(localVideoUrl) URL.revokeObjectURL(localVideoUrl);
+    localVideoUrl = URL.createObjectURL(f);
+    $('videoPlayerSlot').innerHTML = '<video controls style="width:100%;border-radius:12px;max-height:320px;background:#000" src="'+localVideoUrl+'"></video>';
+  };
+  $('openShadBtn').onclick = function(){
+    var url = safeUrl(savedLinks.shad || lsObj.shadUrl) || 'https://web.shad.ir/';
+    $('videoPlayerSlot').innerHTML = '<div class="rule-box">برای باز کردن در برنامه یا نسخه وب شاد روی لینک زیر بزنید (نیازمند اینترنت):<br><a class="btn btn-primary btn-sm" style="margin-top:8px" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">باز کردن شاد</a></div>';
+  };
+  $('openAparatBtn').onclick = function(){
+    var ap = safeUrl(savedLinks.aparat || lsObj.aparatUrl);
+    var q = encodeURIComponent(sObj.name + ' ' + lsObj.t);
+    var searchUrl = 'https://www.aparat.com/search/' + q;
+    if(ap && /aparat\.com\/v\//i.test(ap)){
+      var vidId = ap.split('/v/')[1].split(/[/?#]/)[0];
+      $('videoPlayerSlot').innerHTML = '<iframe style="width:100%;height:240px;border:0;border-radius:12px" allowfullscreen src="https://www.aparat.com/video/video/embed/videohash/'+encodeURIComponent(vidId)+'/vt/frame"></iframe>';
+    } else {
+      $('videoPlayerSlot').innerHTML = '<div class="rule-box">برای صرفه‌جویی در اینترنت، ویدیو تنها با کلیک شما باز می‌شود:<br><a class="btn btn-coral btn-sm" style="margin-top:8px" href="'+esc(ap || searchUrl)+'" target="_blank" rel="noopener noreferrer">مشاهده آموزش در آپارات</a></div>';
+    }
+  };
+}
+
+/* ---------- Tiered Practice Bank View (54 Exercises per Math Chapter) ---------- */
+function renderPractice(){
+  var ci = activeParams.ch || 0;
+  var tier = activeParams.tier || 'all';
+  var subj = activeParams.subj || 'math';
+  var sObj = getSubject(subj);
+  var chObj = sObj.chapters[ci] || sObj.chapters[0];
+  var all = getExercisesFor(subj, ci);
+  var shown = tier === 'all' ? all : all.filter(function(q){ return q.tier === tier; });
+
+  var html = '<div class="row-between" style="margin-bottom:8px">'
+    + '<div><h2 style="margin:0;font-size:18px;font-weight:900">🧩 '+esc(chObj.title)+'</h2>'
+    + '<div class="tiny muted">'+faNum(all.length)+' تمرین طبقه‌بندی‌شده با پاسخ تشریحی گام‌به‌گام</div></div>'
+    + '<button class="btn btn-soft btn-sm" onclick="go(\'lesson\',{subj:\''+subj+'\',ch:'+ci+',l:0})">← درسنامه</button></div>'
+    + '<div class="tier-tabs">'
+    + '<button class="tier-tab'+(tier==='all'?' active':'')+'" onclick="go(\'practice\',{subj:\''+subj+'\',ch:'+ci+',tier:\'all\'})">همه ('+faNum(all.length)+')</button>'
+    + '<button class="tier-tab green'+(tier==='green'?' active':'')+'" onclick="go(\'practice\',{subj:\''+subj+'\',ch:'+ci+',tier:\'green\'})">🟢 سطح سبز</button>'
+    + '<button class="tier-tab'+(tier==='blue'?' active':'')+'" onclick="go(\'practice\',{subj:\''+subj+'\',ch:'+ci+',tier:\'blue\'})">🔵 سطح آبی</button>'
+    + '<button class="tier-tab amber'+(tier==='gold'?' active':'')+'" onclick="go(\'practice\',{subj:\''+subj+'\',ch:'+ci+',tier:\'gold\'})">🟡 سطح طلایی</button>'
+    + '</div><div id="practiceList"></div>';
+
+  $('appMain').innerHTML = html;
+  var container = $('practiceList');
+
+  shown.forEach(function(item, idx){
+    var tierLbl = item.tier==='green'?'🟢 سبز • کتاب درسی':(item.tier==='gold'?'🟡 طلایی • تیزهوشان':'🔵 آبی • امتحان خرداد');
+    var tierCls = item.tier==='green'?'tier-green':(item.tier==='gold'?'tier-gold':'tier-blue');
+    var solved = !!state.solvedExercises[item.id];
+    var card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = '<div class="row-between"><span class="tier-badge '+tierCls+'">'+tierLbl+'</span>'
+      + '<span class="tiny muted num">'+(solved?'✓ حل شده':'سوال '+faNum(idx+1))+'</span></div>'
+      + '<div class="q-stem">'+esc(item.q)+'</div>'
+      + '<div class="opts-grid">'
+      + item.opts.map(function(o, oi){
+          return '<button class="opt-btn" data-oi="'+oi+'"><span class="opt-idx">'+faNum(oi+1)+'</span><span>'+esc(o)+'</span></button>';
+        }).join('')
+      + '</div><div class="fb-slot"></div>';
+    container.appendChild(card);
+
+    var buttons = card.querySelectorAll('.opt-btn');
+    var fb = card.querySelector('.fb-slot');
+    Array.prototype.forEach.call(buttons, function(btn){
+      btn.onclick = function(){
+        var chosen = Number(btn.getAttribute('data-oi'));
+        Array.prototype.forEach.call(buttons, function(b){ b.classList.remove('correct','wrong'); });
+        if(chosen === item.ans){
+          btn.classList.add('correct');
+          playTone('ok'); celebrate();
+          var firstTime = !state.solvedExercises[item.id];
+          if(firstTime){
+            state.solvedExercises[item.id] = true;
+            var reward = item.tier==='gold'?15:(item.tier==='blue'?10:5);
+            addCoins(reward);
+            fb.innerHTML = '<div class="feedback-box ok"><strong>'+randPraise()+'</strong> (+'+faNum(reward)+' سکه)<div class="sol-box"><strong>پاسخ تشریحی:</strong> '+esc(item.sol)+'</div></div>';
+          } else {
+            fb.innerHTML = '<div class="feedback-box ok"><strong>'+randPraise()+'</strong><div class="sol-box"><strong>پاسخ تشریحی:</strong> '+esc(item.sol)+'</div></div>';
+          }
+          if(state.wrongBank[item.id]){ delete state.wrongBank[item.id]; saveState(); }
+        } else {
+          btn.classList.add('wrong');
+          buttons[item.ans].classList.add('correct');
+          playTone('err');
+          state.wrongBank[item.id] = item;
+          saveState();
+          fb.innerHTML = '<div class="feedback-box err"><strong>درست نیست، دوباره تکرار کن!</strong> این سوال به «بانک اشتباهات من» اضافه شد تا دوباره مرورش کنی.<div class="sol-box"><strong>پاسخ تشریحی گام‌به‌گام:</strong> '+esc(item.sol)+'</div></div>';
+        }
+      };
+    });
+  });
+}
+
+/* ---------- Smart Mistake Recovery Bank ---------- */
+function renderMistakes(){
+  var keys = Object.keys(state.wrongBank || {});
+  if(!keys.length){
+    $('appMain').innerHTML = '<div class="card" style="text-align:center;padding:34px 18px">'
+      + '<div style="font-size:44px">🌟</div>'
+      + '<h2 style="margin:8px 0">بانک اشتباهاتت خالیه!</h2>'
+      + '<p class="muted">آفرین! هیچ تمرینی منتظر مرور مجدد نیست. می‌تونی از فصل‌های ریاضی تمرین جدید حل کنی.</p>'
+      + '<button class="btn btn-primary" onclick="go(\'home\')">بازگشت به خانه</button></div>';
+    return;
+  }
+  var html = '<div class="row-between" style="margin-bottom:10px">'
+    + '<h2 style="margin:0;font-size:18px;font-weight:900">🔁 بانک اشتباهات من ('+faNum(keys.length)+')</h2>'
+    + '<span class="tiny muted">تا درست حل کنی پاک نمی‌شه!</span></div><div id="mistakeList"></div>';
+  $('appMain').innerHTML = html;
+  var box = $('mistakeList');
+
+  keys.forEach(function(k){
+    var item = state.wrongBank[k];
+    var card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = '<div class="q-stem">'+esc(item.q)+'</div>'
+      + '<div class="opts-grid">'
+      + item.opts.map(function(o, oi){
+          return '<button class="opt-btn" data-oi="'+oi+'"><span class="opt-idx">'+faNum(oi+1)+'</span><span>'+esc(o)+'</span></button>';
+        }).join('')
+      + '</div><div class="fb-slot"></div>';
+    box.appendChild(card);
+
+    var btns = card.querySelectorAll('.opt-btn');
+    var fb = card.querySelector('.fb-slot');
+    Array.prototype.forEach.call(btns, function(btn){
+      btn.onclick = function(){
+        var c = Number(btn.getAttribute('data-oi'));
+        if(c === item.ans){
+          btn.classList.add('correct'); playTone('ok'); celebrate();
+          delete state.wrongBank[k];
+          state.solvedExercises[item.id] = true;
+          addCoins(10);
+          fb.innerHTML = '<div class="feedback-box ok"><strong>ایول! این بار درست حل کردی و از بانک اشتباهات پاک شد! (+۱۰ سکه)</strong></div>';
+          setTimeout(renderMistakes, 950);
+        } else {
+          btn.classList.add('wrong'); playTone('err');
+          fb.innerHTML = '<div class="feedback-box err"><strong>درست نیست، دوباره تکرار کن!</strong><div class="sol-box">'+esc(item.sol)+'</div></div>';
+        }
+      };
+    });
+  });
+}
+
+/* ---------- Exams Hub & Timed Exam Runner ---------- */
+function renderExamsHub(){
+  var html = '<h2 style="margin:0 0 12px;font-size:19px;font-weight:900">📝 آزمون‌های فصل‌به‌فصل و جامع (نمره از ۲۰)</h2>'
+    + '<div class="card">'
+    + '<h3 class="card-title">آزمون‌های جامع نوبت اول و دوم ریاضی</h3>'
+    + '<div class="btn-row">'
+    + '<button class="btn btn-primary" onclick="startMockTerm(1)">آزمون جامع نوبت اول (فصل ۱ تا ۴)</button>'
+    + '<button class="btn btn-indigo" onclick="startMockTerm(2)">آزمون جامع نوبت دوم (فصل ۱ تا ۸)</button>'
+    + '</div></div>';
+
+  CURRICULUM.forEach(function(s){
+    html += '<div class="card"><h3 class="card-title">'+s.icon+' '+esc(s.name)+'</h3><div class="btn-row">';
+    s.chapters.forEach(function(ch, ci){
+      html += '<button class="btn btn-soft btn-sm" onclick="startExam(\''+s.id+'\','+ci+')">'+esc(ch.title)+'</button>';
+    });
+    html += '</div></div>';
+  });
+
+  if(state.examHistory && state.examHistory.length){
+    html += '<div class="card"><h3 class="card-title">📊 کارنامه‌های اخیر</h3>';
+    state.examHistory.slice(-6).reverse().forEach(function(h){
+      html += '<div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border)">'
+        + '<span class="small">'+esc(h.title)+'</span>'
+        + '<strong class="num" style="color:'+(h.score>=16?'var(--green)':'var(--blue)')+'">'+faNum(h.score)+' از ۲۰</strong></div>';
+    });
+    html += '</div>';
+  }
+  $('appMain').innerHTML = html;
+}
+
+function startExam(subjId, chIdx){
+  var sObj = getSubject(subjId);
+  var chObj = sObj.chapters[chIdx] || sObj.chapters[0];
+  var pool = getExercisesFor(subjId, chIdx);
+  var qs = pool.slice(0, Math.min(10, pool.length));
+  runExam(sObj.name + ' — ' + chObj.title, qs, qs.length * 60);
+}
+window.startExam = startExam;
+
+function startMockTerm(term){
+  var qs = [];
+  var maxCh = term === 1 ? 4 : 8;
+  for(var c=0;c<maxCh;c++){
+    var p = getMathExercises(c);
+    qs.push(p[0], p[19], p[38]);
+  }
+  if(term === 1) qs = qs.slice(0, 12);
+  else qs = qs.slice(0, 16);
+  runExam(term === 1 ? 'آزمون جامع نوبت اول ریاضی نهم' : 'آزمون جامع نوبت دوم ریاضی نهم', qs, qs.length * 65);
+}
+window.startMockTerm = startMockTerm;
+
+function runExam(title, qs, totalSec){
+  stopTimers(); toggleDrawer(false);
+  currentView = 'exam_run';
+  $('scratchFab').classList.remove('hidden');
+  var answers = {};
+  var secLeft = totalSec;
+
+  function fmt(s){
+    var m = Math.floor(s/60), r = s%60;
+    return faNum((m<10?'0':'')+m + ':' + (r<10?'0':'')+r);
+  }
+  function finish(){
+    stopTimers();
+    var correct = 0;
+    qs.forEach(function(q, i){
+      if(answers[i] === q.ans) correct++;
+      else state.wrongBank[q.id] = q;
+    });
+    var score = Math.round(((correct / qs.length) * 20) * 10) / 10;
+    state.examHistory.push({title:title, score:score, date:todayStr()});
+    if(state.examHistory.length > 20) state.examHistory = state.examHistory.slice(-20);
+    addCoins(Math.round(score * 2));
+    if(score >= 15){ playTone('done'); celebrate(); }
+    saveState();
+
+    var rev = qs.map(function(q, i){
+      var ok = answers[i] === q.ans;
+      return '<div class="q-card" style="border-right:4px solid '+(ok?'var(--green)':'var(--coral)')+'">'
+        + '<div class="small"><strong>'+faNum(i+1)+'.</strong> '+esc(q.q)+'</div>'
+        + '<div class="tiny" style="margin-top:6px;color:'+(ok?'var(--green)':'var(--coral)')+'">'
+        + (ok?'✓ پاسخ صحیح: ':'✕ پاسخ صحیح: ')+esc(q.opts[q.ans])+'</div>'
+        + '<div class="sol-box">'+esc(q.sol)+'</div></div>';
+    }).join('');
+
+    $('appMain').innerHTML = '<div class="card" style="text-align:center">'
+      + '<h2 style="margin:0 0 6px">'+esc(title)+'</h2>'
+      + '<div class="score-circle"><span class="big num">'+faNum(score)+'</span><span class="tiny muted">از ۲۰</span></div>'
+      + '<p><strong>'+faNum(correct)+' از '+faNum(qs.length)+'</strong> پاسخ صحیح • +'+faNum(Math.round(score*2))+' سکه</p>'
+      + (correct < qs.length ? '<p class="small muted">سوالات اشتباه برای مرور به «بانک اشتباهات من» اضافه شدند.</p>' : '')
+      + '<div class="btn-row" style="justify-content:center;margin-top:10px">'
+      + '<button class="btn btn-primary" onclick="go(\'exams\')">بازگشت به آزمون‌ها</button>'
+      + '<button class="btn btn-soft" onclick="go(\'mistakes\')">مرور اشتباهات</button>'
+      + '</div></div>' + rev;
+    window.scrollTo(0,0);
+  }
+
+  var html = '<div class="card" style="position:sticky;top:var(--header-h);z-index:20">'
+    + '<div class="row-between"><strong style="font-size:14px">'+esc(title)+'</strong>'
+    + '<span class="exam-timer" id="exTimer">⏱ '+fmt(secLeft)+'</span></div></div>';
+  qs.forEach(function(q, i){
+    html += '<div class="q-card"><div class="q-stem"><span class="muted">'+faNum(i+1)+'.</span> '+esc(q.q)+'</div>'
+      + '<div class="opts-grid">'
+      + q.opts.map(function(o, oi){
+          return '<button class="opt-btn ex-opt" data-qi="'+i+'" data-oi="'+oi+'"><span class="opt-idx">'+faNum(oi+1)+'</span><span>'+esc(o)+'</span></button>';
+        }).join('')
+      + '</div></div>';
+  });
+  html += '<button class="btn btn-green btn-block" id="finishExamBtn" style="padding:14px;font-size:15px">ثبت پاسخ‌ها و مشاهده نمره از ۲۰</button>';
+  $('appMain').innerHTML = html;
+
+  Array.prototype.forEach.call(document.querySelectorAll('.ex-opt'), function(btn){
+    btn.onclick = function(){
+      var qi = Number(btn.getAttribute('data-qi'));
+      var oi = Number(btn.getAttribute('data-oi'));
+      answers[qi] = oi;
+      Array.prototype.forEach.call(document.querySelectorAll('.ex-opt[data-qi="'+qi+'"]'), function(b){
+        b.style.borderColor = ''; b.style.background = '';
+      });
+      btn.style.borderColor = 'var(--blue)'; btn.style.background = 'var(--blue-soft)';
+    };
+  });
+  $('finishExamBtn').onclick = finish;
+  examTimer = setInterval(function(){
+    secLeft--;
+    var el = $('exTimer');
+    if(el) el.textContent = '⏱ ' + fmt(Math.max(0, secLeft));
+    if(secLeft <= 0) finish();
+  }, 1000);
+}
+
+/* ---------- Formula Sheet ---------- */
+function renderFormulas(){
+  $('appMain').innerHTML = '<h2 style="margin:0 0 10px;font-size:19px;font-weight:900">🧾 فرمول‌نامه جامع پایه نهم</h2>'
+    + '<div class="field"><input class="input" id="fSearch" placeholder="جستجو در فرمول‌ها (مثلاً کره، اتحاد، شیب...)"></div>'
+    + '<div id="fList"></div>';
+  function draw(q){
+    var out = '';
+    FORMULAS.forEach(function(item){
+      if(q && (item.name+item.cat+item.f+item.note).indexOf(q) === -1) return;
+      out += '<div class="card" style="padding:13px 15px">'
+        + '<div class="tiny muted" style="font-weight:700">'+esc(item.cat)+'</div>'
+        + '<div style="font-weight:800;margin:3px 0">'+esc(item.name)+'</div>'
+        + '<div class="rule-box" style="text-align:center;direction:ltr;unicode-bidi:embed;font-size:15px">'+esc(item.f)+'</div>'
+        + '<div class="tiny muted">'+esc(item.note)+'</div></div>';
+    });
+    $('fList').innerHTML = out || '<p class="muted" style="text-align:center">موردی یافت نشد.</p>';
+  }
+  draw('');
+  $('fSearch').oninput = function(){ draw(this.value.trim()); };
+}
+
+/* ---------- Flashcards ---------- */
+var fcIdx = 0, fcFlip = false;
+function renderFlashcards(){
+  var card = FLASHCARDS[fcIdx % FLASHCARDS.length];
+  $('appMain').innerHTML = '<div class="row-between" style="margin-bottom:8px">'
+    + '<h2 style="margin:0;font-size:19px;font-weight:900">🗂️ فلش‌کارت مرور سریع</h2>'
+    + '<span class="pill-tag num">'+faNum((fcIdx % FLASHCARDS.length)+1)+' از '+faNum(FLASHCARDS.length)+'</span></div>'
+    + '<div class="flash-stage"><div class="flash-card'+(fcFlip?' flipped':'')+'" id="fcBox">'
+    + '<span class="pill-tag" style="margin-bottom:10px">'+esc(card.subj)+'</span>'
+    + '<div style="font-size:18px;font-weight:800;line-height:1.7">'+esc(fcFlip ? card.a : card.q)+'</div>'
+    + '<div class="tiny muted" style="margin-top:14px">'+(fcFlip?'پاسخ • برای بازگشت به سوال لمس کنید':'برای دیدن پاسخ لمس کنید')+'</div>'
+    + '</div></div>'
+    + '<div class="btn-row" style="justify-content:center">'
+    + '<button class="btn btn-soft" id="fcPrev">قبلی</button>'
+    + '<button class="btn btn-green" id="fcKnow">یاد گرفتم ✓ (+۳ سکه)</button>'
+    + '<button class="btn btn-primary" id="fcNext">بعدی</button>'
+    + '</div>';
+  $('fcBox').onclick = function(){ fcFlip = !fcFlip; renderFlashcards(); };
+  $('fcPrev').onclick = function(){ fcFlip = false; fcIdx = (fcIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length; renderFlashcards(); };
+  $('fcNext').onclick = function(){ fcFlip = false; fcIdx = (fcIdx + 1) % FLASHCARDS.length; renderFlashcards(); };
+  $('fcKnow').onclick = function(){
+    if(!state.flashMastered[fcIdx]){ state.flashMastered[fcIdx] = true; addCoins(3); playTone('ok'); toast('عالی! کارت حفظ شد (+۳ سکه)'); }
+    fcFlip = false; fcIdx = (fcIdx + 1) % FLASHCARDS.length; renderFlashcards();
+  };
+}
+
+/* ---------- Educational Mini-Games ---------- */
+function renderGames(){
+  $('appMain').innerHTML = '<h2 style="margin:0 0 12px;font-size:19px;font-weight:900">🎮 بازی‌های آموزشی</h2>'
+    + '<div class="card"><h3 class="card-title">⚡ ۱. مسابقه سرعت ریاضی</h3>'
+    + '<p class="small muted">تا جایی که می‌تونی محاسبات سریع ریاضی رو درست بزن و سکه جمع کن!</p>'
+    + '<button class="btn btn-primary btn-sm" id="gSprintBtn">شروع مسابقه</button></div>'
+    + '<div class="card"><h3 class="card-title">🔗 ۲. تطبیق فرمول و مفهوم</h3>'
+    + '<p class="small muted">هر نام فرمول را به عبارت ریاضی درستش وصل کن.</p>'
+    + '<button class="btn btn-green btn-sm" id="gMatchBtn">شروع تطبیق</button></div>'
+    + '<div class="card"><h3 class="card-title">✅ ۳. درست یا نادرست صاعقه‌ای</h3>'
+    + '<p class="small muted">سنجش سریع مفاهیم کلیدی ریاضی و علوم نهم.</p>'
+    + '<button class="btn btn-amber btn-sm" id="gTfBtn">شروع بازی</button></div>'
+    + '<div id="gameStage"></div>';
+
+  $('gSprintBtn').onclick = function(){
+    var score = 0;
+    function next(){
+      var a = Math.floor(Math.random()*12)+2, b = Math.floor(Math.random()*12)+2;
+      var ops = ['+','−','×']; var op = ops[Math.floor(Math.random()*3)];
+      var ans = op==='+'?a+b:(op==='−'?a-b:a*b);
+      var u = uniqOpts(faNum(ans), faNum(ans+2), faNum(ans-3), faNum(ans+5), a*b+score);
+      $('gameStage').innerHTML = '<div class="card"><div class="row-between"><strong>⚡ امتیاز: '+faNum(score)+'</strong><span class="pill-tag">سوال سریع</span></div>'
+        + '<div style="font-size:28px;font-weight:900;text-align:center;margin:16px 0" class="ltr">'+a+' '+op+' '+b+' = ?</div>'
+        + '<div class="opts-grid">'+u.opts.map(function(o,oi){ return '<button class="opt-btn sp-o" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')+'</div></div>';
+      Array.prototype.forEach.call(document.querySelectorAll('.sp-o'), function(btn){
+        btn.onclick = function(){
+          if(Number(btn.getAttribute('data-oi')) === u.ans){
+            score++; addCoins(2); playTone('ok'); if(score%5===0) celebrate(); next();
+          } else { playTone('err'); toast('اشتباه شد! جواب درست '+faNum(ans)+' بود.'); }
+        };
+      });
+    }
+    next();
+  };
+
+  $('gMatchBtn').onclick = function(){
+    var pairs = [
+      ['حجم استوانه','πr²h'], ['اتحاد مزدوج','a²−b²'],
+      ['مساحت کره','4πr²'], ['تعداد زیرمجموعه‌ها','2ⁿ'],
+      ['فشار جامدات','F / A']
+    ];
+    var selL = null, matched = 0;
+    var rights = pairs.map(function(p,i){ return {t:p[1], i:i}; }).sort(function(){ return Math.random()-0.5; });
+    $('gameStage').innerHTML = '<div class="card"><strong>🔗 هر مفهوم را به فرمول درستش وصل کن:</strong>'
+      + '<div class="match-grid" style="margin-top:10px" id="mGrid">'
+      + pairs.map(function(p,i){ return '<button class="match-btn ml" data-i="'+i+'">'+p[0]+'</button>'; }).join('')
+      + '</div><div class="divider"></div><div class="match-grid">'
+      + rights.map(function(r){ return '<button class="match-btn mr" data-i="'+r.i+'">'+r.t+'</button>'; }).join('')
+      + '</div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.ml'), function(b){
+      b.onclick = function(){
+        Array.prototype.forEach.call(document.querySelectorAll('.ml'), function(x){ x.classList.remove('sel'); });
+        b.classList.add('sel'); selL = Number(b.getAttribute('data-i'));
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.mr'), function(b){
+      b.onclick = function(){
+        if(selL === null) return;
+        var ri = Number(b.getAttribute('data-i'));
+        if(ri === selL){
+          document.querySelector('.ml[data-i="'+selL+'"]').classList.add('done');
+          b.classList.add('done'); selL = null; matched++; playTone('ok');
+          if(matched === pairs.length){ addCoins(15); celebrate(); toast('آفرین! همه فرمول‌ها رو درست وصل کردی (+۱۵ سکه)'); }
+        } else { playTone('err'); toast('دوباره دقت کن!'); }
+      };
+    });
+  };
+
+  $('gTfBtn').onclick = function(){
+    var items = [
+      ['سال نوری واحد اندازه‌گیری زمان است.', false, 'خیر! سال نوری واحد مسافت است.'],
+      ['مجموعه تهی زیرمجموعه همه مجموعه‌ها است.', true, 'درست است: ∅ ⊆ A برای هر مجموعه A.'],
+      ['حاصل √(a + b) برابر √a + √b است.', false, 'غلط! رادیکال روی جمع پخش نمی‌شود.'],
+      ['حجم مخروط یک‌سوم حجم استوانه هم‌قاعده و هم‌ارتفاع است.', true, 'درست است! V = ⅓πr²h.'],
+      ['دو خط موازی شیب برابر دارند.', true, 'درست است: m₁ = m₂.'],
+      ['عدد √9 یک عدد گنگ است.', false, 'غلط! √9 = 3 یک عدد گویاست.']
+    ];
+    var idx = 0;
+    function show(){
+      var it = items[idx];
+      $('gameStage').innerHTML = '<div class="card" style="text-align:center">'
+        + '<div class="tiny muted">سوال '+faNum(idx+1)+' از '+faNum(items.length)+'</div>'
+        + '<div style="font-size:17px;font-weight:800;margin:14px 0">'+esc(it[0])+'</div>'
+        + '<div class="btn-row" style="justify-content:center">'
+        + '<button class="btn btn-green" id="tfT">درست ✓</button>'
+        + '<button class="btn btn-coral" id="tfF">نادرست ✕</button></div><div id="tfFb"></div></div>';
+      function pick(val){
+        var ok = val === it[1];
+        if(ok){ addCoins(3); playTone('ok'); } else playTone('err');
+        $('tfFb').innerHTML = '<div class="feedback-box '+(ok?'ok':'err')+'">'+(ok?'آفرین! ':'دقت کن! ')+esc(it[2])+'</div>';
+        setTimeout(function(){ idx = (idx+1)%items.length; show(); }, 1300);
+      }
+      $('tfT').onclick = function(){ pick(true); };
+      $('tfF').onclick = function(){ pick(false); };
+    }
+    show();
+  };
+}
+
+/* ---------- Pomodoro Study Timer ---------- */
+var pomoSec = 25 * 60, pomoTotal = 25 * 60, pomoRunning = false;
+function renderPomodoro(){
+  function drawRing(){
+    var m = Math.floor(pomoSec/60), s = pomoSec%60;
+    var circ = 2 * Math.PI * 86;
+    var offset = circ * (1 - (pomoSec / pomoTotal));
+    $('appMain').innerHTML = '<div class="card" style="text-align:center">'
+      + '<h2 style="margin:0 0 6px;font-size:19px;font-weight:900">⏱️ تایمر تمرکز پومودورو</h2>'
+      + '<p class="small muted">۲۵ دقیقه مطالعه عمیق + ۵ دقیقه استراحت = یادگیری طلایی!</p>'
+      + '<div class="btn-row" style="justify-content:center;margin-top:8px">'
+      + '<button class="btn btn-soft btn-sm" id="pm25">۲۵ دقیقه مطالعه</button>'
+      + '<button class="btn btn-soft btn-sm" id="pm5">۵ دقیقه استراحت</button>'
+      + '<button class="btn btn-soft btn-sm" id="pm15">۱۵ دقیقه مرور</button></div>'
+      + '<div class="pomo-ring-wrap">'
+      + '<svg width="210" height="210" viewBox="0 0 210 210">'
+      + '<circle cx="105" cy="105" r="86" fill="none" stroke="var(--surface-2)" stroke-width="12"/>'
+      + '<circle id="pmArc" cx="105" cy="105" r="86" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 105 105)" stroke-dasharray="'+circ+'" stroke-dashoffset="'+offset+'"/>'
+      + '</svg><div class="pomo-time" id="pmTime">'+faNum((m<10?'0':'')+m+':'+(s<10?'0':'')+s)+'</div></div>'
+      + '<div class="btn-row" style="justify-content:center">'
+      + '<button class="btn btn-primary" id="pmToggle">'+(pomoRunning?'توقف':'شروع')+'</button>'
+      + '<button class="btn btn-soft" id="pmReset">شروع مجدد</button></div></div>';
+
+    $('pm25').onclick = function(){ stopPomo(); pomoTotal=pomoSec=25*60; drawRing(); };
+    $('pm5').onclick = function(){ stopPomo(); pomoTotal=pomoSec=5*60; drawRing(); };
+    $('pm15').onclick = function(){ stopPomo(); pomoTotal=pomoSec=15*60; drawRing(); };
+    $('pmReset').onclick = function(){ stopPomo(); pomoSec=pomoTotal; drawRing(); };
+    $('pmToggle').onclick = function(){
+      if(pomoRunning){ stopPomo(); drawRing(); return; }
+      pomoRunning = true;
+      $('pmToggle').textContent = 'توقف';
+      pomoTimer = setInterval(function(){
+        pomoSec--;
+        var mm = Math.floor(pomoSec/60), ss = pomoSec%60;
+        var el = $('pmTime');
+        if(el) el.textContent = faNum((mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss);
+        var arc = $('pmArc');
+        if(arc) arc.setAttribute('stroke-dashoffset', String(circ * (1 - (pomoSec / pomoTotal))));
+        if(pomoSec <= 0){
+          stopPomo(); addCoins(20); playTone('done'); celebrate();
+          toast('فوق‌العاده! یک جلسه تمرکز تمام شد (+۲۰ سکه)');
+          pomoSec = pomoTotal; if(currentView==='pomodoro') drawRing();
+        }
+      }, 1000);
+    };
+  }
+  function stopPomo(){ pomoRunning = false; if(pomoTimer){ clearInterval(pomoTimer); pomoTimer = null; } }
+  drawRing();
+}
+
+/* ---------- Major Counseling (مشاوره انتخاب رشته نهم) ---------- */
+function renderCounseling(){
+  var scores = { math:0, exp:0, hum:0, tech:0 };
+  var step = 0;
+  function show(){
+    if(step >= COUNSEL_QS.length){
+      var names = {math:'ریاضی-فیزیک', exp:'علوم تجربی', hum:'ادبیات و علوم انسانی', tech:'فنی‌وحرفه‌ای و کاردانش'};
+      var colors = {math:'#2563EB', exp:'#10B981', hum:'#F59E0B', tech:'#4F46E5'};
+      var arr = Object.keys(scores).map(function(k){ return {k:k, v:scores[k]}; }).sort(function(a,b){ return b.v - a.v; });
+      var rows = arr.map(function(it){
+        var pct = Math.round((it.v / COUNSEL_QS.length) * 100);
+        return '<div style="margin-bottom:10px"><div class="row-between small"><strong>'+names[it.k]+'</strong><span class="num">'+faNum(pct)+'٪</span></div>'
+          + '<div class="prog-bar" style="height:10px"><div class="prog-fill" style="width:'+pct+'%;background:'+colors[it.k]+'"></div></div></div>';
+      }).join('');
+      $('appMain').innerHTML = '<div class="card"><h2 style="margin:0 0 8px">🧭 نتیجه اولیه رغبت‌سنج انتخاب رشته</h2>'
+        + '<p>بیشترین همخوانی علایق فعلی تو با رشته: <strong style="color:'+colors[arr[0].k]+'">'+names[arr[0].k]+'</strong></p>'
+        + rows
+        + '<div class="rule-box small">یادت باشه انتخاب رشته نهایی بر اساس ترکیب علاقه، نمرات پایه هفتم تا نهم، آزمون‌های مشاوره‌ای مدرسه و مشورت با مشاور و خانواده انجام میشه.</div>'
+        + '<button class="btn btn-primary btn-sm" onclick="go(\'counseling\')">انجام دوباره آزمون</button></div>';
+      return;
+    }
+    var q = COUNSEL_QS[step];
+    $('appMain').innerHTML = '<div class="card">'
+      + '<div class="tiny muted">سوال '+faNum(step+1)+' از '+faNum(COUNSEL_QS.length)+'</div>'
+      + '<h3 style="margin:8px 0 12px">'+esc(q.q)+'</h3>'
+      + '<div class="gap-8">'
+      + q.opts.map(function(o){
+          return '<button class="opt-btn c-opt" data-k="'+o[1]+'">'+esc(o[0])+'</button>';
+        }).join('')
+      + '</div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.c-opt'), function(b){
+      b.onclick = function(){ scores[b.getAttribute('data-k')]++; step++; show(); };
+    });
+  }
+  show();
+}
+
+/* ---------- Settings (OTA Update + JSON Backup + Download Standalone HTML) ---------- */
+function renderSettings(){
+  var oc = state.otaConfig || {};
+  var hasNewVer = compareSemver(oc.latestVersion || APP_VERSION, APP_VERSION) > 0;
+  var dlUrl = safeUrl(oc.githubUrl);
+
+  $('appMain').innerHTML = '<h2 style="margin:0 0 12px;font-size:19px;font-weight:900">⚙️ تنظیمات</h2>'
+    + '<div class="card">'
+    + '<div class="field"><label>نام شما (برای نمایش پیام خوش‌آمدگویی)</label>'
+    + '<input class="input" id="setName" value="'+esc(state.studentName)+'"></div>'
+    + '<div class="btn-row">'
+    + '<button class="btn btn-primary btn-sm" id="saveNameBtn">ذخیره نام</button>'
+    + '<button class="btn btn-soft btn-sm" id="setThemeBtn">'+(state.theme==='dark'?'☀️ حالت روشن':'🌙 حالت شب')+'</button>'
+    + '<button class="btn btn-soft btn-sm" id="setSoundBtn">'+(state.sound?'🔊 قطع صدا':'🔇 روشن کردن صدا')+'</button>'
+    + '</div></div>'
+    + '<div class="card">'
+    + '<h3 class="card-title">🔄 به‌روزرسانی برنامه و محتوا</h3>'
+    + '<div class="small muted" style="margin-bottom:10px">نسخه فعلی نصب‌شده: <strong class="num">نسخه '+faNum(APP_VERSION)+'</strong></div>'
+    + (hasNewVer ? '<div class="announce-bar">🎉 نسخه جدید <strong>'+esc(oc.latestVersion)+'</strong> آماده دریافت است!'+(oc.changelog?'<br><span class="small">'+esc(oc.changelog)+'</span>':'')+'</div>' : '')
+    + '<div class="btn-row">'
+    + '<button class="btn btn-primary btn-sm" id="checkOtaBtn">بررسی و دریافت به‌روزرسانی محتوا (OTA)</button>'
+    + (dlUrl ? '<a class="btn btn-green btn-sm" href="'+esc(dlUrl)+'" target="_blank" rel="noopener noreferrer">دانلود نسخه جدید برنامه</a>' : '<button class="btn btn-soft btn-sm" disabled>دانلود نسخه جدید برنامه</button>')
+    + '</div><div id="otaStatus" class="small muted" style="margin-top:8px"></div></div>'
+    + '<div class="card">'
+    + '<h3 class="card-title">💾 پشتیبان‌گیری و بازیابی اطلاعات</h3>'
+    + '<p class="small muted">تمام سکه‌ها، تمرین‌های حل‌شده، یادداشت‌ها و بانک اشتباهات را به شکل یک فایل JSON ذخیره یا بازیابی کنید.</p>'
+    + '<div class="btn-row">'
+    + '<button class="btn btn-outline btn-sm" id="exportBtn">دانلود فایل پشتیبان (JSON)</button>'
+    + '<label class="btn btn-soft btn-sm" style="cursor:pointer">بازیابی از فایل (Import)<input type="file" accept="application/json" id="importInput" class="hidden"></label>'
+    + '<button class="btn btn-indigo btn-sm" id="saveHtmlBtn">ذخیره فایل آفلاین HTML</button>'
+    + '</div></div>'
+    + '<div class="card"><h3 class="card-title" style="color:var(--coral)">شروع دوباره</h3>'
+    + '<button class="btn btn-coral btn-sm" id="resetBtn">پاک کردن پیشرفت و شروع از صفر</button></div>';
+
+  $('saveNameBtn').onclick = function(){
+    var v = $('setName').value.trim();
+    if(v){ state.studentName = v; saveState(); toast('نام ذخیره شد ✓'); }
+  };
+  $('setThemeBtn').onclick = function(){ state.theme = state.theme==='dark'?'light':'dark'; saveState(); renderSettings(); };
+  $('setSoundBtn').onclick = function(){ state.sound = !state.sound; saveState(); renderSettings(); };
+
+  $('checkOtaBtn').onclick = function(){
+    var url = safeUrl(state.otaConfig && state.otaConfig.jsonBinUrl);
+    var status = $('otaStatus');
+    if(!url){ status.textContent = 'هنوز آدرس منبع به‌روزرسانی تنظیم نشده است. اینترنت خود را نیز بررسی کنید.'; return; }
+    status.textContent = 'در حال بررسی و دریافت...';
+    var headers = {};
+    if(state.otaConfig.masterKey) headers['X-Master-Key'] = state.otaConfig.masterKey;
+    fetch(url, { headers: headers }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(raw){
+      var data = raw.record || raw;
+      var added = 0;
+      if(Array.isArray(data.lessons)){
+        data.lessons.forEach(function(nl){
+          if(!nl || !nl.t) return;
+          var exists = state.customContent.lessons.some(function(x){ return x.t === nl.t && x.subj === nl.subj; });
+          if(!exists){ state.customContent.lessons.push(nl); added++; }
+        });
+      }
+      if(Array.isArray(data.exercises)){
+        data.exercises.forEach(function(ne){
+          if(!ne || !ne.q || !Array.isArray(ne.opts)) return;
+          var exists = state.customContent.exercises.some(function(x){ return x.id === ne.id; });
+          if(!exists){ state.customContent.exercises.push(ne); added++; }
+        });
+      }
+      if(Array.isArray(data.announcements)){
+        state.customContent.announcements = data.announcements.slice(-3);
+      }
+      if(data.links && typeof data.links === 'object'){
+        Object.keys(data.links).forEach(function(k){ state.customContent.links[k] = data.links[k]; });
+      }
+      if(data.latestVersion) state.otaConfig.latestVersion = String(data.latestVersion);
+      if(data.changelog) state.otaConfig.changelog = String(data.changelog);
+      if(data.githubUrl && safeUrl(data.githubUrl)) state.otaConfig.githubUrl = data.githubUrl;
+      saveState();
+      toast('به‌روزرسانی انجام شد ('+faNum(added)+' مورد جدید)');
+      renderSettings();
+    }).catch(function(){
+      status.textContent = 'دریافت انجام نشد. اتصال اینترنت یا آدرس منبع را بررسی کنید.';
+    });
+  };
+
+  $('exportBtn').onclick = function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'smart-academy-backup-'+todayStr()+'.json';
+    a.click();
+    toast('فایل پشتیبان آماده دانلود شد ✓');
+  };
+  $('importInput').onchange = function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(ev){
+      try{
+        var obj = JSON.parse(ev.target.result);
+        if(typeof obj !== 'object' || !obj) throw new Error();
+        var def = defaultState();
+        Object.keys(def).forEach(function(k){ if(obj[k] !== undefined) state[k] = obj[k]; });
+        saveState(); toast('اطلاعات با موفقیت بازیابی شد ✓'); renderSettings();
+      }catch(err){ toast('فایل انتخاب‌شده معتبر نیست.'); }
+    };
+    rd.readAsText(f);
+  };
+  $('saveHtmlBtn').onclick = function(){
+    var doc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    var blob = new Blob([doc], {type:'text/html;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+    toast('فایل آفلاین index.html آماده ذخیره شد ✓');
+  };
+  var resetArmed = false, resetArmT = null;
+  $('resetBtn').onclick = function(){
+    if(!resetArmed){
+      resetArmed = true;
+      this.textContent = 'مطمئنی؟ دوباره لمس کن';
+      clearTimeout(resetArmT);
+      var self = this;
+      resetArmT = setTimeout(function(){
+        resetArmed = false;
+        if(self) self.textContent = 'پاک کردن پیشرفت و شروع از صفر';
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetArmT);
+    state = defaultState(); saveState(); go('home'); toast('همه اطلاعات بازنشانی شد.');
+  };
+}
+
+/* ---------- Completely Hidden 5-Tap Secret Trigger ---------- */
+var tapCount = 0, tapTimer = null;
+function setupSecretTrigger(){
+  $('appTitleTap').onclick = function(){
+    tapCount++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function(){ tapCount = 0; }, 1600);
+    if(tapCount >= 5){
+      tapCount = 0;
+      $('secretPinInput').value = '';
+      openModal('secretPinModal');
+    }
+  };
+  $('secretPinSubmit').onclick = function(){
+    if($('secretPinInput').value === (state.pin || '1234')){
+      closeModal('secretPinModal');
+      openSecretStudio();
+    } else {
+      playTone('err');
+      toast('کد نادرست است');
+    }
+  };
+}
+function openSecretStudio(){
+  var oc = state.otaConfig || {};
+  $('secretModalBody').innerHTML = '<div class="field"><label>آدرس JSONBin یا JSON خام برای به‌روزرسانی محتوا (OTA)</label>'
+    + '<input class="input ltr" id="secBinUrl" value="'+esc(oc.jsonBinUrl||'')+'" placeholder="https://api.jsonbin.io/v3/b/..."></div>'
+    + '<div class="field"><label>کلید اختیاری X-Master-Key</label>'
+    + '<input class="input ltr" id="secBinKey" value="'+esc(oc.masterKey||'')+'"></div>'
+    + '<div class="field"><label>لینک دانلود مستقیم نسخه جدید (GitHub Release / APK / HTML)</label>'
+    + '<input class="input ltr" id="secGhUrl" value="'+esc(oc.githubUrl||'')+'" placeholder="https://github.com/.../releases/..."></div>'
+    + '<div class="field"><label>تغییر رمز چهار رقمی</label>'
+    + '<input class="input ltr" id="secNewPin" value="'+esc(state.pin||'1234')+'"></div>'
+    + '<button class="btn btn-primary btn-block" id="secSaveCfg">ذخیره تنظیمات انتشار</button>'
+    + '<div class="divider"></div>'
+    + '<h4 style="margin:6px 0">افزودن درس جدید روی این دستگاه</h4>'
+    + '<div class="field"><label>درس و فصل</label><select class="input" id="secSubj"><option value="math">ریاضی نهم</option><option value="science">علوم تجربی</option><option value="persian">ادبیات فارسی</option><option value="english">زبان انگلیسی</option><option value="arabic">عربی نهم</option><option value="social">مطالعات اجتماعی</option><option value="payam">پیام‌های آسمان</option><option value="defense_tech">آمادگی دفاعی و کاروفناوری</option></select></div>'
+    + '<div class="field"><label>عنوان درس جدید</label><input class="input" id="secLessonT" placeholder="مثلاً: نکته طلایی اتحادها"></div>'
+    + '<div class="field"><label>متن آموزش</label><textarea id="secLessonB" placeholder="متن درس را بنویسید..."></textarea></div>'
+    + '<div class="field"><label>لینک شاد یا آپارات (اختیاری)</label><input class="input ltr" id="secLessonVid" placeholder="https://..."></div>'
+    + '<button class="btn btn-green btn-block" id="secAddLesson">افزودن به فهرست دروس</button>';
+
+  openModal('secretModal');
+  $('secSaveCfg').onclick = function(){
+    state.otaConfig.jsonBinUrl = $('secBinUrl').value.trim();
+    state.otaConfig.masterKey = $('secBinKey').value.trim();
+    state.otaConfig.githubUrl = $('secGhUrl').value.trim();
+    var np = $('secNewPin').value.trim();
+    if(np.length >= 4) state.pin = np;
+    saveState(); toast('تنظیمات ذخیره شد ✓');
+  };
+  $('secAddLesson').onclick = function(){
+    var t = $('secLessonT').value.trim();
+    var b = $('secLessonB').value.trim();
+    if(!t || !b){ toast('عنوان و متن را وارد کنید'); return; }
+    state.customContent.lessons.push({
+      subj: $('secSubj').value, ch: 0, t: t,
+      intro: 'نکته تکمیلی اختصاصی اضافه شده برای یادگیری بهتر تو!',
+      sections: [{h: t, body: b}],
+      aparatUrl: safeUrl($('secLessonVid').value.trim())
+    });
+    saveState(); toast('درس جدید اضافه شد ✓');
+    $('secLessonT').value = ''; $('secLessonB').value = ''; $('secLessonVid').value = '';
+  };
+}
+
+/* ---------- Magic Scratchpad Canvas ---------- */
+function initScratchpad(){
+  var canvas = $('scratchCanvas');
+  var ctx = canvas.getContext('2d');
+  var drawing = false, color = '#0F172A';
+
+  function resize(){
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(280, Math.round(rect.width || 560));
+    var h = 340;
+    if(canvas.width !== w || canvas.height !== h){
+      canvas.width = w; canvas.height = h;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+    }
+  }
+  function saveSnap(){
+    try{ scHistory.push(canvas.toDataURL()); if(scHistory.length > 15) scHistory.shift(); }catch(e){}
+  }
+  function pt(e){
+    var r = canvas.getBoundingClientRect();
+    var t = e.touches && e.touches[0] ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+  }
+  function start(e){ e.preventDefault(); resize(); saveSnap(); drawing = true; var p = pt(e); ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+  function move(e){ if(!drawing) return; e.preventDefault(); var p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  function end(){ drawing = false; }
+
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, {passive:false});
+  canvas.addEventListener('touchmove', move, {passive:false});
+  canvas.addEventListener('touchend', end);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.color-dot'), function(d){
+    d.onclick = function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.color-dot'), function(x){ x.classList.remove('active'); });
+      d.classList.add('active'); color = d.getAttribute('data-sc');
+    };
+  });
+  $('scGridBtn').onclick = function(){ canvas.classList.toggle('grid-bg'); };
+  $('scClearBtn').onclick = function(){ saveSnap(); ctx.clearRect(0,0,canvas.width,canvas.height); };
+  $('scUndoBtn').onclick = function(){
+    if(!scHistory.length) return;
+    var url = scHistory.pop();
+    var img = new Image();
+    img.onload = function(){ ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0); };
+    img.src = url;
+  };
+  $('scratchFab').onclick = function(){ openModal('scratchModal'); setTimeout(resize, 40); };
+}
+
+/* ---------- Boot ---------- */
+$('menuBtn').onclick = function(){ toggleDrawer(true); };
+$('closeDrawerBtn').onclick = function(){ toggleDrawer(false); };
+$('drawerBackdrop').onclick = function(){ toggleDrawer(false); };
+$('soundBtn').onclick = function(){ state.sound = !state.sound; saveState(); toast(state.sound?'صدا روشن شد':'صدا خاموش شد'); };
+$('themeBtn').onclick = function(){ state.theme = state.theme==='dark'?'light':'dark'; saveState(); };
+
+updateStreak();
+updateHeaderUI();
+initPhotoDB();
+setupSecretTrigger();
+initScratchpad();
+renderHome();
+
+})();
+</script>
+</body>
+</html>
