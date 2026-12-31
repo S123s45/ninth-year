@@ -561,6 +561,37 @@ textarea{resize:vertical;min-height:82px;line-height:1.65}
 
 var APP_VERSION = '1.0.0';
 var STORAGE_KEY = 'smart_academy_9_state_v1';
+var OTA_HTML_KEY = 'ninth_grade_ota_html';
+var OTA_VER_KEY = 'ninth_grade_ota_ver';
+
+function compareSemver(a, b){
+  var pa = String(a || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
+  var pb = String(b || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
+  for(var i=0;i<3;i++){
+    if((pa[i]||0) > (pb[i]||0)) return 1;
+    if((pa[i]||0) < (pb[i]||0)) return -1;
+  }
+  return 0;
+}
+
+/* ---------- Offline Self-Update Cache Boot Check ---------- */
+try{
+  if(!window.__SA_OTA_BOOTED__){
+    var _otaHtml = localStorage.getItem(OTA_HTML_KEY);
+    var _otaVer = localStorage.getItem(OTA_VER_KEY);
+    if(_otaHtml && _otaVer && compareSemver(_otaVer, APP_VERSION) > 0 &&
+       _otaHtml.indexOf('<!DOCTYPE html>') !== -1 &&
+       _otaHtml.indexOf('</html>') !== -1 &&
+       _otaHtml.indexOf(STORAGE_KEY) !== -1){
+      window.__SA_OTA_BOOTED__ = true;
+      var _bootHtml = _otaHtml.replace('<'+'script>', '<'+'script>window.__SA_OTA_BOOTED__=true;');
+      document.open();
+      document.write(_bootHtml);
+      document.close();
+      return;
+    }
+  }
+}catch(e){}
 
 /* ---------- Helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -593,16 +624,6 @@ function openModal(id){ $(id).classList.add('open'); }
 function closeModal(id){ $(id).classList.remove('open'); }
 window.openModal = openModal;
 window.closeModal = closeModal;
-
-function compareSemver(a, b){
-  var pa = String(a || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
-  var pb = String(b || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
-  for(var i=0;i<3;i++){
-    if((pa[i]||0) > (pb[i]||0)) return 1;
-    if((pa[i]||0) < (pb[i]||0)) return -1;
-  }
-  return 0;
-}
 
 /* ---------- Encouraging Messages ---------- */
 var PRAISE = [
@@ -712,9 +733,10 @@ function deleteLessonPhoto(lessonKey, cb){
 
 /* ---------- Default OTA Configuration (Editable inside hidden 5-tap modal) ---------- */
 var DEFAULT_OTA_CONFIG = {
+  manifestUrl: 'https://raw.githubusercontent.com/S123s45/ninth-year/main/update.json',
+  githubUrl: 'https://raw.githubusercontent.com/S123s45/ninth-year/main/index.html',
   jsonBinUrl: 'https://api.jsonbin.io/v3/b/6b3670eb27a63f3294e581f9/latest',
   masterKey: '$2a$10$HKM3P4YQhMHRe86GE9mvveR0pipANR.gpVWY9KGunYRls4OWpCyZe',
-  githubUrl: 'https://raw.githubusercontent.com/S123s45/ninth-year/main/index.html',
   pagesUrl: 'https://s123s45.github.io/ninth-year/',
   latestVersion: APP_VERSION,
   changelog: ''
@@ -739,6 +761,7 @@ function defaultState(){
     flashMastered: {},
     pin: '1234',
     otaConfig: {
+      manifestUrl: DEFAULT_OTA_CONFIG.manifestUrl,
       jsonBinUrl: DEFAULT_OTA_CONFIG.jsonBinUrl,
       masterKey: DEFAULT_OTA_CONFIG.masterKey,
       githubUrl: DEFAULT_OTA_CONFIG.githubUrl,
@@ -765,6 +788,7 @@ function loadState(){
       if(parsed[k] === undefined) parsed[k] = def[k];
     }
     if(!parsed.otaConfig || typeof parsed.otaConfig !== 'object') parsed.otaConfig = def.otaConfig;
+    if(!parsed.otaConfig.manifestUrl) parsed.otaConfig.manifestUrl = DEFAULT_OTA_CONFIG.manifestUrl;
     if(!parsed.otaConfig.jsonBinUrl) parsed.otaConfig.jsonBinUrl = DEFAULT_OTA_CONFIG.jsonBinUrl;
     if(!parsed.otaConfig.masterKey) parsed.otaConfig.masterKey = DEFAULT_OTA_CONFIG.masterKey;
     if(!parsed.otaConfig.githubUrl) parsed.otaConfig.githubUrl = DEFAULT_OTA_CONFIG.githubUrl;
@@ -2753,9 +2777,50 @@ function renderCounseling(){
 }
 
 /* ---------- Settings (OTA Update + JSON Backup + Download Standalone HTML) ---------- */
+function mergeOtaPayload(raw){
+  var data = (raw && raw.record) ? raw.record : (raw || {});
+  var added = 0;
+  var newLessons = Array.isArray(data.extraLessons) ? data.extraLessons : (Array.isArray(data.lessons) ? data.lessons : []);
+  newLessons.forEach(function(nl){
+    if(!nl || !nl.t) return;
+    var exists = state.customContent.lessons.some(function(x){ return x.t === nl.t && x.subj === nl.subj; });
+    if(!exists){ state.customContent.lessons.push(nl); added++; }
+  });
+  var newEx = Array.isArray(data.extraExercises) ? data.extraExercises : (Array.isArray(data.exercises) ? data.exercises : []);
+  newEx.forEach(function(ne){
+    if(!ne || !ne.q || !Array.isArray(ne.opts)) return;
+    var exId = ne.id || ('ota_' + ne.q.slice(0,20));
+    var exists = state.customContent.exercises.some(function(x){ return x.id === exId || x.q === ne.q; });
+    if(!exists){ ne.id = exId; state.customContent.exercises.push(ne); added++; }
+  });
+  if(typeof data.announcement === 'string' && data.announcement.trim()){
+    var ann = data.announcement.trim();
+    if(state.customContent.announcements.indexOf(ann) === -1) state.customContent.announcements.push(ann);
+    state.customContent.announcements = state.customContent.announcements.slice(-3);
+  } else if(Array.isArray(data.announcements)){
+    state.customContent.announcements = data.announcements.filter(Boolean).slice(-3);
+  }
+  if(data.links && typeof data.links === 'object'){
+    Object.keys(data.links).forEach(function(k){ state.customContent.links[k] = data.links[k]; });
+  }
+  var remoteVer = data.version || data.latestVersion;
+  if(remoteVer) state.otaConfig.latestVersion = String(remoteVer);
+  var remoteNotes = data.releaseNotes || data.changelog;
+  if(remoteNotes) state.otaConfig.changelog = String(remoteNotes);
+  var remoteDl = data.downloadUrl || data.githubUrl;
+  if(remoteDl && safeUrl(remoteDl)) state.otaConfig.githubUrl = String(remoteDl);
+  saveState();
+  return { added: added, version: remoteVer ? String(remoteVer) : '', notes: remoteNotes ? String(remoteNotes) : '', announcement: (typeof data.announcement === 'string' ? data.announcement.trim() : ''), dlUrl: remoteDl ? safeUrl(remoteDl) : '' };
+}
+
 function renderSettings(){
   var oc = state.otaConfig || DEFAULT_OTA_CONFIG;
-  var hasNewVer = compareSemver(oc.latestVersion || APP_VERSION, APP_VERSION) > 0;
+  var cachedVer = '';
+  try{ cachedVer = localStorage.getItem(OTA_VER_KEY) || ''; }catch(e){}
+  var hasCachedHtml = false;
+  try{ hasCachedHtml = !!localStorage.getItem(OTA_HTML_KEY); }catch(e){}
+  var effectiveVer = (cachedVer && compareSemver(cachedVer, APP_VERSION) > 0) ? cachedVer : APP_VERSION;
+  var hasNewVer = compareSemver(oc.latestVersion || effectiveVer, effectiveVer) > 0;
   var dlUrl = safeUrl(oc.githubUrl || DEFAULT_OTA_CONFIG.githubUrl);
   var pagesUrl = safeUrl(oc.pagesUrl || DEFAULT_OTA_CONFIG.pagesUrl);
 
@@ -2769,13 +2834,14 @@ function renderSettings(){
     + '<button class="btn btn-soft btn-sm" id="setSoundBtn">'+(state.sound?'🔊 قطع صدا':'🔇 روشن کردن صدا')+'</button>'
     + '</div></div>'
     + '<div class="card">'
-    + '<h3 class="card-title">🔄 به‌روزرسانی برنامه و محتوا</h3>'
-    + '<div class="small muted" style="margin-bottom:10px">نسخه فعلی نصب‌شده: <strong class="num">نسخه '+faNum(APP_VERSION)+'</strong></div>'
+    + '<h3 class="card-title">🔄 به‌روزرسانی خودکار برنامه و محتوا</h3>'
+    + '<div class="small muted" style="margin-bottom:10px">نسخه فعلی نصب‌شده: <strong class="num">نسخه '+faNum(effectiveVer)+'</strong>'+(hasCachedHtml?' <span class="pill-tag">به‌روزشده آفلاین</span>':'')+'</div>'
     + (hasNewVer ? '<div class="announce-bar">🎉 نسخه جدید <strong>'+esc(oc.latestVersion)+'</strong> آماده دریافت است!'+(oc.changelog?'<br><span class="small">'+esc(oc.changelog)+'</span>':'')+'</div>' : '')
     + '<div class="btn-row">'
-    + '<button class="btn btn-primary btn-sm" id="checkOtaBtn">بررسی و دریافت به‌روزرسانی محتوا (OTA)</button>'
-    + (dlUrl ? '<a class="btn btn-green btn-sm" href="'+esc(dlUrl)+'" target="_blank" rel="noopener noreferrer">دانلود نسخه جدید برنامه</a>' : '<button class="btn btn-soft btn-sm" disabled>دانلود نسخه جدید برنامه</button>')
-    + (pagesUrl ? '<a class="btn btn-soft btn-sm" href="'+esc(pagesUrl)+'" target="_blank" rel="noopener noreferrer">باز کردن نسخه آنلاین</a>' : '')
+    + '<button class="btn btn-primary btn-sm" id="checkOtaBtn">بررسی و به‌روزرسانی خودکار برنامه</button>'
+    + (dlUrl ? '<a class="btn btn-green btn-sm" href="'+esc(dlUrl)+'" target="_blank" rel="noopener noreferrer">دانلود مستقیم نسخه جدید</a>' : '')
+    + (pagesUrl ? '<a class="btn btn-soft btn-sm" href="'+esc(pagesUrl)+'" target="_blank" rel="noopener noreferrer">نسخه آنلاین</a>' : '')
+    + (hasCachedHtml ? '<button class="btn btn-soft btn-sm" id="clearOtaCacheBtn">بازگشت به نسخه پایه</button>' : '')
     + '</div><div id="otaStatus" class="small muted" style="margin-top:8px"></div></div>'
     + '<div class="card">'
     + '<h3 class="card-title">💾 پشتیبان‌گیری و بازیابی اطلاعات</h3>'
@@ -2795,58 +2861,151 @@ function renderSettings(){
   $('setThemeBtn').onclick = function(){ state.theme = state.theme==='dark'?'light':'dark'; saveState(); renderSettings(); };
   $('setSoundBtn').onclick = function(){ state.sound = !state.sound; saveState(); renderSettings(); };
 
+  if($('clearOtaCacheBtn')){
+    $('clearOtaCacheBtn').onclick = function(){
+      try{ localStorage.removeItem(OTA_HTML_KEY); localStorage.removeItem(OTA_VER_KEY); }catch(e){}
+      toast('نسخه کش‌شده پاک شد. برنامه به نسخه پایه برمی‌گردد.');
+      setTimeout(function(){ try{ location.reload(); }catch(e){ renderSettings(); } }, 700);
+    };
+  }
+
   $('checkOtaBtn').onclick = function(){
-    var url = safeUrl((state.otaConfig && state.otaConfig.jsonBinUrl) || DEFAULT_OTA_CONFIG.jsonBinUrl);
-    var status = $('otaStatus');
-    if(!url){ status.textContent = 'هنوز آدرس منبع به‌روزرسانی تنظیم نشده است.'; return; }
-    status.textContent = 'در حال بررسی و دریافت از سرور...';
-    var headers = {};
+    var manifestUrl = safeUrl((state.otaConfig && state.otaConfig.manifestUrl) || DEFAULT_OTA_CONFIG.manifestUrl);
+    var defaultHtmlUrl = safeUrl((state.otaConfig && state.otaConfig.githubUrl) || DEFAULT_OTA_CONFIG.githubUrl);
+    var binUrl = safeUrl((state.otaConfig && state.otaConfig.jsonBinUrl) || DEFAULT_OTA_CONFIG.jsonBinUrl);
     var mk = (state.otaConfig && state.otaConfig.masterKey) || DEFAULT_OTA_CONFIG.masterKey;
-    if(mk) headers['X-Master-Key'] = mk;
-    try{
-      fetch(url, { headers: headers, cache: 'no-store' }).then(function(r){
-        if(!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function(raw){
-        var data = (raw && raw.record) ? raw.record : (raw || {});
-        var added = 0;
-        var newLessons = Array.isArray(data.extraLessons) ? data.extraLessons : (Array.isArray(data.lessons) ? data.lessons : []);
-        newLessons.forEach(function(nl){
-          if(!nl || !nl.t) return;
-          var exists = state.customContent.lessons.some(function(x){ return x.t === nl.t && x.subj === nl.subj; });
-          if(!exists){ state.customContent.lessons.push(nl); added++; }
+    var status = $('otaStatus');
+    var offlineMsg = 'اتصال به سرور برقرار نشد. اگر آفلاین هستید یا مرورگر محلی اندروید دسترسی اینترنت را محدود کرده، می‌توانید با اتصال اینترنت دوباره تلاش کنید یا از دکمه «دانلود مستقیم نسخه جدید» استفاده کنید. تمام پیشرفت و سکه‌های شما کاملاً محفوظ است.';
+
+    function trySelfUpdateHtml(htmlUrl, targetVer, info){
+      if(!htmlUrl){ finishWithoutReload(info); return; }
+      status.textContent = 'در حال دریافت نسخه کامل جدید...';
+      try{
+        fetch(htmlUrl, { cache: 'no-store' }).then(function(res){
+          if(!res.ok) throw new Error('HTML HTTP ' + res.status);
+          return res.text();
+        }).then(function(htmlText){
+          if(htmlText && htmlText.indexOf('<!DOCTYPE html>') !== -1 && htmlText.indexOf('</html>') !== -1 && htmlText.indexOf(STORAGE_KEY) !== -1){
+            var saveVer = targetVer || info.version || APP_VERSION;
+            var cachedOk = false;
+            try{
+              localStorage.setItem(OTA_HTML_KEY, htmlText);
+              localStorage.setItem(OTA_VER_KEY, saveVer);
+              cachedOk = true;
+            }catch(qe){ cachedOk = false; }
+            if(cachedOk){
+              var msg = 'برنامه با موفقیت به آخرین نسخه ارتقا یافت!' + (info.notes ? ' — ' + info.notes : '') + (info.announcement ? ' (' + info.announcement + ')' : '');
+              status.textContent = msg;
+              toast('برنامه با موفقیت به آخرین نسخه ارتقا یافت! 🎉');
+              setTimeout(function(){
+                try{
+                  window.__SA_OTA_BOOTED__ = true;
+                  var _boot = htmlText.replace('<'+'script>', '<'+'script>window.__SA_OTA_BOOTED__=true;');
+                  document.open();
+                  document.write(_boot);
+                  document.close();
+                }catch(re){ try{ location.reload(); }catch(e2){} }
+              }, 1100);
+              return;
+            }
+            status.textContent = 'نسخه جدید دریافت شد اما حافظه مرورگر کافی نبود. لطفاً از دکمه «دانلود مستقیم نسخه جدید» استفاده کنید.';
+          } else {
+            finishWithoutReload(info);
+          }
+        }).catch(function(){
+          finishWithoutReload(info);
         });
-        var newEx = Array.isArray(data.extraExercises) ? data.extraExercises : (Array.isArray(data.exercises) ? data.exercises : []);
-        newEx.forEach(function(ne){
-          if(!ne || !ne.q || !Array.isArray(ne.opts)) return;
-          var exId = ne.id || ('ota_' + ne.q.slice(0,20));
-          var exists = state.customContent.exercises.some(function(x){ return x.id === exId || x.q === ne.q; });
-          if(!exists){ ne.id = exId; state.customContent.exercises.push(ne); added++; }
+      }catch(e){
+        finishWithoutReload(info);
+      }
+    }
+
+    function finishWithoutReload(info){
+      var extra = info.added ? (' (' + faNum(info.added) + ' مورد محتوای جدید اضافه شد)') : '';
+      var noteTxt = info.notes ? ('\nتغییرات: ' + info.notes) : '';
+      var annTxt = info.announcement ? ('\nاعلان: ' + info.announcement) : '';
+      status.textContent = 'اطلاعات و محتوا بررسی و به‌روزرسانی شد' + extra + '.' + noteTxt + annTxt;
+      toast('به‌روزرسانی انجام شد' + extra);
+      renderSettings();
+    }
+
+    function fallbackJsonBin(){
+      if(!binUrl){ status.textContent = offlineMsg; return; }
+      status.textContent = 'در حال بررسی منبع پشتیبان...';
+      var headers = {};
+      if(mk) headers['X-Master-Key'] = mk;
+      try{
+        fetch(binUrl, { headers: headers, cache: 'no-store' }).then(function(r){
+          if(!r.ok) throw new Error('BIN HTTP ' + r.status);
+          return r.json();
+        }).then(function(raw){
+          var info = mergeOtaPayload(raw);
+          finishWithoutReload(info);
+        }).catch(function(){
+          status.textContent = offlineMsg;
         });
-        if(typeof data.announcement === 'string' && data.announcement.trim()){
-          var ann = data.announcement.trim();
-          if(state.customContent.announcements.indexOf(ann) === -1) state.customContent.announcements.push(ann);
-          state.customContent.announcements = state.customContent.announcements.slice(-3);
-        } else if(Array.isArray(data.announcements)){
-          state.customContent.announcements = data.announcements.filter(Boolean).slice(-3);
-        }
-        if(data.links && typeof data.links === 'object'){
-          Object.keys(data.links).forEach(function(k){ state.customContent.links[k] = data.links[k]; });
-        }
-        var remoteVer = data.version || data.latestVersion;
-        if(remoteVer) state.otaConfig.latestVersion = String(remoteVer);
-        var remoteNotes = data.releaseNotes || data.changelog;
-        if(remoteNotes) state.otaConfig.changelog = String(remoteNotes);
-        var remoteDl = data.downloadUrl || data.githubUrl;
-        if(remoteDl && safeUrl(remoteDl)) state.otaConfig.githubUrl = String(remoteDl);
-        saveState();
-        toast('به‌روزرسانی انجام شد ('+faNum(added)+' مورد جدید)');
-        renderSettings();
-      }).catch(function(){
-        status.textContent = 'دریافت انجام نشد. اتصال اینترنت یا دسترسی به سرور را بررسی کنید (پیشرفت آفلاین شما کاملاً محفوظ است).';
-      });
-    }catch(e){
-      status.textContent = 'خطا در برقراری ارتباط. اینترنت خود را بررسی کنید.';
+      }catch(e){
+        status.textContent = offlineMsg;
+      }
+    }
+
+    status.textContent = 'در حال بررسی نسخه جدید از گیت‌هاب...';
+    if(manifestUrl){
+      try{
+        /* Headerless GET avoids CORS preflight on Android file:// and content:// viewers */
+        fetch(manifestUrl, { cache: 'no-store' }).then(function(r){
+          if(!r.ok) throw new Error('MANIFEST HTTP ' + r.status);
+          return r.json();
+        }).then(function(raw){
+          var info = mergeOtaPayload(raw);
+          var htmlSrc = info.dlUrl || defaultHtmlUrl;
+          var curVer = '';
+          try{ curVer = localStorage.getItem(OTA_VER_KEY) || APP_VERSION; }catch(e){ curVer = APP_VERSION; }
+          if(htmlSrc && (!info.version || compareSemver(info.version, curVer) >= 0)){
+            trySelfUpdateHtml(htmlSrc, info.version || curVer, info);
+          } else {
+            finishWithoutReload(info);
+          }
+        }).catch(function(){
+          /* Try direct index.html fetch before JSONBin fallback */
+          if(defaultHtmlUrl){
+            try{
+              fetch(defaultHtmlUrl, { cache: 'no-store' }).then(function(res){
+                if(!res.ok) throw new Error('RAW HTTP ' + res.status);
+                return res.text();
+              }).then(function(htmlText){
+                if(htmlText && htmlText.indexOf('<!DOCTYPE html>') !== -1 && htmlText.indexOf('</html>') !== -1 && htmlText.indexOf(STORAGE_KEY) !== -1){
+                  var mVer = htmlText.match(/var APP_VERSION = ['"]([^'"]+)['"]/);
+                  var vStr = (mVer && mVer[1]) ? mVer[1] : APP_VERSION;
+                  try{
+                    localStorage.setItem(OTA_HTML_KEY, htmlText);
+                    localStorage.setItem(OTA_VER_KEY, vStr);
+                    status.textContent = 'برنامه با موفقیت به آخرین نسخه ارتقا یافت!';
+                    toast('برنامه با موفقیت به آخرین نسخه ارتقا یافت! 🎉');
+                    setTimeout(function(){
+                      try{
+                        window.__SA_OTA_BOOTED__ = true;
+                        var _boot = htmlText.replace('<'+'script>', '<'+'script>window.__SA_OTA_BOOTED__=true;');
+                        document.open();
+                        document.write(_boot);
+                        document.close();
+                      }catch(re){ try{ location.reload(); }catch(e2){} }
+                    }, 1100);
+                    return;
+                  }catch(qe){}
+                }
+                fallbackJsonBin();
+              }).catch(fallbackJsonBin);
+            }catch(e2){ fallbackJsonBin(); }
+          } else {
+            fallbackJsonBin();
+          }
+        });
+      }catch(e){
+        fallbackJsonBin();
+      }
+    } else {
+      fallbackJsonBin();
     }
   };
 
@@ -2929,12 +3088,14 @@ function setupSecretTrigger(){
 }
 function openSecretStudio(){
   var oc = state.otaConfig || DEFAULT_OTA_CONFIG;
-  $('secretModalBody').innerHTML = '<div class="field"><label>آدرس JSONBin یا JSON خام برای به‌روزرسانی محتوا (OTA)</label>'
+  $('secretModalBody').innerHTML = '<div class="field"><label>آدرس فایل update.json گیت‌هاب (GET بدون هدر)</label>'
+    + '<input class="input ltr" id="secManUrl" value="'+esc(oc.manifestUrl||'')+'" placeholder="https://raw.githubusercontent.com/.../update.json"></div>'
+    + '<div class="field"><label>لینک دانلود مستقیم نسخه جدید (GitHub Raw index.html / APK)</label>'
+    + '<input class="input ltr" id="secGhUrl" value="'+esc(oc.githubUrl||'')+'"></div>'
+    + '<div class="field"><label>آدرس JSONBin پشتیبان (Fallback)</label>'
     + '<input class="input ltr" id="secBinUrl" value="'+esc(oc.jsonBinUrl||'')+'" placeholder="https://api.jsonbin.io/v3/b/..."></div>'
     + '<div class="field"><label>کلید دسترسی X-Master-Key</label>'
     + '<input class="input ltr" id="secBinKey" value="'+esc(oc.masterKey||'')+'"></div>'
-    + '<div class="field"><label>لینک دانلود مستقیم نسخه جدید (GitHub Raw / Release / APK)</label>'
-    + '<input class="input ltr" id="secGhUrl" value="'+esc(oc.githubUrl||'')+'"></div>'
     + '<div class="field"><label>لینک نسخه آنلاین (GitHub Pages)</label>'
     + '<input class="input ltr" id="secPagesUrl" value="'+esc(oc.pagesUrl||'')+'"></div>'
     + '<div class="field"><label>تغییر رمز چهار رقمی</label>'
@@ -2952,6 +3113,7 @@ function openSecretStudio(){
 
   openModal('secretModal');
   $('secSaveCfg').onclick = function(){
+    state.otaConfig.manifestUrl = $('secManUrl').value.trim();
     state.otaConfig.jsonBinUrl = $('secBinUrl').value.trim();
     state.otaConfig.masterKey = $('secBinKey').value.trim();
     state.otaConfig.githubUrl = $('secGhUrl').value.trim();
