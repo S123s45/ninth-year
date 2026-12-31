@@ -263,6 +263,13 @@ body.dark .mini-chip.exam{color:#FCD34D}
   background:var(--surface-2);border-right:3px solid var(--green);
   border-radius:10px;padding:10px 13px;margin:10px 0;font-size:14px;
 }
+.trap-box{
+  background:var(--coral-soft);border:1px solid rgba(244,63,94,.28);
+  border-right:4px solid var(--coral);border-radius:11px;
+  padding:10px 13px;margin:10px 0;font-size:13.6px;
+}
+.trap-box strong{color:#BE123C}
+body.dark .trap-box strong{color:#FDA4AF}
 .simple-btn{
   display:inline-flex;align-items:center;gap:6px;margin-top:8px;
   background:var(--amber-soft);color:#92400E;font-weight:800;font-size:13px;
@@ -703,6 +710,16 @@ function deleteLessonPhoto(lessonKey, cb){
   cb && cb();
 }
 
+/* ---------- Default OTA Configuration (Editable inside hidden 5-tap modal) ---------- */
+var DEFAULT_OTA_CONFIG = {
+  jsonBinUrl: 'https://api.jsonbin.io/v3/b/6b3670eb27a63f3294e581f9/latest',
+  masterKey: '$2a$10$HKM3P4YQhMHRe86GE9mvveR0pipANR.gpVWY9KGunYRls4OWpCyZe',
+  githubUrl: 'https://raw.githubusercontent.com/S123s45/ninth-year/main/index.html',
+  pagesUrl: 'https://s123s45.github.io/ninth-year/',
+  latestVersion: APP_VERSION,
+  changelog: ''
+};
+
 /* ---------- Persistent State ---------- */
 function defaultState(){
   return {
@@ -722,10 +739,11 @@ function defaultState(){
     flashMastered: {},
     pin: '1234',
     otaConfig: {
-      jsonBinUrl: '',
-      masterKey: '',
-      githubUrl: '',
-      latestVersion: APP_VERSION,
+      jsonBinUrl: DEFAULT_OTA_CONFIG.jsonBinUrl,
+      masterKey: DEFAULT_OTA_CONFIG.masterKey,
+      githubUrl: DEFAULT_OTA_CONFIG.githubUrl,
+      pagesUrl: DEFAULT_OTA_CONFIG.pagesUrl,
+      latestVersion: DEFAULT_OTA_CONFIG.latestVersion,
       changelog: ''
     },
     customContent: {
@@ -746,12 +764,24 @@ function loadState(){
     for(var k in def){
       if(parsed[k] === undefined) parsed[k] = def[k];
     }
-    if(!parsed.otaConfig) parsed.otaConfig = def.otaConfig;
-    if(!parsed.customContent) parsed.customContent = def.customContent;
-    if(!parsed.customContent.lessons) parsed.customContent.lessons = [];
-    if(!parsed.customContent.exercises) parsed.customContent.exercises = [];
-    if(!parsed.customContent.links) parsed.customContent.links = {};
-    if(!parsed.customContent.announcements) parsed.customContent.announcements = [];
+    if(!parsed.otaConfig || typeof parsed.otaConfig !== 'object') parsed.otaConfig = def.otaConfig;
+    if(!parsed.otaConfig.jsonBinUrl) parsed.otaConfig.jsonBinUrl = DEFAULT_OTA_CONFIG.jsonBinUrl;
+    if(!parsed.otaConfig.masterKey) parsed.otaConfig.masterKey = DEFAULT_OTA_CONFIG.masterKey;
+    if(!parsed.otaConfig.githubUrl) parsed.otaConfig.githubUrl = DEFAULT_OTA_CONFIG.githubUrl;
+    if(!parsed.otaConfig.pagesUrl) parsed.otaConfig.pagesUrl = DEFAULT_OTA_CONFIG.pagesUrl;
+    if(!parsed.otaConfig.latestVersion) parsed.otaConfig.latestVersion = APP_VERSION;
+    if(!parsed.customContent || typeof parsed.customContent !== 'object') parsed.customContent = def.customContent;
+    if(!Array.isArray(parsed.customContent.lessons)) parsed.customContent.lessons = [];
+    if(!Array.isArray(parsed.customContent.exercises)) parsed.customContent.exercises = [];
+    if(!parsed.customContent.links || typeof parsed.customContent.links !== 'object') parsed.customContent.links = {};
+    if(!Array.isArray(parsed.customContent.announcements)) parsed.customContent.announcements = [];
+    if(!Array.isArray(parsed.examHistory)) parsed.examHistory = [];
+    if(!parsed.completedLessons || typeof parsed.completedLessons !== 'object') parsed.completedLessons = {};
+    if(!parsed.solvedExercises || typeof parsed.solvedExercises !== 'object') parsed.solvedExercises = {};
+    if(!parsed.wrongBank || typeof parsed.wrongBank !== 'object') parsed.wrongBank = {};
+    if(!parsed.bookmarks || typeof parsed.bookmarks !== 'object') parsed.bookmarks = {};
+    if(!parsed.notes || typeof parsed.notes !== 'object') parsed.notes = {};
+    if(!parsed.flashMastered || typeof parsed.flashMastered !== 'object') parsed.flashMastered = {};
     return parsed;
   }catch(e){ return def; }
 }
@@ -1007,8 +1037,245 @@ var SVGS = {
       + '<rect x="246" y="45" width="96" height="44" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
       + '<text x="294" y="71" font-size="11" font-weight="bold" text-anchor="middle">⇅ لغزنده</text>'
       + '<text x="294" y="108" font-size="10.5" fill="#475569" text-anchor="middle">گسل‌های بزرگ</text></svg>'
+  },
+  setsBuilder: {
+    cap: 'زبان ریاضی مجموعه‌ها: نماد ویژگی مشترک و مجموعه‌های برابر',
+    svg: '<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="120" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>'
+      + '<rect x="18" y="22" width="324" height="44" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="180" y="50" font-size="14" font-weight="bold" fill="#1E3A8A" text-anchor="middle">{ x ∈ ℕ  |  x ≤ 5 }  =  { ۱ ، ۲ ، ۳ ، ۴ ، ۵ }</text>'
+      + '<text x="180" y="92" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">ترتیب و تکرار اعضا در مجموعه بی‌اثر است: {1,2,2} = {2,1}</text></svg>'
+  },
+  absValue: {
+    cap: 'قدر مطلق: فاصله همیشه نامنفی عدد تا صفر روی محور',
+    svg: '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="130" rx="12" fill="#F8FAFC"/>'
+      + '<line x1="28" y1="78" x2="332" y2="78" stroke="#0F172A" stroke-width="2.5"/>'
+      + '<circle cx="180" cy="78" r="5" fill="#2563EB"/><text x="180" y="100" font-size="12" font-weight="bold" fill="#2563EB" text-anchor="middle">0</text>'
+      + '<circle cx="90" cy="78" r="6" fill="#F43F5E"/><text x="90" y="100" font-size="12" font-weight="bold" fill="#BE123C" text-anchor="middle">−3</text>'
+      + '<circle cx="270" cy="78" r="6" fill="#10B981"/><text x="270" y="100" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">+3</text>'
+      + '<path d="M90 66 Q135 28 180 66" fill="none" stroke="#F43F5E" stroke-width="2.5"/>'
+      + '<path d="M180 66 Q225 28 270 66" fill="none" stroke="#10B981" stroke-width="2.5"/>'
+      + '<text x="135" y="40" font-size="12" font-weight="bold" fill="#BE123C" text-anchor="middle">|−3| = 3</text>'
+      + '<text x="225" y="40" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">|+3| = 3</text>'
+      + '<text x="180" y="120" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">فاصله دو عدد a و b برابر |a − b| است</text></svg>'
+  },
+  geoCongruence: {
+    cap: 'چهار حالت هم‌نهشتی مثلث‌ها (ض‌ض‌ض، ض‌ز‌ض، ز‌ض‌ز، و‌ض)',
+    svg: '<svg viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="140" rx="12" fill="#F8FAFC"/>'
+      + '<polygon points="45,108 100,32 145,108" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>'
+      + '<text x="178" y="75" font-size="20" font-weight="bold" fill="#1E40AF" text-anchor="middle">≅</text>'
+      + '<polygon points="215,108 270,32 315,108" fill="#D1FAE5" stroke="#10B981" stroke-width="2.5"/>'
+      + '<text x="95" y="88" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">ABC</text>'
+      + '<text x="265" y="88" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">DEF</text>'
+      + '<text x="180" y="129" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">SSS • SAS • ASA • (قائم‌الزاویه: RHS و RA)</text></svg>'
+  },
+  radicalsRule: {
+    cap: 'قوانین ضرب، تقسیم و گویا کردن رادیکال‌ها',
+    svg: '<svg viewBox="0 0 360 125" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="125" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="16" y="18" width="156" height="40" rx="9" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="94" y="43" font-size="12.5" font-weight="bold" fill="#065F46" text-anchor="middle">√(a·b) = √a · √b</text>'
+      + '<rect x="188" y="18" width="156" height="40" rx="9" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="266" y="43" font-size="12.5" font-weight="bold" fill="#1E40AF" text-anchor="middle">1/√b = √b / b</text>'
+      + '<rect x="38" y="72" width="284" height="36" rx="9" fill="#FFE4E6" stroke="#F43F5E" stroke-width="2"/>'
+      + '<text x="180" y="95" font-size="12.5" font-weight="bold" fill="#BE123C" text-anchor="middle">هشدار:  √(a + b) ≠ √a + √b</text></svg>'
+  },
+  lineSystem: {
+    cap: 'سه حالت هندسی دستگاه دو معادله و دو مجهول',
+    svg: '<svg viewBox="0 0 360 135" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="135" rx="12" fill="#F8FAFC"/>'
+      + '<line x1="25" y1="90" x2="105" y2="32" stroke="#2563EB" stroke-width="2.5"/><line x1="25" y1="36" x2="105" y2="90" stroke="#F43F5E" stroke-width="2.5"/>'
+      + '<circle cx="66" cy="61" r="4.5" fill="#10B981"/><text x="65" y="114" font-size="11" font-weight="bold" text-anchor="middle" fill="#065F46">۱ جواب (متقاطع)</text>'
+      + '<line x1="140" y1="44" x2="220" y2="80" stroke="#2563EB" stroke-width="2.5"/><line x1="140" y1="62" x2="220" y2="98" stroke="#F43F5E" stroke-width="2.5"/>'
+      + '<text x="180" y="114" font-size="11" font-weight="bold" text-anchor="middle" fill="#BE123C">بی‌جواب (موازی)</text>'
+      + '<line x1="255" y1="86" x2="335" y2="38" stroke="#2563EB" stroke-width="5"/><line x1="255" y1="86" x2="335" y2="38" stroke="#FDE68A" stroke-width="2" stroke-dasharray="6,4"/>'
+      + '<text x="295" y="114" font-size="11" font-weight="bold" text-anchor="middle" fill="#1E40AF">بی‌شمار (منطبق)</text></svg>'
+  },
+  rationalOps: {
+    cap: 'نقشه عملیات روی عبارت‌های گویا',
+    svg: '<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="120" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="14" y="20" width="104" height="78" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="66" y="47" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">۱. تعیین دامنه</text>'
+      + '<text x="66" y="71" font-size="11" fill="#1E3A8A" text-anchor="middle">مخرج ≠ ۰</text>'
+      + '<rect x="128" y="20" width="104" height="78" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<text x="180" y="47" font-size="12" font-weight="bold" fill="#92400E" text-anchor="middle">۲. تجزیه کامل</text>'
+      + '<text x="180" y="71" font-size="11" fill="#78350F" text-anchor="middle">فاکتور و اتحاد</text>'
+      + '<rect x="242" y="20" width="104" height="78" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="294" y="47" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">۳. ساده‌سازی</text>'
+      + '<text x="294" y="71" font-size="11" fill="#064E3B" text-anchor="middle">عامل ضربی مشترک</text></svg>'
+  },
+  sciBond: {
+    cap: 'مقایسه پیوند یونی (انتقال الکترون) و کووالانسی (اشتراک الکترون)',
+    svg: '<svg viewBox="0 0 360 125" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="125" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="16" y="18" width="156" height="88" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="94" y="43" font-size="12.5" font-weight="bold" fill="#1E40AF" text-anchor="middle">پیوند یونی (NaCl)</text>'
+      + '<text x="94" y="66" font-size="11" fill="#1E3A8A" text-anchor="middle">فلز ← انتقال ← نافلز</text>'
+      + '<text x="94" y="88" font-size="10.5" fill="#065F46" font-weight="bold" text-anchor="middle">محلول رسانای برق ✓</text>'
+      + '<rect x="188" y="18" width="156" height="88" rx="12" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="266" y="43" font-size="12.5" font-weight="bold" fill="#065F46" text-anchor="middle">کووالانسی (H₂O)</text>'
+      + '<text x="266" y="66" font-size="11" fill="#064E3B" text-anchor="middle">نافلز + اشتراک + نافلز</text>'
+      + '<text x="266" y="88" font-size="10.5" fill="#475569" font-weight="bold" text-anchor="middle">اغلب نارسانای برق</text></svg>'
+  },
+  sciMotion: {
+    cap: 'مثلث فرمول‌های حرکت، فشار و مزیت مکانیکی',
+    svg: '<svg viewBox="0 0 360 125" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="125" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="18" y="24" width="98" height="76" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="67" y="55" font-size="13" font-weight="bold" fill="#1E40AF" text-anchor="middle">v = d / t</text>'
+      + '<text x="67" y="80" font-size="11" fill="#334155" text-anchor="middle">تندی متوسط</text>'
+      + '<rect x="131" y="24" width="98" height="76" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<text x="180" y="55" font-size="13" font-weight="bold" fill="#92400E" text-anchor="middle">P = F / A</text>'
+      + '<text x="180" y="80" font-size="11" fill="#334155" text-anchor="middle">فشار (پاسکال)</text>'
+      + '<rect x="244" y="24" width="98" height="76" rx="12" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="293" y="55" font-size="13" font-weight="bold" fill="#065F46" text-anchor="middle">a = Δv / Δt</text>'
+      + '<text x="293" y="80" font-size="11" fill="#334155" text-anchor="middle">شتاب متوسط</text></svg>'
+  },
+  sciBio: {
+    cap: 'زنجیره غذایی و جریان انرژی در بوم‌سازگان',
+    svg: '<svg viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="110" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="14" y="34" width="76" height="40" rx="9" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/><text x="52" y="59" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#065F46">تولیدکننده</text>'
+      + '<text x="103" y="60" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle">←</text>'
+      + '<rect x="116" y="34" width="84" height="40" rx="9" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="158" y="59" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#1E40AF">مصرف‌کننده</text>'
+      + '<text x="213" y="60" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle">←</text>'
+      + '<rect x="226" y="34" width="118" height="40" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="285" y="59" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#92400E">تجزیه‌کننده‌ها</text>'
+      + '<text x="180" y="96" font-size="11" font-weight="bold" fill="#475569" text-anchor="middle">انرژی در هر حلقه زنجیره کاهش می‌یابد</text></svg>'
+  },
+  persianGrammar: {
+    cap: 'ساختار فعل و نقش‌های مهم جمله در فارسی نهم',
+    svg: '<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="120" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="18" y="20" width="154" height="40" rx="9" fill="#FFE4E6" stroke="#F43F5E" stroke-width="2"/>'
+      + '<text x="95" y="45" font-size="12" font-weight="bold" fill="#BE123C" text-anchor="middle">بن ماضی: مصدر − «ن»</text>'
+      + '<rect x="188" y="20" width="154" height="40" rx="9" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2"/>'
+      + '<text x="265" y="45" font-size="12" font-weight="bold" fill="#3730A3" text-anchor="middle">بن مضارع: امر − «ب»</text>'
+      + '<rect x="36" y="72" width="288" height="32" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>'
+      + '<text x="180" y="93" font-size="11.5" font-weight="bold" fill="#92400E" text-anchor="middle">فعل‌های اسنادی (است، بود، شد، گشت، گردید) ← مسند</text></svg>'
+  },
+  englishChart: {
+    cap: 'مرور سریع زمان‌های اصلی زبان انگلیسی نهم (Prospect 3)',
+    svg: '<svg viewBox="0 0 360 125" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="125" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="14" y="18" width="106" height="86" rx="10" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2"/>'
+      + '<text x="67" y="44" font-size="11" font-weight="bold" fill="#3730A3" text-anchor="middle">Present Cont.</text>'
+      + '<text x="67" y="68" font-size="10.5" fill="#1E293B" text-anchor="middle">am/is/are + ing</text>'
+      + '<text x="67" y="88" font-size="10" fill="#475569" text-anchor="middle">right now</text>'
+      + '<rect x="127" y="18" width="106" height="86" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="180" y="44" font-size="11" font-weight="bold" fill="#1E40AF" text-anchor="middle">Simple Past</text>'
+      + '<text x="180" y="68" font-size="10.5" fill="#1E293B" text-anchor="middle">V-ed / Did + V</text>'
+      + '<text x="180" y="88" font-size="10" fill="#475569" text-anchor="middle">yesterday</text>'
+      + '<rect x="240" y="18" width="106" height="86" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="293" y="44" font-size="11" font-weight="bold" fill="#065F46" text-anchor="middle">Past Cont.</text>'
+      + '<text x="293" y="68" font-size="10.5" fill="#1E293B" text-anchor="middle">was/were + ing</text>'
+      + '<text x="293" y="88" font-size="10" fill="#475569" text-anchor="middle">while / when</text></svg>'
+  },
+  arabicChart: {
+    cap: 'نقشه سریع تبدیل فعل‌ها در عربی نهم',
+    svg: '<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="120" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="16" y="18" width="156" height="38" rx="9" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>'
+      + '<text x="94" y="42" font-size="12" font-weight="bold" fill="#115E59" text-anchor="middle">سَـ / سَوْفَ + مضارع = آینده</text>'
+      + '<rect x="188" y="18" width="156" height="38" rx="9" fill="#FFE4E6" stroke="#F43F5E" stroke-width="2"/>'
+      + '<text x="266" y="42" font-size="12" font-weight="bold" fill="#BE123C" text-anchor="middle">لَمْ + مضارع = ماضی منفی</text>'
+      + '<rect x="16" y="68" width="156" height="36" rx="9" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="94" y="91" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">امر: اُکتُبْ (بنویس)</text>'
+      + '<rect x="188" y="68" width="156" height="36" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<text x="266" y="91" font-size="12" font-weight="bold" fill="#92400E" text-anchor="middle">نهی: لا تَکتُبْ (ننویس)</text></svg>'
+  },
+  socialChart: {
+    cap: 'ساختار قوای سه‌گانه و محورهای مطالعات اجتماعی نهم',
+    svg: '<svg viewBox="0 0 360 118" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="118" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="16" y="24" width="102" height="66" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>'
+      + '<text x="67" y="52" font-size="12" font-weight="bold" fill="#92400E" text-anchor="middle">قوه مقننه</text>'
+      + '<text x="67" y="74" font-size="10.5" fill="#78350F" text-anchor="middle">مجلس (قانون‌گذاری)</text>'
+      + '<rect x="129" y="24" width="102" height="66" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>'
+      + '<text x="180" y="52" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">قوه مجریه</text>'
+      + '<text x="180" y="74" font-size="10.5" fill="#1E3A8A" text-anchor="middle">دولت (اجرای قانون)</text>'
+      + '<rect x="242" y="24" width="102" height="66" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>'
+      + '<text x="293" y="52" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">قوه قضاییه</text>'
+      + '<text x="293" y="74" font-size="10.5" fill="#064E3B" text-anchor="middle">دادگستری (داوری)</text></svg>'
+  },
+  payamChart: {
+    cap: 'خلاصه ارکان وضو و محورهای پیام‌های آسمان نهم',
+    svg: '<svg viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="112" rx="12" fill="#F8FAFC"/>'
+      + '<rect x="18" y="26" width="96" height="58" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/><text x="66" y="60" font-size="12" font-weight="bold" fill="#5B21B6" text-anchor="middle">توحید و معاد</text>'
+      + '<rect x="132" y="26" width="96" height="58" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="180" y="60" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">اخلاق و تقوا</text>'
+      + '<rect x="246" y="26" width="96" height="58" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/><text x="294" y="60" font-size="12" font-weight="bold" fill="#065F46" text-anchor="middle">احکام عملی</text></svg>'
+  },
+  defenseChart: {
+    cap: 'نمادهای اصلی فلوچارت (کاروفناوری) و اصول ایمنی زلزله',
+    svg: '<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="360" height="120" rx="12" fill="#F8FAFC"/>'
+      + '<ellipse cx="56" cy="50" rx="34" ry="18" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/><text x="56" y="55" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#065F46">شروع/پایان</text>'
+      + '<polygon points="122,32 184,32 172,68 110,68" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="147" y="55" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1E40AF">ورودی/خروجی</text>'
+      + '<rect x="198" y="32" width="66" height="36" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="231" y="55" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#92400E">پردازش</text>'
+      + '<polygon points="310,24 344,50 310,76 276,50" fill="#FFE4E6" stroke="#F43F5E" stroke-width="2"/><text x="310" y="55" font-size="10" font-weight="bold" text-anchor="middle" fill="#BE123C">شرط</text>'
+      + '<text x="180" y="102" font-size="11.5" font-weight="bold" fill="#334155" text-anchor="middle">زلزله: ۱) بنشین   ۲) پناه بگیر   ۳) محکم نگه دار</text></svg>'
   }
 };
+
+/* ---------- Fallback SVG Resolver & Exam Trap Notes ---------- */
+function resolveLessonSvg(subjId, chIdx, lsObj){
+  if(lsObj && lsObj.svg && SVGS[lsObj.svg]) return SVGS[lsObj.svg];
+  if(subjId === 'math'){
+    var mathMap = [
+      ['setsSubset','setsBuilder','setsVenn'],
+      ['numberLine','intervalOpenClosed','absValue'],
+      ['geoParallel','geoCongruence','geoThales'],
+      ['powersSquare','radicalsRule'],
+      ['algebraArea','algebraDiff'],
+      ['lineGraph','lineSystem'],
+      ['rationalSimp','rationalOps'],
+      ['solidCylinder','solidSphereCone']
+    ];
+    var row = mathMap[chIdx] || ['setsVenn'];
+    var k = row[Math.min(activeParams.l || 0, row.length - 1)] || row[0];
+    return SVGS[k] || SVGS.setsVenn;
+  }
+  if(subjId === 'science'){
+    var t = (lsObj && lsObj.t) || '';
+    if(t.indexOf('فصل ۲') !== -1) return SVGS.sciBond;
+    if(t.indexOf('فصل ۴') !== -1 || t.indexOf('فشار') !== -1 || t.indexOf('ماشین') !== -1) return SVGS.sciMotion;
+    if(t.indexOf('فصل ۱۱') !== -1 || t.indexOf('فصل ۱۳') !== -1) return SVGS.sciBio;
+    if(t.indexOf('فصل ۵') !== -1) return SVGS.sciForce;
+    if(t.indexOf('فصل ۶') !== -1) return SVGS.sciPlates;
+    return SVGS.sciAtom;
+  }
+  if(subjId === 'persian') return SVGS.persianGrammar;
+  if(subjId === 'english') return SVGS.englishChart;
+  if(subjId === 'arabic') return SVGS.arabicChart;
+  if(subjId === 'social') return SVGS.socialChart;
+  if(subjId === 'payam') return SVGS.payamChart;
+  return SVGS.defenseChart;
+}
+
+var CHAPTER_TRAPS = {
+  math_0: 'مراقب فرق ∈ (عضویت) با ⊆ (زیرمجموعه) باش! {2} یک زیرمجموعه است نه عضو، مگر اینکه خودش داخل آکولاد مجموعه بزرگ‌تر باشد.',
+  math_1: 'اگر عبارت داخل قدر مطلق منفی باشد، قرینه‌اش بیرون می‌آید! مثلاً |√2 − 2| برابر 2 − √2 است نه √2 − 2.',
+  math_2: 'در دو شکل متشابه، نسبت محیط‌ها برابر k است اما نسبت مساحت‌ها k² می‌شود! خیلی‌ها k² را یادشان می‌رود.',
+  math_3: 'هرگز √(a + b) را برابر √a + √b ننویس! و فراموش نکن توان منفی فقط عدد را معکوس می‌کند نه منفی!',
+  math_4: 'در (a + b)² جمله وسطی (2ab) را جا ننداز! قبل از استفاده از اتحاد، همیشه اول ببین فاکتور مشترک وجود دارد یا نه.',
+  math_5: 'برای پیدا کردن طول از مبدأ باید y = 0 بگذاری و برای عرض از مبدأ x = 0! برعکسشان را در امتحان نزن.',
+  math_6: 'قبل از تجزیه کامل صورت و مخرج، هیچ‌وقت جمله‌هایی که با + یا − جدا شده‌اند را خط نزن!',
+  math_7: 'در نیم‌کره «توپر»، مساحت کل برابر 3πr² است (نه 2πr²). دایره سطح مقطع را فراموش نکن!',
+  science: 'سال نوری واحد «مسافت» است نه زمان! و جرم در همه‌جای فضا ثابت است ولی وزن با جاذبه تغییر می‌کند.',
+  persian: 'برای پیدا کردن بن مضارع، ابتدا فعل را امر کن و سپس حرف «ب» اولش را حذف کن (بنویس ← نویس).',
+  english: 'بعد از didn’t و Did در جمله گذشته ساده، فعل اصلی همیشه به صورت ساده (بدون ed) برمی‌گردد!',
+  arabic: 'حرف «لَمْ» بر سر فعل مضارع می‌آید اما در ترجمه فارسی حتماً به «ماضی منفی» (مثلاً لَمْ یَذهَبْ = نرفت) برگردان!',
+  social: 'مهم‌ترین عامل تعیین آب‌وهوا عرض جغرافیایی است و وظیفه قانون‌گذاری فقط با قوه مقننه (مجلس) است.',
+  payam: 'دقت کن بین تعریف تقوا، توکل و امانت‌داری جابه‌جا نشوی و ارکان وضو را به ترتیب حفظ باش.',
+  defense_tech: 'در فلوچارت، «لوزی» فقط برای شرط و تصمیم بله/خیر است؛ طراحی مقاوم در برابر زلزله جزو پدافند غیرعامل است.'
+};
+function getTrapFor(subjId, chIdx, sec){
+  if(sec && sec.trap) return sec.trap;
+  return CHAPTER_TRAPS[subjId + '_' + chIdx] || CHAPTER_TRAPS[subjId] || CHAPTER_TRAPS.math_0;
+}
 
 /* ---------- Complete Official Iranian 9th-Grade Curriculum ---------- */
 var CURRICULUM = [
@@ -1702,6 +1969,7 @@ function toggleDrawer(open){
   $('drawer').classList.toggle('open', open);
   $('drawerBackdrop').classList.toggle('open', open);
 }
+window.toggleDrawer = toggleDrawer;
 
 function renderDrawer(){
   var html = '<div class="drawer-sec-lbl">کتاب‌های درسی پایه نهم</div>';
@@ -1859,18 +2127,21 @@ function renderLesson(){
     + '</div>'
     + '<div class="tutor-box" style="margin-top:12px"><strong>🗣️ معلم خصوصی تو:</strong> '+esc(lsObj.intro || 'سلام شاگرد پرتلاش من! بیا این درس رو قدم‌به‌قدم و خیلی ساده با هم یاد بگیریم.')+'</div>';
 
-  if(lsObj.svg && SVGS[lsObj.svg]){
-    html += '<div class="svg-wrap">'+SVGS[lsObj.svg].svg+'<div class="svg-caption">'+esc(SVGS[lsObj.svg].cap)+'</div></div>';
+  var resolvedSvg = resolveLessonSvg(sObj.id, ci, lsObj);
+  if(resolvedSvg){
+    html += '<div class="svg-wrap">'+resolvedSvg.svg+'<div class="svg-caption">'+esc(resolvedSvg.cap)+'</div></div>';
   }
   html += '</div>';
 
   var secs = lsObj.sections || [{h:'آموزش کامل', body:lsObj.body || '', simple:lsObj.simple || ''}];
   secs.forEach(function(sec, idx){
+    var trapText = idx === 0 || sec.trap ? getTrapFor(sObj.id, ci, sec) : '';
     html += '<div class="lesson-sec">'
       + '<h3>'+esc(sec.h)+'</h3>'
       + '<div>'+esc(sec.body).replace(/\n/g,'<br>')+'</div>'
       + (sec.rule ? '<div class="rule-box">📌 نکته کلیدی: '+esc(sec.rule)+'</div>' : '')
       + (sec.ex ? '<div class="example-box"><strong>✍️ مثال حل‌شده:</strong> '+esc(sec.ex)+'</div>' : '')
+      + (trapText ? '<div class="trap-box"><strong>⚠️ تله امتحانی معلم:</strong> '+esc(trapText)+'</div>' : '')
       + (sec.simple ? '<button class="simple-btn" onclick="document.getElementById(\'smp_'+idx+'\').classList.toggle(\'hidden\')">💡 استاد، این قسمت را ساده‌تر توضیح بده!</button>'
         + '<div class="simple-box hidden" id="smp_'+idx+'"><strong>توضیح خیلی ساده با مثال روزمره:</strong> '+esc(sec.simple)+'</div>' : '')
       + '</div>';
@@ -2483,9 +2754,10 @@ function renderCounseling(){
 
 /* ---------- Settings (OTA Update + JSON Backup + Download Standalone HTML) ---------- */
 function renderSettings(){
-  var oc = state.otaConfig || {};
+  var oc = state.otaConfig || DEFAULT_OTA_CONFIG;
   var hasNewVer = compareSemver(oc.latestVersion || APP_VERSION, APP_VERSION) > 0;
-  var dlUrl = safeUrl(oc.githubUrl);
+  var dlUrl = safeUrl(oc.githubUrl || DEFAULT_OTA_CONFIG.githubUrl);
+  var pagesUrl = safeUrl(oc.pagesUrl || DEFAULT_OTA_CONFIG.pagesUrl);
 
   $('appMain').innerHTML = '<h2 style="margin:0 0 12px;font-size:19px;font-weight:900">⚙️ تنظیمات</h2>'
     + '<div class="card">'
@@ -2503,6 +2775,7 @@ function renderSettings(){
     + '<div class="btn-row">'
     + '<button class="btn btn-primary btn-sm" id="checkOtaBtn">بررسی و دریافت به‌روزرسانی محتوا (OTA)</button>'
     + (dlUrl ? '<a class="btn btn-green btn-sm" href="'+esc(dlUrl)+'" target="_blank" rel="noopener noreferrer">دانلود نسخه جدید برنامه</a>' : '<button class="btn btn-soft btn-sm" disabled>دانلود نسخه جدید برنامه</button>')
+    + (pagesUrl ? '<a class="btn btn-soft btn-sm" href="'+esc(pagesUrl)+'" target="_blank" rel="noopener noreferrer">باز کردن نسخه آنلاین</a>' : '')
     + '</div><div id="otaStatus" class="small muted" style="margin-top:8px"></div></div>'
     + '<div class="card">'
     + '<h3 class="card-title">💾 پشتیبان‌گیری و بازیابی اطلاعات</h3>'
@@ -2523,55 +2796,68 @@ function renderSettings(){
   $('setSoundBtn').onclick = function(){ state.sound = !state.sound; saveState(); renderSettings(); };
 
   $('checkOtaBtn').onclick = function(){
-    var url = safeUrl(state.otaConfig && state.otaConfig.jsonBinUrl);
+    var url = safeUrl((state.otaConfig && state.otaConfig.jsonBinUrl) || DEFAULT_OTA_CONFIG.jsonBinUrl);
     var status = $('otaStatus');
-    if(!url){ status.textContent = 'هنوز آدرس منبع به‌روزرسانی تنظیم نشده است. اینترنت خود را نیز بررسی کنید.'; return; }
-    status.textContent = 'در حال بررسی و دریافت...';
+    if(!url){ status.textContent = 'هنوز آدرس منبع به‌روزرسانی تنظیم نشده است.'; return; }
+    status.textContent = 'در حال بررسی و دریافت از سرور...';
     var headers = {};
-    if(state.otaConfig.masterKey) headers['X-Master-Key'] = state.otaConfig.masterKey;
-    fetch(url, { headers: headers }).then(function(r){
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function(raw){
-      var data = raw.record || raw;
-      var added = 0;
-      if(Array.isArray(data.lessons)){
-        data.lessons.forEach(function(nl){
+    var mk = (state.otaConfig && state.otaConfig.masterKey) || DEFAULT_OTA_CONFIG.masterKey;
+    if(mk) headers['X-Master-Key'] = mk;
+    try{
+      fetch(url, { headers: headers, cache: 'no-store' }).then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function(raw){
+        var data = (raw && raw.record) ? raw.record : (raw || {});
+        var added = 0;
+        var newLessons = Array.isArray(data.extraLessons) ? data.extraLessons : (Array.isArray(data.lessons) ? data.lessons : []);
+        newLessons.forEach(function(nl){
           if(!nl || !nl.t) return;
           var exists = state.customContent.lessons.some(function(x){ return x.t === nl.t && x.subj === nl.subj; });
           if(!exists){ state.customContent.lessons.push(nl); added++; }
         });
-      }
-      if(Array.isArray(data.exercises)){
-        data.exercises.forEach(function(ne){
+        var newEx = Array.isArray(data.extraExercises) ? data.extraExercises : (Array.isArray(data.exercises) ? data.exercises : []);
+        newEx.forEach(function(ne){
           if(!ne || !ne.q || !Array.isArray(ne.opts)) return;
-          var exists = state.customContent.exercises.some(function(x){ return x.id === ne.id; });
-          if(!exists){ state.customContent.exercises.push(ne); added++; }
+          var exId = ne.id || ('ota_' + ne.q.slice(0,20));
+          var exists = state.customContent.exercises.some(function(x){ return x.id === exId || x.q === ne.q; });
+          if(!exists){ ne.id = exId; state.customContent.exercises.push(ne); added++; }
         });
-      }
-      if(Array.isArray(data.announcements)){
-        state.customContent.announcements = data.announcements.slice(-3);
-      }
-      if(data.links && typeof data.links === 'object'){
-        Object.keys(data.links).forEach(function(k){ state.customContent.links[k] = data.links[k]; });
-      }
-      if(data.latestVersion) state.otaConfig.latestVersion = String(data.latestVersion);
-      if(data.changelog) state.otaConfig.changelog = String(data.changelog);
-      if(data.githubUrl && safeUrl(data.githubUrl)) state.otaConfig.githubUrl = data.githubUrl;
-      saveState();
-      toast('به‌روزرسانی انجام شد ('+faNum(added)+' مورد جدید)');
-      renderSettings();
-    }).catch(function(){
-      status.textContent = 'دریافت انجام نشد. اتصال اینترنت یا آدرس منبع را بررسی کنید.';
-    });
+        if(typeof data.announcement === 'string' && data.announcement.trim()){
+          var ann = data.announcement.trim();
+          if(state.customContent.announcements.indexOf(ann) === -1) state.customContent.announcements.push(ann);
+          state.customContent.announcements = state.customContent.announcements.slice(-3);
+        } else if(Array.isArray(data.announcements)){
+          state.customContent.announcements = data.announcements.filter(Boolean).slice(-3);
+        }
+        if(data.links && typeof data.links === 'object'){
+          Object.keys(data.links).forEach(function(k){ state.customContent.links[k] = data.links[k]; });
+        }
+        var remoteVer = data.version || data.latestVersion;
+        if(remoteVer) state.otaConfig.latestVersion = String(remoteVer);
+        var remoteNotes = data.releaseNotes || data.changelog;
+        if(remoteNotes) state.otaConfig.changelog = String(remoteNotes);
+        var remoteDl = data.downloadUrl || data.githubUrl;
+        if(remoteDl && safeUrl(remoteDl)) state.otaConfig.githubUrl = String(remoteDl);
+        saveState();
+        toast('به‌روزرسانی انجام شد ('+faNum(added)+' مورد جدید)');
+        renderSettings();
+      }).catch(function(){
+        status.textContent = 'دریافت انجام نشد. اتصال اینترنت یا دسترسی به سرور را بررسی کنید (پیشرفت آفلاین شما کاملاً محفوظ است).';
+      });
+    }catch(e){
+      status.textContent = 'خطا در برقراری ارتباط. اینترنت خود را بررسی کنید.';
+    }
   };
 
   $('exportBtn').onclick = function(){
     var blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    var objUrl = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = objUrl;
     a.download = 'smart-academy-backup-'+todayStr()+'.json';
     a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} }, 1500);
     toast('فایل پشتیبان آماده دانلود شد ✓');
   };
   $('importInput').onchange = function(e){
@@ -2592,10 +2878,12 @@ function renderSettings(){
   $('saveHtmlBtn').onclick = function(){
     var doc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     var blob = new Blob([doc], {type:'text/html;charset=utf-8'});
+    var objUrl = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = objUrl;
     a.download = 'index.html';
     a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} }, 1500);
     toast('فایل آفلاین index.html آماده ذخیره شد ✓');
   };
   var resetArmed = false, resetArmT = null;
@@ -2640,29 +2928,34 @@ function setupSecretTrigger(){
   };
 }
 function openSecretStudio(){
-  var oc = state.otaConfig || {};
+  var oc = state.otaConfig || DEFAULT_OTA_CONFIG;
   $('secretModalBody').innerHTML = '<div class="field"><label>آدرس JSONBin یا JSON خام برای به‌روزرسانی محتوا (OTA)</label>'
     + '<input class="input ltr" id="secBinUrl" value="'+esc(oc.jsonBinUrl||'')+'" placeholder="https://api.jsonbin.io/v3/b/..."></div>'
-    + '<div class="field"><label>کلید اختیاری X-Master-Key</label>'
+    + '<div class="field"><label>کلید دسترسی X-Master-Key</label>'
     + '<input class="input ltr" id="secBinKey" value="'+esc(oc.masterKey||'')+'"></div>'
-    + '<div class="field"><label>لینک دانلود مستقیم نسخه جدید (GitHub Release / APK / HTML)</label>'
-    + '<input class="input ltr" id="secGhUrl" value="'+esc(oc.githubUrl||'')+'" placeholder="https://github.com/.../releases/..."></div>'
+    + '<div class="field"><label>لینک دانلود مستقیم نسخه جدید (GitHub Raw / Release / APK)</label>'
+    + '<input class="input ltr" id="secGhUrl" value="'+esc(oc.githubUrl||'')+'"></div>'
+    + '<div class="field"><label>لینک نسخه آنلاین (GitHub Pages)</label>'
+    + '<input class="input ltr" id="secPagesUrl" value="'+esc(oc.pagesUrl||'')+'"></div>'
     + '<div class="field"><label>تغییر رمز چهار رقمی</label>'
     + '<input class="input ltr" id="secNewPin" value="'+esc(state.pin||'1234')+'"></div>'
     + '<button class="btn btn-primary btn-block" id="secSaveCfg">ذخیره تنظیمات انتشار</button>'
     + '<div class="divider"></div>'
     + '<h4 style="margin:6px 0">افزودن درس جدید روی این دستگاه</h4>'
-    + '<div class="field"><label>درس و فصل</label><select class="input" id="secSubj"><option value="math">ریاضی نهم</option><option value="science">علوم تجربی</option><option value="persian">ادبیات فارسی</option><option value="english">زبان انگلیسی</option><option value="arabic">عربی نهم</option><option value="social">مطالعات اجتماعی</option><option value="payam">پیام‌های آسمان</option><option value="defense_tech">آمادگی دفاعی و کاروفناوری</option></select></div>'
+    + '<div class="field"><label>درس</label><select class="input" id="secSubj"><option value="math">ریاضی نهم</option><option value="science">علوم تجربی</option><option value="persian">ادبیات فارسی</option><option value="english">زبان انگلیسی</option><option value="arabic">عربی نهم</option><option value="social">مطالعات اجتماعی</option><option value="payam">پیام‌های آسمان</option><option value="defense_tech">آمادگی دفاعی و کاروفناوری</option></select></div>'
+    + '<div class="field"><label>شماره فصل (۰ برای فصل اول)</label><input class="input ltr" type="number" min="0" max="7" id="secCh" value="0"></div>'
     + '<div class="field"><label>عنوان درس جدید</label><input class="input" id="secLessonT" placeholder="مثلاً: نکته طلایی اتحادها"></div>'
     + '<div class="field"><label>متن آموزش</label><textarea id="secLessonB" placeholder="متن درس را بنویسید..."></textarea></div>'
+    + '<div class="field"><label>تله امتحانی معلم (اختیاری)</label><input class="input" id="secLessonTrap" placeholder="هشدار امتحانی..."></div>'
     + '<div class="field"><label>لینک شاد یا آپارات (اختیاری)</label><input class="input ltr" id="secLessonVid" placeholder="https://..."></div>'
-    + '<button class="btn btn-green btn-block" id="secAddLesson">افزودن به فهرست دروس</button>';
+    + '<button class="btn btn-green btn-block" id="secAddLesson">افزودن درس به فهرست</button>';
 
   openModal('secretModal');
   $('secSaveCfg').onclick = function(){
     state.otaConfig.jsonBinUrl = $('secBinUrl').value.trim();
     state.otaConfig.masterKey = $('secBinKey').value.trim();
     state.otaConfig.githubUrl = $('secGhUrl').value.trim();
+    state.otaConfig.pagesUrl = $('secPagesUrl').value.trim();
     var np = $('secNewPin').value.trim();
     if(np.length >= 4) state.pin = np;
     saveState(); toast('تنظیمات ذخیره شد ✓');
@@ -2672,13 +2965,13 @@ function openSecretStudio(){
     var b = $('secLessonB').value.trim();
     if(!t || !b){ toast('عنوان و متن را وارد کنید'); return; }
     state.customContent.lessons.push({
-      subj: $('secSubj').value, ch: 0, t: t,
+      subj: $('secSubj').value, ch: Math.max(0, parseInt($('secCh').value, 10) || 0), t: t,
       intro: 'نکته تکمیلی اختصاصی اضافه شده برای یادگیری بهتر تو!',
-      sections: [{h: t, body: b}],
+      sections: [{h: t, body: b, trap: $('secLessonTrap').value.trim()}],
       aparatUrl: safeUrl($('secLessonVid').value.trim())
     });
     saveState(); toast('درس جدید اضافه شد ✓');
-    $('secLessonT').value = ''; $('secLessonB').value = ''; $('secLessonVid').value = '';
+    $('secLessonT').value = ''; $('secLessonB').value = ''; $('secLessonTrap').value = ''; $('secLessonVid').value = '';
   };
 }
 
@@ -2693,8 +2986,17 @@ function initScratchpad(){
     var w = Math.max(280, Math.round(rect.width || 560));
     var h = 340;
     if(canvas.width !== w || canvas.height !== h){
+      var prev = null;
+      if(canvas.width > 0 && canvas.height > 0){
+        try{ prev = canvas.toDataURL(); }catch(e){}
+      }
       canvas.width = w; canvas.height = h;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 3;
+      if(prev){
+        var im = new Image();
+        im.onload = function(){ ctx.drawImage(im, 0, 0, w, h); };
+        im.src = prev;
+      }
     }
   }
   function saveSnap(){
