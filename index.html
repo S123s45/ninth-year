@@ -12,7 +12,7 @@
 <script>
 (function(){
   'use strict';
-  var BASE_VER = '2.5.0';
+  var BASE_VER = '2.6.0';
   var VER_KEY = 'ninth_grade_ota_ver';
   var DB_NAME = 'ninth_grade_ota_db';
   var STORE_NAME = 'cached_app_html';
@@ -573,6 +573,19 @@ textarea{resize:vertical;min-height:82px;line-height:1.65}
 .speed-timer-fill{height:100%;background:linear-gradient(90deg,var(--coral),var(--amber),var(--green));transition:width .25s linear}
 .res-list-scroll{max-height:54dvh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-left:2px}
 .res-row{border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.hl-active-yellow{background:linear-gradient(transparent 5%, rgba(254,240,138,.92) 5%, rgba(254,240,138,.92) 95%, transparent 95%) !important;border-right:4px solid #EAB308 !important;padding:10px 12px;border-radius:10px;color:#0F172A !important}
+.hl-active-mint{background:linear-gradient(transparent 5%, rgba(167,243,208,.85) 5%, rgba(167,243,208,.85) 95%, transparent 95%) !important;border-right:4px solid #10B981 !important;padding:10px 12px;border-radius:10px;color:#0F172A !important}
+.rank-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#FEF3C7,#DBEAFE);border:1.5px solid rgba(37,99,235,.2);border-radius:14px;padding:9px 12px;margin-bottom:9px}
+body.dark .rank-banner{background:linear-gradient(135deg,#1E293B,#1E3A8A);border-color:rgba(147,197,253,.3)}
+.rank-bar{height:7px;background:rgba(15,23,42,.12);border-radius:99px;overflow:hidden;margin-top:4px}
+body.dark .rank-bar{background:rgba(255,255,255,.16)}
+.rank-fill{height:100%;background:linear-gradient(90deg,#F59E0B,#2563EB,#10B981);transition:width .3s ease}
+.diag-box{margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--amber-soft);border-right:3px solid var(--amber);font-size:13px;line-height:1.75}
+.gsearch-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:right;padding:11px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);margin-bottom:7px;cursor:pointer}
+.gsearch-item:active{background:var(--blue-soft)}
+.victory-stars{display:inline-flex;gap:6px;font-size:20px;animation:starFloat 1.1s ease-in-out infinite alternate}
+@keyframes starFloat{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.12)}}
+.mascot-svg.jump{animation:mascotBounce .55s ease infinite alternate}
 .exam-timer{
   display:inline-flex;align-items:center;gap:5px;padding:5px 11px;
   border-radius:99px;background:var(--coral-soft);color:var(--coral);
@@ -736,6 +749,7 @@ body.dark .transcript-box summary{color:#93C5FD}
     <div class="app-title" id="appTitleTap">آموزش <span>سال نهم</span></div>
   </div>
   <div class="hdr-left">
+    <button class="icon-btn" id="globalSearchBtn" title="جست‌وجوی سریع">🔍</button>
     <span class="coin-pill num" id="hdrCoins">🪙 ۰</span>
     <button class="icon-btn" id="soundBtn" title="صدا">🔊</button>
     <button class="icon-btn" id="themeBtn" title="حالت شب">🌙</button>
@@ -873,6 +887,20 @@ body.dark .transcript-box summary{color:#93C5FD}
   </div>
 </div>
 
+<!-- Fullscreen Instant Global Search Modal -->
+<div class="modal-backdrop" id="globalSearchModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span>🔍 جست‌وجوی سریع در کل دروس و منابع</span>
+      <button class="modal-close-btn" onclick="closeModal('globalSearchModal')">✕ بستن و بازگشت</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><input class="input" id="gSearchInput" placeholder="مثلاً: فیثاغورس، فعل ماضی، فشار، اتحاد، کره، فلوچارت..."></div>
+      <div id="gSearchResults"></div>
+    </div>
+  </div>
+</div>
+
 <div id="confettiLayer"></div>
 <div id="toast"></div>
 
@@ -880,7 +908,7 @@ body.dark .transcript-box summary{color:#93C5FD}
 (function(){
 'use strict';
 
-var APP_VERSION = '2.5.0';
+var APP_VERSION = '2.6.0';
 var STORAGE_KEY = 'smart_academy_9_state_v1';
 var OTA_HTML_KEY = 'ninth_grade_ota_html';
 var OTA_VER_KEY = 'ninth_grade_ota_ver';
@@ -1207,6 +1235,8 @@ function defaultState(){
     fontSize: 'md',
     attempts: {},
     savedVideos: {},
+    highlights: {},
+    sessionState: null,
     pin: '1744',
     otaConfig: {
       manifestUrl: DEFAULT_OTA_CONFIG.manifestUrl,
@@ -1260,6 +1290,8 @@ function loadState(){
     if(!parsed.notes || typeof parsed.notes !== 'object') parsed.notes = {};
     if(!parsed.flashMastered || typeof parsed.flashMastered !== 'object') parsed.flashMastered = {};
     if(!parsed.attempts || typeof parsed.attempts !== 'object') parsed.attempts = {};
+    if(!parsed.highlights || typeof parsed.highlights !== 'object') parsed.highlights = {};
+    if(parsed.sessionState !== null && typeof parsed.sessionState !== 'object') parsed.sessionState = null;
     if(parsed.fontSize !== 'sm' && parsed.fontSize !== 'md' && parsed.fontSize !== 'lg') parsed.fontSize = 'md';
     return parsed;
   }catch(e){ return def; }
@@ -2488,39 +2520,244 @@ var FORMULAS = [
   {subj:'tech', cat:'کاروفناوری • مهارت‌های دیجیتال', name:'اجزای امنیت و شبکه', f:'رمز قوی + نسخه پشتیبان + پروتکل HTTPS', note:'اطلاعات شخصی را در سایت ناشناس وارد نکن'}
 ];
 
-/* ---------- Flashcards (All 10 9th-Grade Books) ---------- */
+/* ---------- Flashcards (84 Math + 15-16 per every other 9th-grade book = 220+ total!) ---------- */
 var FLASHCARDS = [
-  {subjId:'math', subj:'ریاضی', q:'تعداد زیرمجموعه‌های ناتُهی مجموعه n عضوی؟', a:'2ⁿ − 1'},
-  {subjId:'math', subj:'ریاضی', q:'اتحاد مربع مجموع (a + b)² چیست؟', a:'a² + 2ab + b²'},
-  {subjId:'math', subj:'ریاضی', q:'اتحاد مزدوج (a − b)(a + b) چیست؟', a:'a² − b²'},
-  {subjId:'math', subj:'ریاضی', q:'شرط موازی بودن دو خط چیست؟', a:'شیب‌های برابر (m₁ = m₂)'},
-  {subjId:'math', subj:'ریاضی', q:'حجم کره به شعاع r؟', a:'⁴⁄₃ π r³'},
-  {subjId:'math', subj:'ریاضی', q:'مساحت کل نیم‌کره توپر؟', a:'3πr²'},
-  {subjId:'math', subj:'ریاضی', q:'نسبت مساحت‌های دو مثلث متشابه با نسبت تشابه k؟', a:'k² (مجذور نسبت تشابه)'},
-  {subjId:'math', subj:'ریاضی', q:'اگر a < 0 باشد، مقدار |a| چیست؟', a:'−a (مثبت می‌شود)'},
+  /* Math Ch 1: Sets (11) */
+  {subjId:'math', ch:0, subj:'ریاضی', q:'تعریف دقیق مجموعه؟', a:'دسته‌ای از اشیای کاملاً مشخص و متمایز (عضو تکراری نمی‌شماریم)'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'تعداد زیرمجموعه‌های مجموعه n عضوی؟', a:'2ⁿ'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'تعداد زیرمجموعه‌های ناتُهی مجموعه n عضوی؟', a:'2ⁿ − 1'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'مجموعه تُهی (∅) زیرمجموعه چه مجموعه‌هایی است؟', a:'زیرمجموعه همه مجموعه‌ها است'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'تعداد اعضای اجتماع n(A ∪ B)؟', a:'n(A) + n(B) − n(A ∩ B)'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'اگر A ⊆ B باشد، A ∩ B چیست؟', a:'برابر A (مجموعه کوچک‌تر)'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'اگر A ⊆ B باشد، A ∪ B چیست؟', a:'برابر B (مجموعه بزرگ‌تر)'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'تفاضل A − B شامل چه اعضایی است؟', a:'عضوهایی که در A هستند ولی در B نیستند'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'مجموعه اعداد صحیح (ℤ) شامل چیست؟', a:'اعداد طبیعی، صفر و قرینه اعداد طبیعی'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'شرط برابری دو مجموعه A و B؟', a:'A ⊆ B و B ⊆ A (عضوهای کاملاً یکسان)'},
+  {subjId:'math', ch:0, subj:'ریاضی', q:'مجموعه {∅} چند عضو دارد؟', a:'۱ عضو (خود ∅ عضو آن است، پس تُهی نیست!)'},
+  /* Math Ch 2: Real Numbers (11) */
+  {subjId:'math', ch:1, subj:'ریاضی', q:'تعریف عدد گویا (ℚ)؟', a:'عددی که بتوان آن را به صورت کسر a/b (a,b ∈ ℤ و b ≠ 0) نوشت'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'تعریف عدد گنگ (ℚ′)؟', a:'عددی با نمایش اعشاری بی‌انتها و بدون تکرار (مثل √2 و π)'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'اجتماع اعداد گویا و گنگ چه مجموعه‌ای است؟', a:'اعداد حقیقی (ℝ = ℚ ∪ ℚ′)'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'اگر a < 0 باشد، مقدار |a| چیست؟', a:'−a (قدر مطلق همیشه نامنفی است)'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'فاصله دو نقطه a و b روی محور؟', a:'|a − b|'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'مقدار √2 و √3 به‌طور تقریبی؟', a:'√2 ≈ 1.41  و  √3 ≈ 1.73'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'عدد π گویا است یا گنگ؟', a:'گنگ (۳.۱۴ فقط مقدار تقریبی آن است!)'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'در بازه [a , b) کدام سر شامل بازه است؟', a:'سر a (بسته) شامل است، سر b (باز) شامل نیست'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'اشتراک ℚ ∩ ℚ′ چیست؟', a:'∅ (هیچ عددی هم گویا و هم گنگ نیست)'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'مجموعه ℝ − ℚ برابر چیست؟', a:'ℚ′ (اعداد گنگ)'},
+  {subjId:'math', ch:1, subj:'ریاضی', q:'بین دو عدد حقیقی متمایز چند عدد گنگ هست؟', a:'بی‌نهایت عدد گنگ'},
+  /* Math Ch 3: Geometry & Proof (11) */
+  {subjId:'math', ch:2, subj:'ریاضی', q:'مجموع زوایای داخلی n‌ضلعی؟', a:'(n − 2) × 180°'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'مجموع زوایای خارجی هر چندضلعی محدب؟', a:'همیشه ۳۶۰°'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'قضیه فیثاغورس؟', a:'a² + b² = c² (c وتر مثلث قائم‌الزاویه)'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'نسبت محیط‌های دو شکل متشابه با نسبت تشابه k؟', a:'k (همان نسبت اضلاع)'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'نسبت مساحت‌های دو مثلث متشابه با نسبت تشابه k؟', a:'k² (مجذور نسبت تشابه)'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'سه حالت هم‌نهشتی مثلث‌ها؟', a:'(ض‌ض‌ض)، (ض‌ز‌ض)، (ز‌ض‌ز)'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'دو حالت ویژه هم‌نهشتی در مثلث قائم‌الزاویه؟', a:'(و‌ض) وتر و ضلع ، (و‌ز) وتر و زاویه حاده'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'قضیه تالس چه زمانی کاربرد دارد؟', a:'وقتی خطی موازی یک ضلع مثلث، دو ضلع دیگر را قطع کند'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'هر زاویه داخلی شش‌ضلعی منتظم؟', a:'۱۲۰°'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'تفاوت «فرض» و «حکم» در استدلال؟', a:'فرض اطلاعات داده شده است، حکم نتیجه‌ای که باید ثابت شود'},
+  {subjId:'math', ch:2, subj:'ریاضی', q:'معنای مثال نقض در ریاضی؟', a:'یک مثال که فرض را دارد ولی حکم را ندارد (رد ادعا)'},
+  /* Math Ch 4: Powers & Roots (10) */
+  {subjId:'math', ch:3, subj:'ریاضی', q:'حاصل a⁰ برای a ≠ 0؟', a:'۱'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'معنای توان منفی a⁻ⁿ؟', a:'1 / aⁿ (a ≠ 0)'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'ضرب دو توان با پایه برابر؟', a:'aᵐ × aⁿ = aᵐ⁺ⁿ'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'تقسیم دو توان با پایه برابر؟', a:'aᵐ ÷ aⁿ = aᵐ⁻ⁿ'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'توانِ توان (aᵐ)ⁿ؟', a:'aᵐˣⁿ'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'فرم نماد علمی عدد چیست؟', a:'a × 10ⁿ که در آن 1 ≤ |a| < 10'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'گویا کردن مخرج a / √b؟', a:'(a√b) / b'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'مقدار √(a²) همیشه برابر چیست؟', a:'|a| (نه لزوماً a!)'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'ضرب رادیکال‌ها √a × √b (نامنفی)؟', a:'√(a × b)'},
+  {subjId:'math', ch:3, subj:'ریاضی', q:'آیا √(a + b) برابر √a + √b است؟', a:'خیر! در جمع و تفریق رادیکال تفکیک نمی‌شود'},
+  /* Math Ch 5: Algebraic Identities (11) */
+  {subjId:'math', ch:4, subj:'ریاضی', q:'اتحاد مربع مجموع (a + b)²؟', a:'a² + 2ab + b²'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'اتحاد مربع تفاضل (a − b)²؟', a:'a² − 2ab + b²'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'اتحاد مزدوج (a − b)(a + b)؟', a:'a² − b²'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'اتحاد جمله مشترک (x + a)(x + b)؟', a:'x² + (a + b)x + ab'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'اولین گام در تجزیه هر عبارت جبری؟', a:'فاکتورگیری از عامل مشترک (ب.م.م)'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'تجزیه x² − 25؟', a:'(x − 5)(x + 5) با اتحاد مزدوج'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'تجزیه x² + 5x + 6؟', a:'(x + 2)(x + 3) با اتحاد جمله مشترک'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'تفاوت «اتحاد» با «معادله»؟', a:'اتحاد به ازای هر عدد برقرار است، معادله فقط برای جواب‌های خاص'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'مقدار (a + b)² − (a − b)²؟', a:'4ab'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'مقدار x² − 6x + 9 به صورت مربع دوجمله‌ای؟', a:'(x − 3)²'},
+  {subjId:'math', ch:4, subj:'ریاضی', q:'تله رایج در (x + 3)² چیست؟', a:'فراموش کردن جمله وسطی 6x!'},
+  /* Math Ch 6: Line & Linear Systems (10) */
+  {subjId:'math', ch:5, subj:'ریاضی', q:'معادله استاندارد خط؟', a:'y = mx + b (m شیب، b عرض از مبدأ)'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'فرمول شیب خط گذرا از دو نقطه؟', a:'m = (y₂ − y₁) / (x₂ − x₁)'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'شرط موازی بودن دو خط؟', a:'شیب‌های برابر (m₁ = m₂) و b₁ ≠ b₂'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'چه زمانی دستگاه دو معادله جواب ندارد؟', a:'دو خط موازی باشند (m₁ = m₂ و b₁ ≠ b₂)'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'چه زمانی دستگاه بی‌شمار جواب دارد؟', a:'دو خط منطبق باشند (معادلات مضرب هم)'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'شیب خط افقی y = c؟', a:'صفر (m = 0)'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'شیب خط عمودی x = c؟', a:'تعریف‌نشده'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'مختصات عرض از مبدأ خط y = mx + b؟', a:'(0 , b)'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'اگر خطی از مبدأ مختصات بگذرد؟', a:'b = 0 پس معادله y = mx است'},
+  {subjId:'math', ch:5, subj:'ریاضی', q:'دو روش جبری حل دستگاه دو معادله دو مجهول؟', a:'روش حذفی و روش جایگزینی'},
+  /* Math Ch 7: Rational Expressions (10) */
+  {subjId:'math', ch:6, subj:'ریاضی', q:'چه زمانی کسر P(x)/Q(x) تعریف‌نشده است؟', a:'وقتی مخرج Q(x) = 0 شود'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'اولین قدم برای ساده‌کردن عبارت گویا؟', a:'تجزیه صورت و مخرج (نه خط زدن مستقیم!)'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'قانون تقسیم (A/B) ÷ (C/D)؟', a:'(A/B) × (D/C)'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'آیا در (x + 2)/x می‌توان x را ساده کرد؟', a:'خیر! چون x در صورت جمله است نه عامل ضربی'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'شرط جمع دو عبارت گویا؟', a:'ابتدا مخرج مشترک (ک.م.م مخرج‌ها) می‌گیریم'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'مقدار (x − 3)/(3 − x) برای x ≠ 3؟', a:'−1 (چون صورت و مخرج قرینه هم‌اند)'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'تله رایج در ساده کردن (x² − 4)/(x − 2)؟', a:'بعد از ساده کردن (x + 2)، شرط x ≠ 2 فراموش نشود'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'چه زمانی یک عبارت گویا برابر صفر می‌شود؟', a:'وقتی صورت = 0 و مخرج ≠ 0 باشد'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'ضرب دو عبارت گویا؟', a:'تجزیه ← ساده‌سازی ضربدری ← ضرب صورت در صورت و مخرج در مخرج'},
+  {subjId:'math', ch:6, subj:'ریاضی', q:'مخرج مشترک x−1 و 1−x؟', a:'x − 1 (با تغییر علامت کسر دوم)'},
+  /* Math Ch 8: Volume & Surface Area (10) */
+  {subjId:'math', ch:7, subj:'ریاضی', q:'حجم استوانه؟', a:'V = πr²h'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'مساحت جانبی استوانه؟', a:'S_جانبی = 2πrh'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'مساحت کل استوانه سربسته؟', a:'2πrh + 2πr²'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'حجم مخروط؟', a:'V = ⅓ πr²h (یک‌سوم استوانه هم‌قاعده)'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'حجم هرم؟', a:'V = ⅓ × S_قاعده × h'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'حجم کره به شعاع r؟', a:'⁴⁄₃ πr³'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'مساحت سطح کره به شعاع r؟', a:'4πr²'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'مساحت کل نیم‌کره توپر؟', a:'3πr² (2πr² روی خمیده + πr² دایره مقطع)'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'اگر شعاع کره ۲ برابر شود، حجمش چند برابر می‌شود؟', a:'۸ برابر (2³ = 8)'},
+  {subjId:'math', ch:7, subj:'ریاضی', q:'اگر شعاع کره ۲ برابر شود، مساحتش چند برابر می‌شود؟', a:'۴ برابر (2² = 4)'},
+  /* Science (15) */
   {subjId:'science', subj:'علوم', q:'فرمول قانون دوم نیوتن؟', a:'F = m × a'},
   {subjId:'science', subj:'علوم', q:'فرمول فشار در جامدات؟', a:'P = F / A (پاسکال)'},
+  {subjId:'science', subj:'علوم', q:'فرمول فشار در مایعات؟', a:'P = ρgh'},
   {subjId:'science', subj:'علوم', q:'سال نوری واحد چیست؟', a:'مسافت (نه زمان!)'},
-  {subjId:'science', subj:'علوم', q:'مدار اول و دوم مدل اتمی بور حداکثر چند الکترون دارند؟', a:'مدار اول ۲ الکترون • مدار دوم ۸ الکترون'},
+  {subjId:'science', subj:'علوم', q:'مدار اول و دوم مدل اتمی بور؟', a:'مدار اول حداکثر ۲ الکترون • مدار دوم ۸ الکترون'},
+  {subjId:'science', subj:'علوم', q:'فرمول وزن جسم روی زمین؟', a:'W = m × g (g ≈ 10 N/kg)'},
+  {subjId:'science', subj:'علوم', q:'فرمول تندی متوسط؟', a:'v = d / t'},
+  {subjId:'science', subj:'علوم', q:'فرمول شتاب متوسط؟', a:'a = Δv / Δt'},
+  {subjId:'science', subj:'علوم', q:'قانون اول نیوتن (لختی)؟', a:'جسم حالت سکون یا حرکت یکنواخت خود را حفظ می‌کند مگر نیرو بر آن اثر کند'},
+  {subjId:'science', subj:'علوم', q:'قانون سوم نیوتن (کنش و واکنش)؟', a:'دو نیروی هم‌اندازه، هم‌راستا و خلاف جهت روی دو جسم متفاوت'},
+  {subjId:'science', subj:'علوم', q:'قانون اهم؟', a:'V = I × R (واحد مقاومت: اهم Ω)'},
+  {subjId:'science', subj:'علوم', q:'تفاوت پیوند یونی و کووالانسی؟', a:'یونی: انتقال الکترون • کووالانسی: اشتراک الکترون'},
+  {subjId:'science', subj:'علوم', q:'مزیت مکانیکی واقعی؟', a:'MA = R / E (نیروی مقاوم تقسیم بر محرک)'},
+  {subjId:'science', subj:'علوم', q:'مرکز کنترل فعالیت‌های سلول؟', a:'هسته سلول'},
+  {subjId:'science', subj:'علوم', q:'یکای توان الکتریکی و نیرو؟', a:'توان: وات (W) • نیرو: نیوتن (N)'},
+  /* Persian (15) */
   {subjId:'persian', subj:'فارسی', q:'فعل‌های اسنادی پرکاربرد؟', a:'است، بود، شد، گشت، گردید'},
   {subjId:'persian', subj:'فارسی', q:'روش سریع ساخت بن مضارع؟', a:'امر فعل بدون «ب» (بنویس ← نویس)'},
+  {subjId:'persian', subj:'فارسی', q:'روش ساخت بن ماضی؟', a:'حذف «ن» از آخر مصدر (رفتن ← رفت)'},
   {subjId:'persian', subj:'فارسی', q:'در جمله «علم نور است» چه آرایه‌ای هست؟', a:'تشبیه (علم به نور تشبیه شده)'},
-  {subjId:'writing', subj:'نگارش', q:'سه بخش اصلی یک انشای استاندارد چیست؟', a:'مقدمه، بدنه، نتیجه‌گیری'},
-  {subjId:'writing', subj:'نگارش', q:'هر پاراگراف خوب باید چند ایده اصلی داشته باشد؟', a:'فقط یک ایده اصلی'},
+  {subjId:'persian', subj:'فارسی', q:'آرایه «تضاد» چیست؟', a:'آوردن دو واژه با معنای مخالف (شب و روز)'},
+  {subjId:'persian', subj:'فارسی', q:'آرایه «تشخیص» چیست؟', a:'نسبت دادن ویژگی انسانی به غیرانسان'},
+  {subjId:'persian', subj:'فارسی', q:'آرایه «مراعات نظیر» چیست؟', a:'آوردن واژه‌های هم‌گروه (گل، بلبل، باغ)'},
+  {subjId:'persian', subj:'فارسی', q:'آرایه «جناس» چیست؟', a:'هم‌شکلی یا هم‌آوایی دو واژه با معنی متفاوت'},
+  {subjId:'persian', subj:'فارسی', q:'تفاوت نهاد و مفعول؟', a:'نهاد انجام‌دهنده است، مفعول نشانه «را» می‌پذیرد'},
+  {subjId:'persian', subj:'فارسی', q:'مسموط / مثنوی / غزل؟', a:'مثنوی: هر بیت قافیه جداگانه • غزل: قافیه در مصراع دوم همه ابیات'},
+  {subjId:'persian', subj:'فارسی', q:'نقش دستوری کلمه بعد از حرف اضافه؟', a:'متمم'},
+  {subjId:'persian', subj:'فارسی', q:'«شیر» در معنای خوراکی و حیوان؟', a:'جناس تام'},
+  {subjId:'persian', subj:'فارسی', q:'قالب ادبی شاهنامه فردوسی؟', a:'مثنوی حماسی'},
+  {subjId:'persian', subj:'فارسی', q:'قالب ادبی گلستان سعدی؟', a:'نثر مسجع (آمیخته به نظم)'},
+  {subjId:'persian', subj:'فارسی', q:'تفاوت کنایه و استعاره؟', a:'کنایه معنای دور مقصود است (دست به سر کردن)'},
+  /* Writing (15) */
+  {subjId:'writing', subj:'نگارش', q:'سه بخش اصلی یک انشای استاندارد؟', a:'مقدمه، بدنه، نتیجه‌گیری'},
+  {subjId:'writing', subj:'نگارش', q:'هر پاراگراف خوب چند ایده اصلی دارد؟', a:'فقط یک ایده اصلی (جمله پایه)'},
+  {subjId:'writing', subj:'نگارش', q:'هدف مقدمه در نوشته؟', a:'جذب مخاطب و معرفی موضوع اصلی'},
+  {subjId:'writing', subj:'نگارش', q:'هدف نتیجه‌گیری؟', a:'جمع‌بندی ایده‌ها بدون آوردن مطلب کاملاً جدید'},
+  {subjId:'writing', subj:'نگارش', q:'کاربرد ویرگول (،)؟', a:'مکث کوتاه و جدا کردن اجزای هم‌نقش'},
+  {subjId:'writing', subj:'نگارش', q:'کاربرد نقطه‌ویرگول (؛)؟', a:'جدا کردن دو جمله مستقل ولی مرتبط در معنا'},
+  {subjId:'writing', subj:'نگارش', q:'کاربرد گیومه (« »)؟', a:'نقل قول مستقیم، نام کتاب و تاکید روی واژه'},
+  {subjId:'writing', subj:'نگارش', q:'عناصر اصلی داستان کوتاه؟', a:'شخصیت، مکان، زمان، پیرنگ (گره‌افکنی و گره‌گشایی)'},
+  {subjId:'writing', subj:'نگارش', q:'تفاوت گزارش و خاطره؟', a:'گزارش عینی و مستند است، خاطره شخصی و احساسی'},
+  {subjId:'writing', subj:'نگارش', q:'زبان رسمی در مقایسه با محاوره‌ای؟', a:'در انشا و مقاله رسمی از افعال معیار (می‌روم) استفاده می‌شود'},
+  {subjId:'writing', subj:'نگارش', q:'ویرایش فنی شامل چیست؟', a:'درستی املا، نشانه‌گذاری و فاصله‌گذاری (نیم‌فاصله)'},
+  {subjId:'writing', subj:'نگارش', q:'ویرایش محتوایی یعنی چه؟', a:'بررسی نظم منطقی ایده‌ها، حذف اضافات و تقویت استدلال'},
+  {subjId:'writing', subj:'نگارش', q:'شروع طوفانی در انشا؟', a:'آغاز با سوال جذاب، ضرب‌المثل یا تصویرسازی کوتاه'},
+  {subjId:'writing', subj:'نگارش', q:'نقش صفت و قید در توصیف؟', a:'تصویرسازی دقیق و زنده کردن صحنه در ذهن خواننده'},
+  {subjId:'writing', subj:'نگارش', q:'نامه‌نگاری اداری چه بخش‌هایی دارد؟', a:'بسمه تعالی، تاریخ، گیرنده، سلام، متن کوتاه، امضا'},
+  /* English Prospect 3 (15) */
   {subjId:'english', subj:'انگلیسی', q:'What is he like? چه معنایی دارد؟', a:'اخلاق و شخصیت او چطور است؟'},
+  {subjId:'english', subj:'انگلیسی', q:'What does he look like?', a:'ظاهر و قیافه او چطور است؟'},
   {subjId:'english', subj:'انگلیسی', q:'معنی کلمه schedule چیست؟', a:'برنامه زمانی'},
-  {subjId:'english', subj:'انگلیسی', q:'ساختار حال استمراری در انگلیسی چیست؟', a:'am / is / are + فعل + ing'},
-  {subjId:'arabic', subj:'عربی', q:'لَمْ بر سر فعل مضارع چه می‌کند؟', a:'معنای فعل را به ماضی منفی تبدیل می‌کند'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی confident؟', a:'مطمئن و بااعتمادبه‌نفس'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی generous؟', a:'بخشنده و سخاوتمند'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی passenger؟', a:'مسافر'},
+  {subjId:'english', subj:'انگلیسی', q:'ساختار حال استمراری؟', a:'am / is / are + Verb-ing'},
+  {subjId:'english', subj:'انگلیسی', q:'ساختار آینده با will؟', a:'Subject + will + Verb (شکل ساده)'},
+  {subjId:'english', subj:'انگلیسی', q:'ساختار گذشته ساده؟', a:'Subject + V₂ / ed (سوالی با Did)'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی check the timetable؟', a:'بررسی جدول زمان‌بندی'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی take photos / pack clothes؟', a:'عکس گرفتن / جمع کردن لباس‌ها'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی careful / careless؟', a:'با‌دقت / بی‌دقت'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی tourist attraction؟', a:'جاذبه گردشگری'},
+  {subjId:'english', subj:'انگلیسی', q:'تفاوت some و any؟', a:'some در جمله مثبت • any در جمله منفی و سوالی'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی hurt / headache / fever؟', a:'درد داشتن / سردرد / تب'},
+  /* Arabic (15) */
+  {subjId:'arabic', subj:'عربی', q:'لَمْ بر سر فعل مضارع چه می‌کند؟', a:'معنا را به ماضی منفی تبدیل می‌کند'},
+  {subjId:'arabic', subj:'عربی', q:'لَنْ بر سر فعل مضارع؟', a:'معنا را به آینده منفی تبدیل می‌کند'},
+  {subjId:'arabic', subj:'عربی', q:'لا بر سر مضارع مجزوم؟', a:'فعل نهی (دستور به انجام ندادن)'},
+  {subjId:'arabic', subj:'عربی', q:'سَ / سَوفَ بر سر مضارع؟', a:'آینده (مستقبل) می‌سازد'},
   {subjId:'arabic', subj:'عربی', q:'معنی فعل «اِجْلِسْ» و نوع آن؟', a:'بنشین (فعل امر)'},
+  {subjId:'arabic', subj:'عربی', q:'معنی «ذَهَبْنا»؟', a:'رفتیم (ماضی متکلم مع‌الغیر)'},
   {subjId:'arabic', subj:'عربی', q:'نشانه مثنی در زبان عربی؟', a:'ـانِ یا ـَینِ در آخر اسم'},
+  {subjId:'arabic', subj:'عربی', q:'نشانه جمع مذکر سالم؟', a:'ـونَ یا ـینَ'},
+  {subjId:'arabic', subj:'عربی', q:'نشانه جمع مونث سالم؟', a:'ـات در آخر اسم'},
+  {subjId:'arabic', subj:'عربی', q:'حروف آغازین فعل مضارع؟', a:'أ ، ت ، ی ، ن (أتین)'},
+  {subjId:'arabic', subj:'عربی', q:'فعل «یَکْتُبُونَ»؟', a:'مضارع للغائبین (می‌نویسند)'},
+  {subjId:'arabic', subj:'عربی', q:'«هٰذا / هٰذِهِ»؟', a:'این (مذکر / مونث)'},
+  {subjId:'arabic', subj:'عربی', q:'«لِماذا / مَتیٰ / أَیْنَ»؟', a:'چرا / کی / کجا'},
+  {subjId:'arabic', subj:'عربی', q:'«عَلیٰ / فی / مِن / إلیٰ»؟', a:'بر / در / از / به‌سوی'},
+  {subjId:'arabic', subj:'عربی', q:'«کانَ» بر سر مضارع؟', a:'ماضی استمراری می‌سازد (می‌کرد)'},
+  /* Social Studies (15) */
   {subjId:'social', subj:'مطالعات', q:'مهم‌ترین عامل مؤثر بر آب‌وهوا؟', a:'عرض جغرافیایی'},
   {subjId:'social', subj:'مطالعات', q:'فرمان مشروطه در زمان کدام پادشاه صادر شد؟', a:'مظفرالدین‌شاه قاجار'},
-  {subjId:'payam', subj:'پیام‌های آسمان', q:'اصول دین پنج‌گانه کدام‌اند؟', a:'توحید، عدل، نبوت، امامت، معاد'},
-  {subjId:'payam', subj:'پیام‌های آسمان', q:'اولین شرط قبولی اعمال از نظر قرآن چیست؟', a:'نیت خالصانه برای رضای خدا'},
+  {subjId:'social', subj:'مطالعات', q:'پرجمعیت‌ترین قاره جهان؟', a:'آسیا'},
+  {subjId:'social', subj:'مطالعات', q:'رشته‌کوه‌های اصلی شمال و غرب ایران؟', a:'شمال: البرز • غرب و جنوب غربی: زاگرس'},
+  {subjId:'social', subj:'مطالعات', q:'عامل اصلی پیدایش فصل‌ها؟', a:'حرکت انتقالی زمین به دور خورشید و کجی محور زمین'},
+  {subjId:'social', subj:'مطالعات', q:'سه قوه جمهوری اسلامی ایران؟', a:'مقننه، مجریه، قضاییه'},
+  {subjId:'social', subj:'مطالعات', q:'وظیفه اصلی قوه مقننه؟', a:'تصویب قوانین کشور (مجلس شورای اسلامی)'},
+  {subjId:'social', subj:'مطالعات', q:'وظیفه قوه مجریه؟', a:'اجرای قوانین و اداره امور کشور (دولت)'},
+  {subjId:'social', subj:'مطالعات', q:'تاریخ پیروزی انقلاب اسلامی ایران؟', a:'۲۲ بهمن ۱۳۵۷'},
+  {subjId:'social', subj:'مطالعات', q:'طول جغرافیایی برای تعیین چه چیزی است؟', a:'اختلاف ساعت محلی کشورها'},
+  {subjId:'social', subj:'مطالعات', q:'نقشه سیاسی و طبیعی چه تفاوتی دارند؟', a:'سیاسی: مرز کشورها • طبیعی: ناهمواری‌ها و رودها'},
+  {subjId:'social', subj:'مطالعات', q:'مهم‌ترین جنگ تحمیلی تاریخ معاصر ایران؟', a:'دفاع مقدس (۱۳۵۹ تا ۱۳۶۷)'},
+  {subjId:'social', subj:'مطالعات', q:'اصل تفکیک قوا یعنی چه؟', a:'استقلال قوای سه‌گانه در عین نظارت متقابل'},
+  {subjId:'social', subj:'مطالعات', q:'نهضت ملی شدن صنعت نفت با رهبری چه کسی؟', a:'آیت‌الله کاشانی و دکتر محمد مصدق'},
+  {subjId:'social', subj:'مطالعات', q:'عامل اصلی تفاوت ساعت در نقاط زمین؟', a:'حرکت وضعی زمین به دور خود (هر ۱۵ درجه ۱ ساعت)'},
+  /* Payam / Religious Studies (15) */
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'اصول دین پنج‌گانه؟', a:'توحید، عدل، نبوت، امامت، معاد'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'اولین شرط قبولی اعمال؟', a:'نیت خالصانه برای رضای خدا'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'آخرین کتاب آسمانی و معجزه پیامبر (ص)؟', a:'قرآن کریم'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'معنای «مرجع تقلید»؟', a:'فقیه جامع‌الشرایط که برای عمل به احکام از او پیروی می‌کنیم'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'نماز آیات چه زمانی واجب است؟', a:'خسوف، کسوف، زلزله و حوادث هولناک آسمانی'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'غیبت و تهمت چه تفاوتی دارند؟', a:'غیبت: عیب واقعی پشت سر • تهمت: نسبت دروغ'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'مهم‌ترین شرط توبه واقعی؟', a:'پشیمانی واقعی، ترک گناه و جبران حق‌الناس'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'حق‌الناس چیست؟', a:'حق مردم که خدا تنها با رضایت صاحب حق می‌بخشد'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'دو گونه عبادت در اسلام؟', a:'عبادت ویژه (نماز و روزه) و خدمت به خلق با نیت خدایی'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'خمس به چه چیزی تعلق می‌گیرد؟', a:'یک‌پنجم مازاد بر مخارج سالانه'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'پیامبر اکرم (ص) کدام عمل را ستون دین نامیدند؟', a:'نماز'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'معنای «شکرگزاری عملی»؟', a:'استفاده درست از نعمت‌ها در راه خیر'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'معنای «عفت و پاکدامنی»؟', a:'مراقبت از نگاه، گفتار، پوشش و رفتار'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'وظیفه اصلی امام زمان (عج) در عصر ظهور؟', a:'گسترش عدل و داد در سراسر جهان'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'معنای «تقوا» در زندگی روزمره؟', a:'خویشتن‌داری و رعایت حدود الهی در همه کارها'},
+  /* Defense (15) */
   {subjId:'defense', subj:'آمادگی دفاعی', q:'پدافند غیرعامل یعنی چه؟', a:'کاهش آسیب‌پذیری بدون استفاده از سلاح'},
-  {subjId:'defense', subj:'آمادگی دفاعی', q:'شماره اورژانس و آتش‌نشانی؟', a:'اورژانس ۱۱۵ • آتش‌نشانی ۱۲۵'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'شماره اورژانس، آتش‌نشانی و پلیس؟', a:'اورژانس ۱۱۵ • آتش‌نشانی ۱۲۵ • پلیس ۱۱۰'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'اولین اقدام در زلزله داخل خانه؟', a:'پناه‌گیری زیر میز محکم یا کنار دیوار داخلی'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'اقدام اول در سوختگی سطحی؟', a:'سرد کردن با آب خنک روان به مدت ۱۰ تا ۱۵ دقیقه'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'اقدام درست در خونریزی شدید؟', a:'فشار مستقیم با گاز استریل یا پارچه تمیز و تماس با ۱۱۵'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'چهار اصل پدافند غیرعامل؟', a:'استتار، اختفا، پوشش و مقاوم‌سازی'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'تفاوت استتار و اختفا؟', a:'استتار: هم‌رنگ کردن با محیط • اختفا: پنهان کردن کامل'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'مثلث آتش شامل چیست؟', a:'سوخت + اکسیژن + گرما'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'هنگام آتش‌سوزی دودآلود؟', a:'به‌صورت خمیده (نزدیک کف) از محیط خارج شویم'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'در مسمومیت با گاز CO؟', a:'باز کردن پنجره‌ها، خروج مصدوم به هوای آزاد، ۱۱۵'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'وسایل ضروری کیف نجات؟', a:'آب، کنسرو، چراغ‌قوه، جعبه کمک‌های اولیه، سوت و مدارک'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'امنیت سایبری چیست؟', a:'محافظت از اطلاعات شخصی در فضای مجازی'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'استفاده از آسانسور در زلزله یا حریق؟', a:'ممنوع است! فقط از پله‌های اضطراری استفاده شود'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'معنای ایثار و شهادت؟', a:'گذشتن از منافع فردی برای دفاع از وطن و ارزش‌ها'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'اولویت اول در صحنه حادثه؟', a:'تأمین ایمنی امدادگر و صحنه قبل از کمک به مصدوم'},
+  /* Tech / Kar va Fanavari (15) */
   {subjId:'tech', subj:'کاروفناوری', q:'نماد لوزی در فلوچارت؟', a:'تصمیم‌گیری / شرط (بله یا خیر)'},
-  {subjId:'tech', subj:'کاروفناوری', q:'نماد بیضی و مستطیل در فلوچارت چیست؟', a:'بیضی: شروع/پایان • مستطیل: پردازش'}
+  {subjId:'tech', subj:'کاروفناوری', q:'نماد بیضی و مستطیل در فلوچارت؟', a:'بیضی: شروع/پایان • مستطیل: پردازش و محاسبه'},
+  {subjId:'tech', subj:'کاروفناوری', q:'نماد متوازی‌الاضلاع در فلوچارت؟', a:'ورودی و خروجی اطلاعات'},
+  {subjId:'tech', subj:'کاروفناوری', q:'الگوریتم چیست؟', a:'گام‌های مشخص، مرتب و متناهی برای حل یک مسئله'},
+  {subjId:'tech', subj:'کاروفناوری', q:'اولین مرحله انجام یک پروژه؟', a:'شناسایی نیاز و تعریف مسئله'},
+  {subjId:'tech', subj:'کاروفناوری', q:'نشانه امنیت یک وب‌سایت؟', a:'قفل سبز و پروتکل HTTPS در آدرس'},
+  {subjId:'tech', subj:'کاروفناوری', q:'ویژگی‌های رمز عبور قوی؟', a:'حداقل ۸ کاراکتر ترکیبی از حروف، اعداد و نمادها'},
+  {subjId:'tech', subj:'کاروفناوری', q:'هدف از پشتیبان‌گیری (Backup)؟', a:'پیشگیری از از دست رفتن اطلاعات مهم'},
+  {subjId:'tech', subj:'کاروفناوری', q:'مثال از حافظه فرّار و دائم؟', a:'فرّار: RAM • دائم: HDD / SSD / فلش'},
+  {subjId:'tech', subj:'کاروفناوری', q:'تفاوت سخت‌افزار و نرم‌افزار؟', a:'سخت‌افزار: قطعات فیزیکی • نرم‌افزار: برنامه‌ها'},
+  {subjId:'tech', subj:'کاروفناوری', q:'مثال از دستگاه ورودی و خروجی؟', a:'ورودی: کیبورد/موس • خروجی: نمایشگر/چاپگر'},
+  {subjId:'tech', subj:'کاروفناوری', q:'مفهوم بازیافت و فناوری سبز؟', a:'استفاده دوباره از مواد و کاهش آسیب به محیط‌زیست'},
+  {subjId:'tech', subj:'کاروفناوری', q:'ابزار اصلی ایمنی در کارگاه فنی؟', a:'عینک ایمنی، دستکش مناسب و قطع برق هنگام تنظیم'},
+  {subjId:'tech', subj:'کاروفناوری', q:'اصول کار گروهی موفق؟', a:'تقسیم عادلانه کار، احترام، زمان‌بندی و همکاری'},
+  {subjId:'tech', subj:'کاروفناوری', q:'تفاوت عکس برداری (Vector) و پیکسلی (Raster)؟', a:'برداری (مثل SVG) با بزرگ‌نمایی تار نمی‌شود'}
 ];
 
 /* ---------- Counseling Questions ---------- */
@@ -3292,7 +3529,103 @@ function runKaraokeFallback(count, speed, mySeq, onStatus, onDone, onError, msg)
     highlightKaraokeParagraph(idx);
   }, ms);
 }
-function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress){
+/* ---------- 3-Step Audible Persian Audio Engine (IndexedDB Cache -> Gemini Aoede WAV -> Guaranteed WebAudio + Speech) ---------- */
+function openLessonAudioDb(cb){
+  if(!window.indexedDB){ cb(null); return; }
+  try{
+    var req = indexedDB.open('lesson_audio_db', 1);
+    req.onupgradeneeded = function(ev){
+      var db = ev.target.result;
+      if(!db.objectStoreNames.contains('audios')) db.createObjectStore('audios');
+    };
+    req.onsuccess = function(){ cb(req.result); };
+    req.onerror = function(){ cb(null); };
+  }catch(e){ cb(null); }
+}
+function getCachedLessonAudio(key, cb){
+  if(!key){ cb(null); return; }
+  openLessonAudioDb(function(db){
+    if(!db){ cb(null); return; }
+    try{
+      var tx = db.transaction('audios', 'readonly');
+      var req = tx.objectStore('audios').get(key);
+      req.onsuccess = function(){ cb(req.result || null); };
+      req.onerror = function(){ cb(null); };
+    }catch(e){ cb(null); }
+  });
+}
+function saveCachedLessonAudio(key, blob, cb){
+  if(!key || !blob){ cb && cb(false); return; }
+  openLessonAudioDb(function(db){
+    if(!db){ cb && cb(false); return; }
+    try{
+      var tx = db.transaction('audios', 'readwrite');
+      tx.objectStore('audios').put(blob, key);
+      tx.oncomplete = function(){ cb && cb(true); };
+      tx.onerror = function(){ cb && cb(false); };
+    }catch(e){ cb && cb(false); }
+  });
+}
+function pcmBase64ToWavBlob(b64, sampleRate){
+  var bin = atob(b64);
+  var len = bin.length;
+  var buffer = new ArrayBuffer(44 + len);
+  var view = new DataView(buffer);
+  function ws(off, s){ for(var i=0;i<s.length;i++) view.setUint8(off+i, s.charCodeAt(i)); }
+  ws(0,'RIFF'); view.setUint32(4, 36 + len, true); ws(8,'WAVE'); ws(12,'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate || 24000, true); view.setUint32(28, (sampleRate || 24000) * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true); ws(36,'data');
+  view.setUint32(40, len, true);
+  for(var i=0;i<len;i++) view.setUint8(44 + i, bin.charCodeAt(i));
+  return new Blob([buffer], { type:'audio/wav' });
+}
+function playMelodicCue(stepIdx){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    var notes = [392.0, 440.0, 493.88, 523.25, 587.33, 659.25];
+    var freq = notes[(stepIdx || 0) % notes.length];
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.24);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.26);
+  }catch(e){}
+}
+function generateGeminiPersianAudio(text, apiKey, cb){
+  var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+  var body = {
+    contents: [{ parts: [{ text: 'این متن آموزشی پایه نهم را با لحن گرم، شمرده و معلمانه به فارسی بخوان:\n' + String(text || '').slice(0, 1200) }] }],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
+    }
+  };
+  fetch(endpoint, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(data){
+      var cand = data && data.candidates && data.candidates[0];
+      var parts = cand && cand.content && cand.content.parts || [];
+      var inline = null;
+      for(var i=0;i<parts.length;i++){
+        if(parts[i] && parts[i].inlineData && parts[i].inlineData.data){ inline = parts[i].inlineData; break; }
+      }
+      if(!inline) throw new Error('no_audio');
+      var mime = String(inline.mimeType || 'audio/L16;rate=24000');
+      var srMatch = mime.match(/rate=(\d+)/i);
+      var sr = srMatch ? parseInt(srMatch[1], 10) : 24000;
+      var blob = /wav|mp3|ogg|mpeg/i.test(mime)
+        ? (function(){ var b = atob(inline.data); var u = new Uint8Array(b.length); for(var k=0;k<b.length;k++) u[k]=b.charCodeAt(k); return new Blob([u], {type:mime}); })()
+        : pcmBase64ToWavBlob(inline.data, sr);
+      cb(blob);
+    })
+    .catch(function(){ cb(null); });
+}
+function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress, cacheKey){
   if(!state.sound) toast('صدای تدریس وصل شد 🔊');
   stopAllSpeech();
   var mySeq = activeTtsSeqId;
@@ -3300,6 +3633,53 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
   if(!chunks.length){ onError && onError(); return; }
   var localV = findPersianOrArabicVoice();
   var isOnline = (typeof navigator === 'undefined' || navigator.onLine !== false);
+  var audioKey = cacheKey || ('tts_' + String(text || '').slice(0, 28));
+
+  function playBlobAud(blob, label){
+    try{
+      if(activeAudioUrl){ try{ URL.revokeObjectURL(activeAudioUrl); }catch(e){} }
+      activeAudioUrl = URL.createObjectURL(blob);
+      var a = new Audio(activeAudioUrl);
+      a.playbackRate = speed || 1;
+      activeAudioEl = a;
+      var k = 0;
+      highlightKaraokeParagraph(0);
+      onProgress && onProgress(0, chunks.length);
+      karaokeTimer = setInterval(function(){
+        if(mySeq !== activeTtsSeqId){ clearKaraokeHighlight(); return; }
+        k = Math.min(chunks.length - 1, k + 1);
+        onProgress && onProgress(k, chunks.length);
+        highlightKaraokeParagraph(k);
+      }, Math.max(1800, Math.round(3500 / (speed || 1))));
+      a.onended = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onDone && onDone(); } };
+      a.onerror = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); runAudibleCueKaraoke(); } };
+      onStatus && onStatus(label || 'در حال پخش صدای ذخیره‌شده آفلاین ✓');
+      var pr = a.play();
+      if(pr && typeof pr.catch === 'function') pr.catch(function(){ runAudibleCueKaraoke(); });
+    }catch(e){ runAudibleCueKaraoke(); }
+  }
+
+  function runAudibleCueKaraoke(){
+    var idx = 0;
+    highlightKaraokeParagraph(0);
+    onProgress && onProgress(0, chunks.length);
+    playMelodicCue(0);
+    onStatus && onStatus('پخش آفلاین با ریتم صوتی و هایلایت هم‌زمان خط‌به‌خط...');
+    var ms = Math.max(1600, Math.round(3000 / (speed || 1)));
+    karaokeTimer = setInterval(function(){
+      if(mySeq !== activeTtsSeqId){ clearKaraokeHighlight(); return; }
+      idx++;
+      if(idx >= chunks.length){
+        clearKaraokeHighlight();
+        playMelodicCue(5);
+        onDone && onDone();
+        return;
+      }
+      playMelodicCue(idx);
+      onProgress && onProgress(idx, chunks.length);
+      highlightKaraokeParagraph(idx);
+    }, ms);
+  }
 
   function speakNative(startIdx){
     if(!window.speechSynthesis || !localV) return false;
@@ -3315,71 +3695,74 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
         onProgress && onProgress(kIdx, chunks.length);
         highlightKaraokeParagraph(kIdx);
       }, Math.max(1800, Math.round(3400 / (speed || 1))));
-      u.onend = function(){
-        if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onDone && onDone(); }
-      };
-      u.onerror = function(){
-        if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onError && onError(); }
-      };
+      u.onend = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onDone && onDone(); } };
+      u.onerror = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); runAudibleCueKaraoke(); } };
       window.speechSynthesis.speak(u);
       onStatus && onStatus('در حال پخش صوتی آفلاین دستگاه...');
       return true;
     }catch(e){ return false; }
   }
 
-  /* 1. Try local offline fa/ar SpeechSynthesis voice first when offline */
-  if(!isOnline){
-    if(speakNative(0)) return;
-    runKaraokeFallback(chunks.length, speed, mySeq, onStatus, onDone, onError, 'آفلاین: هایلایت هم‌زمان متن معلم فعال شد');
-    return;
+  function proceedFallback(){
+    if(mySeq !== activeTtsSeqId) return;
+    if(!isOnline){
+      if(speakNative(0)) return;
+      runAudibleCueKaraoke();
+      return;
+    }
+    var idx = 0;
+    var altTried = false;
+    function playNext(){
+      if(mySeq !== activeTtsSeqId) return;
+      if(idx >= chunks.length){ clearKaraokeHighlight(); onDone && onDone(); return; }
+      var q = encodeURIComponent(chunks[idx]);
+      var url = altTried
+        ? ('https://api.streamelements.com/kappa/v2/speech?voice=Brian&text=' + q)
+        : ('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q=' + q);
+      var a = new Audio();
+      a.preload = 'auto'; a.src = url; a.playbackRate = speed || 1;
+      activeAudioEl = a;
+      onProgress && onProgress(idx, chunks.length);
+      highlightKaraokeParagraph(idx);
+      onStatus && onStatus('در حال پخش صوتی معلم (بخش '+faNum(idx+1)+' از '+faNum(chunks.length)+')...');
+      a.onended = function(){ if(mySeq !== activeTtsSeqId) return; altTried = false; idx++; playNext(); };
+      a.onerror = function(){
+        if(mySeq !== activeTtsSeqId) return;
+        if(!altTried){ altTried = true; playNext(); return; }
+        if(speakNative(idx)) return;
+        runAudibleCueKaraoke();
+      };
+      var p = a.play();
+      if(p && typeof p.catch === 'function') p.catch(function(){ if(mySeq === activeTtsSeqId && a.onerror) a.onerror(); });
+    }
+    playNext();
   }
 
-  /* 2. Online: sequential CORS-free chunks (Google TTS tl=fa -> StreamElements fallback -> native -> karaoke) */
-  var idx = 0;
-  var altTried = false;
-  function playNext(){
+  /* Step 1: Offline IndexedDB cache first (lesson_audio_db) */
+  getCachedLessonAudio(audioKey, function(cachedBlob){
     if(mySeq !== activeTtsSeqId) return;
-    if(idx >= chunks.length){ clearKaraokeHighlight(); onDone && onDone(); return; }
-    var chunkTxt = chunks[idx];
-    var q = encodeURIComponent(chunkTxt);
-    var url = altTried
-      ? ('https://api.streamelements.com/kappa/v2/speech?voice=Brian&text=' + q)
-      : ('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q=' + q);
-    var a = new Audio();
-    a.preload = 'auto';
-    a.src = url;
-    a.playbackRate = speed || 1;
-    activeAudioEl = a;
-    onProgress && onProgress(idx, chunks.length);
-    highlightKaraokeParagraph(idx);
-    onStatus && onStatus('در حال پخش صوتی معلم (بخش '+faNum(idx+1)+' از '+faNum(chunks.length)+')...');
-    a.onended = function(){
-      if(mySeq !== activeTtsSeqId) return;
-      altTried = false;
-      idx++;
-      playNext();
-    };
-    a.onerror = function(){
-      if(mySeq !== activeTtsSeqId) return;
-      if(!altTried){
-        altTried = true;
-        playNext();
-        return;
-      }
-      if(speakNative(idx)) return;
-      runKaraokeFallback(chunks.length - idx, speed, mySeq, onStatus, onDone, onError, 'هایلایت هم‌زمان متن فعال شد (برای صدا، فایل MP3 اضافه کنید)');
-    };
-    var p = a.play();
-    if(p && typeof p.catch === 'function'){
-      p.catch(function(){
+    if(cachedBlob){ playBlobAud(cachedBlob, 'در حال پخش صدای طبیعی ذخیره‌شده آفلاین ✓'); return; }
+    /* Step 2: Gemini natural Persian voice if key set & online */
+    var gemKey = '';
+    try{ gemKey = (localStorage.getItem('ninth_grade_gemini_key') || '').trim(); }catch(e){}
+    if(gemKey && isOnline){
+      onStatus && onStatus('در حال ساخت صدای طبیعی فارسی و ذخیره آفلاین...');
+      generateGeminiPersianAudio(text, gemKey, function(blob){
         if(mySeq !== activeTtsSeqId) return;
-        a.onerror && a.onerror();
+        if(blob){
+          saveCachedLessonAudio(audioKey, blob);
+          playBlobAud(blob, 'صدای طبیعی ساخته و برای همیشه آفلاین ذخیره شد ✓');
+        } else {
+          proceedFallback();
+        }
       });
+      return;
     }
-  }
-  playNext();
+    /* Step 3: Guaranteed audible offline fallback */
+    proceedFallback();
+  });
 }
-function openTranscriptModal(title, paragraphs, fullText){
+function openTranscriptModal(title, paragraphs, fullText, cacheKey){
   var paras = Array.isArray(paragraphs) && paragraphs.length ? paragraphs : splitTtsChunks(fullText || '', 190);
   var joined = fullText || paras.join(' ');
   $('transcriptModalTitle').textContent = '📜 ' + (title || 'متن گفتگوی صوتی معلم');
@@ -3420,7 +3803,8 @@ function openTranscriptModal(title, paragraphs, fullText){
         setTrProg(pct);
         var mapped = Math.min(paras.length - 1, Math.floor((curIdx / Math.max(1, tot)) * paras.length));
         highlightKaraokeParagraph(mapped);
-      }
+      },
+      cacheKey || ''
     );
   };
   $('trSpeedSel').onchange = function(){
@@ -3563,6 +3947,187 @@ function toggleDrawer(open){
 }
 window.toggleDrawer = toggleDrawer;
 
+/* ---------- Gamified Rank Progression, Diagnostic Explanations, Global Search & Exam-Night Summary ---------- */
+function getStudentRank(){
+  var coins = state.coins || 0;
+  var doneL = Object.keys(state.completedLessons || {}).length;
+  var xp = coins + doneL * 20;
+  if(xp < 80){
+    return {
+      title:'شاگرد تازه‌وارد', icon:'🌱', xp:xp, next:80,
+      pct:Math.max(8, Math.round((xp / 80) * 100)),
+      nextTitle:'کاوشگر دانا',
+      msg:'شروع فوق‌العاده‌ای داشتی! با هر درس و تمرین به «کاوشگر دانا» نزدیک‌تر می‌شی.'
+    };
+  }
+  if(xp < 220){
+    return {
+      title:'کاوشگر دانا', icon:'🧭', xp:xp, next:220,
+      pct:Math.round(((xp - 80) / 140) * 100),
+      nextTitle:'جنگجوی فرمول‌ها',
+      msg:'دمت گرم! مثل یه کاوشگر واقعی داری مسیر پایه نهم رو فتح می‌کنی!'
+    };
+  }
+  if(xp < 450){
+    return {
+      title:'جنگجوی فرمول‌ها', icon:'⚔️', xp:xp, next:450,
+      pct:Math.round(((xp - 220) / 230) * 100),
+      nextTitle:'قهرمان پایه نهم',
+      msg:'عالی پیش رفتی! یه کم دیگه تا فتح تاج «قهرمان پایه نهم» مونده!'
+    };
+  }
+  return {
+    title:'قهرمان پایه نهم', icon:'👑', xp:xp, next:xp,
+    pct:100,
+    nextTitle:'افسانه خرداد',
+    msg:'افتخار می‌کنیما! تو الان قهرمان پایه نهم هستی — امتحان خرداد منتظرته!'
+  };
+}
+window.getStudentRank = getStudentRank;
+
+function explainWrongChoice(chosenText, correctText, solText){
+  var c = String(chosenText || '').trim();
+  var r = String(correctText || '').trim();
+  var reason = '';
+  if(c && r && c.replace(/[\s−-]/g,'') === r.replace(/[\s−-]/g,'')){
+    reason = 'علامت منفی/مثبت یا فاصله را جابه‌جا خواندی؛ در امتحان خرداد این یکی از رایج‌ترین تله‌های بی‌دقتی است!';
+  } else if(/همه|هیچ|صفر|۱|1|۲|2/.test(c)){
+    reason = 'این گزینه از تله‌های پرکاربرد طراحان است که برای عجله‌کردن روی جواب‌های ساده یا کلی گذاشته می‌شود.';
+  } else if(solText && solText.length > 10){
+    reason = 'گزینه «' + c + '» شرط اصلی مسئله را رعایت نمی‌کند. با قانون صحیح «' + solText.slice(0, 120) + (solText.length > 120 ? '...' : '') + '» مقایسه کن.';
+  } else {
+    reason = 'گزینه «' + c + '» با تعریف دقیق کتاب درسی نمی‌خواند؛ به کلیدواژه اصلی سوال دوباره دقت کن.';
+  }
+  return '<div class="diag-box"><strong>🤔 چرا گزینه «'+esc(c || 'انتخابی')+'» غلط است؟</strong><br>'+esc(reason)+'</div>';
+}
+window.explainWrongChoice = explainWrongChoice;
+
+function openGlobalSearch(){
+  openModal('globalSearchModal');
+  var inp = $('gSearchInput');
+  var out = $('gSearchResults');
+  if(!inp || !out) return;
+  function run(){
+    var q = (inp.value || '').trim().toLowerCase();
+    var hits = [];
+    if(!q){
+      out.innerHTML = '<div class="small muted" style="padding:8px 0">کلمه‌ای بنویس (مثلاً: فیثاغورس، اتحاد، فشار، فعل ماضی، passive، فلوچارت) تا در تمام درس‌ها، فرمول‌ها، فلش‌کارت‌ها و سوالات جست‌وجو شود.</div>';
+      return;
+    }
+    CURRICULUM.forEach(function(s){
+      s.chapters.forEach(function(ch, ci){
+        ch.lessons.forEach(function(ls, li){
+          var secTxt = (ls.sections || []).map(function(x){ return (x.h||'')+' '+(x.body||'')+' '+(x.rule||''); }).join(' ');
+          var hay = (ls.t + ' ' + (ls.intro||'') + ' ' + secTxt + ' ' + ch.title + ' ' + s.name).toLowerCase();
+          if(hay.indexOf(q) !== -1 && hits.length < 18){
+            hits.push({ kind:'lesson', badge:'📘 درس', title:ls.t, sub:s.name + ' • ' + ch.title, subj:s.id, ch:ci, l:li });
+          }
+        });
+      });
+    });
+    FORMULAS.forEach(function(f){
+      if((f.name + ' ' + f.f + ' ' + (f.note||'')).toLowerCase().indexOf(q) !== -1 && hits.length < 30){
+        hits.push({ kind:'formula', badge:'📐 فرمول/قانون', title:f.name, sub:f.f + (f.note ? ' — ' + f.note : ''), subj:f.subj || 'math' });
+      }
+    });
+    FLASHCARDS.forEach(function(c, idx){
+      if((c.q + ' ' + c.a + ' ' + c.subj).toLowerCase().indexOf(q) !== -1 && hits.length < 40){
+        hits.push({ kind:'flash', badge:'🗂️ فلش‌کارت', title:c.q, sub:c.subj + ' — ' + c.a, subj:c.subjId || 'all', idx:idx });
+      }
+    });
+    CURRICULUM.forEach(function(s){
+      if(hits.length >= 50) return;
+      s.chapters.forEach(function(ch, ci){
+        if(hits.length >= 50) return;
+        var qs = getExercisesFor(s.id, ci) || [];
+        qs.forEach(function(ex, ei){
+          if(hits.length >= 50) return;
+          if((ex.q + ' ' + (ex.sol||'')).toLowerCase().indexOf(q) !== -1){
+            hits.push({ kind:'q', badge:'❓ سوال', title:ex.q, sub:s.name + ' • ' + ch.title, subj:s.id, ch:ci, pIdx:ei });
+          }
+        });
+      });
+    });
+    if(!hits.length){
+      out.innerHTML = '<div class="trap-box">موردی برای «'+esc(inp.value)+'» پیدا نشد. با یک کلمه کوتاه‌تر امتحان کن.</div>';
+      return;
+    }
+    out.innerHTML = '<div class="tiny muted" style="margin-bottom:6px">'+faNum(hits.length)+' نتیجه پیدا شد:</div>'
+      + hits.map(function(h, hi){
+          return '<button class="gsearch-item" data-ghi="'+hi+'">'
+            + '<div class="row-between"><strong style="font-size:13.5px">'+esc(h.title.slice(0,95))+'</strong><span class="pill-tag" style="flex-shrink:0">'+h.badge+'</span></div>'
+            + '<div class="tiny muted">'+esc(String(h.sub||'').slice(0,110))+'</div></button>';
+        }).join('');
+    Array.prototype.forEach.call(out.querySelectorAll('.gsearch-item'), function(btn){
+      btn.onclick = function(){
+        var h = hits[Number(btn.getAttribute('data-ghi'))];
+        closeModal('globalSearchModal');
+        if(h.kind === 'lesson') go('lesson', { subj:h.subj, ch:h.ch, l:h.l });
+        else if(h.kind === 'formula') go('formulas', { subj:h.subj });
+        else if(h.kind === 'flash') go('flashcards', { subj:h.subj });
+        else go('practice', { subj:h.subj, ch:h.ch, pIdx:h.pIdx || 0 });
+      };
+    });
+  }
+  inp.oninput = run;
+  run();
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 120);
+}
+window.openGlobalSearch = openGlobalSearch;
+
+function renderExamNightSummary(){
+  var fSubj = activeParams.subj || 'all';
+  function draw(){
+    var hlKeys = Object.keys(state.highlights || {});
+    var hlItems = [];
+    hlKeys.forEach(function(k){
+      var v = state.highlights[k];
+      if(!v || !v.color) return;
+      if(fSubj === 'all' || v.subj === fSubj) hlItems.push(v);
+    });
+    var trapItems = [];
+    CURRICULUM.forEach(function(s){
+      if(fSubj !== 'all' && s.id !== fSubj) return;
+      s.chapters.forEach(function(ch, ci){
+        (ch.lessons || []).forEach(function(ls, li){
+          var sc = (ls.sections && ls.sections[0]) || {};
+          var tr = getTrapFor(s.id, ci, sc);
+          if(tr && trapItems.length < 24){
+            trapItems.push({ subjName:s.name, icon:s.icon, subj:s.id, ch:ci, l:li, chTitle:ch.title, lessonT:ls.t, trap:tr });
+          }
+        });
+      });
+    });
+    var hlHtml = hlItems.length
+      ? hlItems.map(function(h){
+          var cls = h.color === 'mint' ? 'hl-active-mint' : 'hl-active-yellow';
+          return '<div class="card" style="cursor:pointer" onclick="go(\'lesson\',{subj:\''+esc(h.subj||'math')+'\',ch:'+(h.ch||0)+',l:'+(h.l||0)+'})">'
+            + '<div class="row-between" style="margin-bottom:4px"><strong class="small">'+esc(h.lessonT||'')+'</strong><span class="pill-tag">'+(h.color==='mint'?'🟢 سبز':'🟡 زرد')+'</span></div>'
+            + '<div class="'+cls+' small">'+esc(h.h ? (h.h+': ') : '')+esc(h.text||'')+'</div></div>';
+        }).join('')
+      : '<div class="card"><div class="small muted">هنوز نکته‌ای را با ماژیک هایلایتر علامت نزده‌ای! داخل هر صفحه درس روی دکمه «🖍️ هایلایت نکته مهم» بزن تا اینجا جمع شوند.</div></div>';
+
+    var trHtml = trapItems.map(function(t){
+      return '<div class="trap-box" style="margin-top:8px;cursor:pointer" onclick="go(\'lesson\',{subj:\''+t.subj+'\',ch:'+t.ch+',l:'+t.l+'})">'
+        + '<strong>'+t.icon+' '+esc(t.subjName)+' — '+esc(t.lessonT)+':</strong><br>'+esc(t.trap)+'</div>';
+    }).join('');
+
+    $('appMain').innerHTML = '<div class="row-between" style="margin-bottom:8px">'
+      + '<h2 style="margin:0;font-size:18.5px;font-weight:900">⚡ مرور ۵ دقیقه‌ای شب امتحان</h2>'
+      + '<button class="btn btn-soft btn-sm" onclick="go(\'home\')">← خانه</button></div>'
+      + buildSubjFilterBar(fSubj, 'ensubj')
+      + '<h3 class="card-title" style="margin:10px 0 6px">🖍️ هایلایت‌های من ('+faNum(hlItems.length)+')</h3>'
+      + hlHtml
+      + '<h3 class="card-title" style="margin:14px 0 6px">⚠️ تله‌های طلایی امتحان خرداد</h3>'
+      + trHtml;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ensubj]'), function(b){
+      b.onclick = function(){ fSubj = b.getAttribute('data-ensubj'); draw(); };
+    });
+  }
+  draw();
+}
+window.renderExamNightSummary = renderExamNightSummary;
+
 function renderDrawer(){
   var html = '<div class="drawer-sec-lbl">کتاب‌های درسی پایه نهم</div>';
   CURRICULUM.forEach(function(s){
@@ -3603,6 +4168,7 @@ function renderDrawer(){
   var wc = wrongCount();
   html += '<div class="drawer-sec-lbl">ابزارهای مطالعه و مرور</div>'
     + '<button class="drawer-link" onclick="go(\'home\')"><span class="dl-main">🏠 صفحه اصلی</span></button>'
+    + '<button class="drawer-link" onclick="go(\'exam_night\')"><span class="dl-main">⚡ مرور ۵ دقیقه‌ای شب امتحان</span></button>'
     + '<button class="drawer-link" onclick="go(\'library\')"><span class="dl-main">📚 کتابخانه پایه نهم</span></button>'
     + '<button class="drawer-link" onclick="go(\'pptx_hub\')"><span class="dl-main">📊 ارائه‌های پاورپوینت درسی</span></button>'
     + '<button class="drawer-link" onclick="go(\'answerkeys\')"><span class="dl-main">🔑 کلید سوالات و پاسخ‌نامه</span></button>'
@@ -3679,6 +4245,7 @@ function go(view, params, skipHist){
   else if(view === 'flashcards') renderFlashcards();
   else if(view === 'book_tools') renderBookTools();
   else if(view === 'final_exam') renderFinalExam();
+  else if(view === 'exam_night') renderExamNightSummary();
   else if(view === 'games') renderGames();
   else if(view === 'pomodoro') renderPomodoro();
   else if(view === 'counseling') renderCounseling();
@@ -3688,10 +4255,13 @@ window.go = go;
 
 /* ---------- Single-Screen Non-Scrolling Home Page ---------- */
 function renderHome(){
-  var ref = state.lastLessonRef || {subj:'math',ch:0,l:0};
+  var sess = state.sessionState && state.sessionState.view === 'lesson' ? state.sessionState : null;
+  var ref = sess ? {subj:sess.subj||'math', ch:sess.ch||0, l:sess.l||0} : (state.lastLessonRef || {subj:'math',ch:0,l:0});
+  var resumePg = sess && sess.page ? sess.page : 0;
   var sObj = getSubject(ref.subj);
   var chObj = sObj.chapters[ref.ch] || sObj.chapters[0];
   var lsObj = chObj.lessons[ref.l] || chObj.lessons[0];
+  var rk = getStudentRank();
 
   var chips = CURRICULUM.map(function(s){
     return '<button class="subj-chip" onclick="go(\'lesson\',{subj:\''+s.id+'\',ch:0,l:0})">'
@@ -3700,20 +4270,27 @@ function renderHome(){
 
   $('appMain').innerHTML = '<div class="home-screen">'
     + '<div>'
-    + '<section class="hero-greeting" style="padding:16px 18px;margin-bottom:10px">'
+    + '<section class="hero-greeting" style="padding:14px 16px;margin-bottom:8px">'
     + '<div class="hero-deco"></div>'
-    + '<h1 style="font-size:20px;margin:0 0 4px">سلام '+esc(state.studentName)+'! 👋</h1>'
-    + '<p style="font-size:13px;margin:0">امروز قدم‌به‌قدم و با آرامش، درس‌های پایه نهم را عالی یاد می‌گیریم.</p>'
+    + '<h1 style="font-size:19px;margin:0 0 3px">سلام '+esc(state.studentName)+'! 👋</h1>'
+    + '<p style="font-size:12.5px;margin:0">امروز قدم‌به‌قدم و با آرامش، درس‌های پایه نهم را عالی یاد می‌گیریم.</p>'
     + '</section>'
-    + '<section class="stats-strip" style="margin-bottom:10px">'
+    + '<div class="rank-banner">'
+    + '<div style="font-size:26px;flex-shrink:0">'+rk.icon+'</div>'
+    + '<div style="flex:1;min-width:0">'
+    + '<div class="row-between"><strong style="font-size:13px">مسیر قهرمانی: '+esc(rk.title)+'</strong><span class="tiny muted num">'+faNum(rk.xp)+' امتیاز</span></div>'
+    + '<div class="rank-bar"><div class="rank-fill" style="width:'+rk.pct+'%"></div></div>'
+    + '<div class="tiny" style="margin-top:3px;opacity:.88">'+esc(rk.msg)+'</div>'
+    + '</div></div>'
+    + '<section class="stats-strip" style="margin-bottom:8px">'
     + '<div class="stat-box"><div class="stat-val num" style="color:var(--amber)">🔥 '+faNum(state.streak || 1)+'</div><div class="stat-lbl">روز پیوسته</div></div>'
     + '<div class="stat-box"><div class="stat-val num" style="color:var(--blue)">🪙 '+faNum(state.coins || 0)+'</div><div class="stat-lbl">سکه امتیاز</div></div>'
     + '<div class="stat-box"><div class="stat-val num" style="color:var(--green)">✓ '+faNum(solvedCount())+'</div><div class="stat-lbl">تمرین حل‌شده</div></div>'
     + '</section>'
-    + '<div class="continue-card" style="margin-bottom:10px" onclick="go(\'lesson\',{subj:\''+ref.subj+'\',ch:'+ref.ch+',l:'+ref.l+'})">'
+    + '<div class="continue-card" style="margin-bottom:8px" onclick="go(\'lesson\',{subj:\''+ref.subj+'\',ch:'+ref.ch+',l:'+ref.l+',page:'+resumePg+'})">'
     + '<div style="display:flex;align-items:center;gap:12px;min-width:0">'
     + '<div class="continue-icon">▶</div>'
-    + '<div style="min-width:0"><div class="tiny muted" style="font-weight:800">ادامه مطالعه</div>'
+    + '<div style="min-width:0"><div class="tiny muted" style="font-weight:800">'+(sess ? ('ادامه جلسه قبلی (صفحه '+faNum(resumePg+1)+')') : 'ادامه مطالعه')+'</div>'
     + '<div style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(lsObj.t)+'</div>'
     + '<div class="tiny muted">'+esc(sObj.name)+' • '+esc(chObj.title)+'</div></div></div>'
     + '<span class="btn btn-primary btn-sm">ادامه</span></div>'
@@ -3721,7 +4298,7 @@ function renderHome(){
     + '<button class="hq-card" onclick="go(\'library\')"><span class="hq-ico" style="background:var(--blue-soft)">📚</span><span>کتابخانه ۱۰ کتاب</span></button>'
     + '<button class="hq-card" onclick="go(\'exams\')"><span class="hq-ico" style="background:var(--green-soft)">📝</span><span>آزمون فصل‌به‌فصل</span></button>'
     + '<button class="hq-card" onclick="go(\'mistakes\')"><span class="hq-ico" style="background:var(--coral-soft)">🔄</span><span>بانک اشتباهات</span></button>'
-    + '<button class="hq-card" onclick="go(\'formulas\')"><span class="hq-ico" style="background:var(--amber-soft)">📐</span><span>فرمول و فلش‌کارت</span></button>'
+    + '<button class="hq-card" onclick="go(\'exam_night\')"><span class="hq-ico" style="background:var(--amber-soft)">⚡</span><span>مرور شب امتحان</span></button>'
     + '</div>'
     + '</div>'
     + '<div>'
@@ -3788,10 +4365,18 @@ function renderLesson(){
   pages.push({ kind:'wrap', label:'یادداشت و جمع‌بندی' });
 
   var pg = Math.max(0, Math.min(pages.length - 1, activeParams.page || 0));
-  var pqIdx = 0, qzIdx = 0, qzAns = {}, vidIdx = 0;
+  var pqIdx = 0, qzIdx = 0, vidIdx = 0;
+  var qzAns = {};
+  if(state.sessionState && state.sessionState.view === 'lesson' && state.sessionState.lkey === lkey && state.sessionState.qzAns && typeof state.sessionState.qzAns === 'object'){
+    qzAns = state.sessionState.qzAns;
+  }
 
   function drawPage(){
     activeParams.page = pg;
+    if(!isCustom){
+      state.sessionState = { view:'lesson', subj:sObj.id, ch:ci, l:li, lkey:lkey, page:pg, qzAns:qzAns, ts:Date.now() };
+      saveState();
+    }
     var p = pages[pg];
     var dots = pages.map(function(_, i){
       return '<button class="pager-dot'+(i===pg?' active':'')+'" data-pg="'+i+'" title="'+esc(pages[i].label)+'"></button>';
@@ -3831,14 +4416,20 @@ function renderLesson(){
     } else if(p.kind === 'section'){
       var sec = p.sec;
       var trapTxt = getTrapFor(sObj.id, ci, sec);
+      var hlKey = lkey + '_' + p.si;
+      var hlRec = (state.highlights && state.highlights[hlKey]) || null;
+      var hlColor = hlRec ? hlRec.color : '';
+      var hlCls = hlColor === 'mint' ? ' hl-active-mint' : (hlColor === 'yellow' ? ' hl-active-yellow' : '');
+      var hlLbl = hlColor === 'yellow' ? '🖍️ تغییر رنگ (سبز)' : (hlColor === 'mint' ? '🖍️ حذف هایلایت' : '🖍️ هایلایت نکته مهم');
       body = '<div class="card page-card">'
         + '<div class="svg-zoomable" id="lessonSecSvg">' + buildSectionGraphicSvg(sObj.id, ci, sec, p.si) + '</div>'
         + '<h3 class="card-title">'+esc(sec.h || '')+'</h3>'
-        + '<div class="tutor-text" style="font-size:15.5px;line-height:2.05">'+esc(sec.body || '').replace(/\n/g,'<br>')+'</div>'
+        + '<div class="tutor-text'+hlCls+'" id="secBodyTxt" style="font-size:15.5px;line-height:2.05">'+esc(sec.body || '').replace(/\n/g,'<br>')+'</div>'
         + (sec.rule ? '<div class="rule-box">📌 نکته کلیدی: '+esc(sec.rule)+'</div>' : '')
         + (sec.ex ? '<div class="example-box"><strong>✍️ مثال حل‌شده:</strong> '+esc(sec.ex)+'</div>' : '')
         + '<div class="btn-row" style="margin-top:12px">'
-        + '<button class="btn btn-amber btn-sm" id="simpleToggleBtn">💡 ساده‌تر توضیح بده!</button></div>'
+        + '<button class="btn btn-amber btn-sm" id="simpleToggleBtn">💡 ساده‌تر توضیح بده!</button>'
+        + '<button class="btn btn-soft btn-sm" id="highlightSecBtn">'+hlLbl+'</button></div>'
         + '<div class="simple-box hidden" id="simpleBox"><strong>توضیح خیلی ساده معلم:</strong><br>'+esc(sec.simple || lsObj.intro || '')+'</div>'
         + '<div class="trap-box"><strong>⚠️ تله امتحانی معلم:</strong> '+esc(trapTxt)+'</div>'
         + '</div>';
@@ -3865,7 +4456,7 @@ function renderLesson(){
         + q.opts.map(function(o, oi){
             return '<button class="opt-btn lp-opt" data-oi="'+oi+'"><span class="opt-idx">'+faNum(oi+1)+'</span><span>'+esc(o)+'</span></button>';
           }).join('') + '</div>'
-        + '<div id="lpFbSlot">'+(attA !== undefined ? '<div class="feedback-box '+(attA===q.ans?'ok':'err')+'"><strong>✅ گزینه صحیح: '+esc(q.opts[q.ans])+'</strong><div class="sol-box"><strong>📝 توضیح تشریحی معلم:</strong> '+esc(q.sol)+'</div></div>' : '')+'</div>'
+        + '<div id="lpFbSlot">'+(attA !== undefined ? '<div class="feedback-box '+(attA===q.ans?'ok':'err')+'"><strong>✅ گزینه صحیح: '+esc(q.opts[q.ans])+'</strong>'+(attA!==q.ans ? explainWrongChoice(q.opts[attA], q.opts[q.ans], q.sol) : '')+'<div class="sol-box"><strong>📝 توضیح تشریحی معلم:</strong> '+esc(q.sol)+'</div></div>' : '')+'</div>'
         + '<div class="btn-row" style="justify-content:space-between;margin-top:12px">'
         + '<button class="btn btn-soft btn-sm" id="lpPrevBtn" '+(pqIdx===0?'disabled':'')+'>▶ تمرین قبلی</button>'
         + (sObj.id==='math'?'<button class="btn btn-outline btn-sm" onclick="go(\'practice\',{subj:\'math\',ch:'+ci+'})">بانک کامل ۵۴ تمرین</button>':'')
@@ -3977,7 +4568,17 @@ function renderLesson(){
       if(!state.completedLessons[lkey]){
         state.completedLessons[lkey] = true; isDone = true;
         addCoins(15); playTone('ok'); celebrate();
-        toast('آفرین! ۱۵ سکه پاداش یادگیری گرفتی 🌟'); drawPage();
+        toast('آفرین! ۱۵ سکه پاداش یادگیری گرفتی 🌟⭐'); drawPage();
+        var hd = $('lessonSwipeWrap');
+        if(hd){
+          var vb = document.createElement('div');
+          vb.className = 'card';
+          vb.style.cssText = 'text-align:center;margin-bottom:8px;background:linear-gradient(135deg,#FEF3C7,#DCFCE7)';
+          vb.innerHTML = '<div class="victory-stars">⭐ 🌟 ✨</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px">'
+            + mascotSvg('happy jump', '#FEF3C7', '🏆')
+            + '<strong>درس تکمیل شد! +۱۵ سکه گرفتی!</strong></div>';
+          hd.insertBefore(vb, hd.firstChild);
+        }
       } else toast('این درس قبلاً تکمیل شده است.');
     };
 
@@ -4035,10 +4636,11 @@ function renderLesson(){
             var pf = $('audProgFill'); if(pf) pf.style.width = Math.round(((curIdx + 1) / Math.max(1, tot)) * 100) + '%';
             var mapped = Math.min(transcriptParas.length - 1, Math.floor((curIdx / Math.max(1, tot)) * transcriptParas.length));
             highlightKaraokeParagraph(mapped);
-          }
+          },
+          lkey
         );
       };
-      $('openTranscriptBtn').onclick = function(){ openTranscriptModal(lsObj.t, transcriptParas, fullReadText); };
+      $('openTranscriptBtn').onclick = function(){ openTranscriptModal(lsObj.t, transcriptParas, fullReadText, lkey); };
       $('audStopBtn').onclick = function(){ stopAllSpeech(); var pf=$('audProgFill'); if(pf) pf.style.width='0%'; $('audStopBtn').classList.add('hidden'); $('audStatus').textContent = 'متوقف شد'; };
       $('audSpeedSel').onchange = function(){
         var sp = parseFloat(this.value) || 1;
@@ -4047,6 +4649,28 @@ function renderLesson(){
       };
     } else if(p.kind === 'section'){
       $('simpleToggleBtn').onclick = function(){ $('simpleBox').classList.toggle('hidden'); };
+      if($('highlightSecBtn')){
+        $('highlightSecBtn').onclick = function(){
+          if(!state.highlights || typeof state.highlights !== 'object') state.highlights = {};
+          var hlk = lkey + '_' + p.si;
+          var cur = (state.highlights[hlk] && state.highlights[hlk].color) || '';
+          var nxt = cur === '' ? 'yellow' : (cur === 'yellow' ? 'mint' : '');
+          if(!nxt){
+            delete state.highlights[hlk];
+            toast('هایلایت حذف شد.');
+          } else {
+            state.highlights[hlk] = {
+              subj:sObj.id, ch:ci, l:li,
+              lessonT:lsObj.t, h:(p.sec && p.sec.h) || '',
+              text:String((p.sec && p.sec.body) || '').slice(0, 260),
+              color:nxt
+            };
+            toast('نکته در مرور ۵ دقیقه‌ای شب امتحان ذخیره شد 🖍️');
+          }
+          saveState();
+          drawPage();
+        };
+      }
     } else if(p.kind === 'en_lines'){
       Array.prototype.forEach.call(document.querySelectorAll('.spk-btn'), function(btn){
         btn.onclick = function(){ speakEn(btn.getAttribute('data-en'), parseFloat($('enRateSel').value) || 0.95); };
@@ -4083,7 +4707,7 @@ function renderLesson(){
           } else {
             btn.classList.add('wrong'); document.querySelectorAll('.lp-opt')[qCur.ans].classList.add('correct');
             playTone('err'); state.wrongBank[qCur.id] = qCur; saveState();
-            $('lpFbSlot').innerHTML = '<div class="feedback-box err"><strong>نیاز به مرور دارد</strong> (به بانک اشتباهات اضافه شد)<div class="sol-box"><strong>✅ گزینه صحیح:</strong> '+esc(qCur.opts[qCur.ans])+'<br><strong>📝 توضیح تشریحی معلم:</strong> '+esc(qCur.sol)+'</div></div>';
+            $('lpFbSlot').innerHTML = '<div class="feedback-box err"><strong>نیاز به مرور دارد</strong> (به بانک اشتباهات اضافه شد)' + explainWrongChoice(qCur.opts[ch], qCur.opts[qCur.ans], qCur.sol) + '<div class="sol-box"><strong>✅ گزینه صحیح:</strong> '+esc(qCur.opts[qCur.ans])+'<br><strong>📝 توضیح تشریحی معلم:</strong> '+esc(qCur.sol)+'</div></div>';
           }
         };
       });
@@ -4117,6 +4741,10 @@ function renderLesson(){
         } else {
           state.examHistory.push({ title: sObj.name + ' - ' + lsObj.t, score: score20, date: todayStr() });
           saveState();
+          if(score20 >= 12){
+            celebrate();
+            resHtml = '<div style="text-align:center;margin-bottom:8px"><div class="victory-stars">⭐ 🏆 ✨</div>'+mascotSvg('happy jump', '#DCFCE7', '🎉')+'</div>' + resHtml;
+          }
           if(lock.unlocked) resHtml += renderDetailedKeyHtml(lqQs);
           else resHtml += '<div class="lock-card"><strong>🔒 پاسخ‌نامه تشریحی قفل است</strong><div class="small muted">پس از اتمام شمارش ۵ دقیقه ('+fmtMs(lock.msLeft)+') یا یک بار خروج و ورود مجدد باز می‌شود.</div></div>';
         }
@@ -4419,6 +5047,8 @@ function renderPractice(){
 
   function draw(){
     activeParams.pIdx = pIdx;
+    state.sessionState = { view:'practice', subj:subj, ch:ci, tier:tier, pIdx:pIdx, ts:Date.now() };
+    saveState();
     var item = shown[pIdx];
     var hdr = '<div class="row-between" style="margin-bottom:8px">'
       + '<div><h2 style="margin:0;font-size:17.5px;font-weight:900">🧩 '+esc(chObj.title)+'</h2>'
@@ -4445,7 +5075,7 @@ function renderPractice(){
           return '<button class="opt-btn pr-opt" data-oi="'+oi+'"><span class="opt-idx">'+faNum(oi+1)+'</span><span>'+esc(o)+'</span></button>';
         }).join('')
       + '</div><div id="pracFbSlot">'
-      + (attAns !== undefined ? '<div class="feedback-box '+(attAns===item.ans?'ok':'err')+'"><strong>✅ گزینه صحیح: '+esc(item.opts[item.ans])+'</strong><div class="sol-box"><strong>📝 توضیح تشریحی معلم:</strong> '+esc(item.sol)+'</div></div>' : '')
+      + (attAns !== undefined ? '<div class="feedback-box '+(attAns===item.ans?'ok':'err')+'"><strong>✅ گزینه صحیح: '+esc(item.opts[item.ans])+'</strong>'+(attAns!==item.ans ? explainWrongChoice(item.opts[attAns], item.opts[item.ans], item.sol) : '')+'<div class="sol-box"><strong>📝 توضیح تشریحی معلم:</strong> '+esc(item.sol)+'</div></div>' : '')
       + '</div></div>'
       + '<div class="pager-bar">'
       + '<button class="btn btn-soft btn-sm" id="prPrevBtn" '+(pIdx===0?'disabled':'')+'>▶ سوال قبلی</button>'
@@ -4470,7 +5100,7 @@ function renderPractice(){
         } else {
           btn.classList.add('wrong'); buttons[item.ans].classList.add('correct');
           playTone('err'); state.wrongBank[item.id] = item; saveState();
-          fb.innerHTML = '<div class="feedback-box err"><strong>درست نیست، دوباره تکرار کن!</strong> این سوال به «بانک اشتباهات من» اضافه شد.<div class="sol-box"><strong>✅ گزینه صحیح:</strong> '+esc(item.opts[item.ans])+'<br><strong>📝 توضیح تشریحی معلم:</strong> '+esc(item.sol)+'</div></div>';
+          fb.innerHTML = '<div class="feedback-box err"><strong>درست نیست، دوباره تکرار کن!</strong> این سوال به «بانک اشتباهات من» اضافه شد.'+explainWrongChoice(item.opts[chosen], item.opts[item.ans], item.sol)+'<div class="sol-box"><strong>✅ گزینه صحیح:</strong> '+esc(item.opts[item.ans])+'<br><strong>📝 توضیح تشریحی معلم:</strong> '+esc(item.sol)+'</div></div>';
         }
       };
     });
@@ -4814,20 +5444,35 @@ function renderFormulas(){
 var fcIdx = 0, fcFlip = false;
 function renderFlashcards(){
   var fcSubj = activeParams.subj || 'all';
+  var fcMathCh = 'all';
   function getDeck(){
-    var list = FLASHCARDS.filter(function(c){ return fcSubj === 'all' || c.subjId === fcSubj; });
+    var list = FLASHCARDS.filter(function(c){
+      if(fcSubj !== 'all' && c.subjId !== fcSubj) return false;
+      if(fcSubj === 'math' && fcMathCh !== 'all' && String(c.ch) !== String(fcMathCh)) return false;
+      return true;
+    });
     return list.length ? list : FLASHCARDS;
   }
   function draw(){
     var deck = getDeck();
     var pos = ((fcIdx % deck.length) + deck.length) % deck.length;
     var card = deck[pos];
+    var mathChBar = '';
+    if(fcSubj === 'math'){
+      mathChBar = '<div class="subj-filter-bar" style="margin-top:4px">'
+        + '<button class="subj-chip'+(fcMathCh==='all'?' active':'')+'" data-fcmch="all">همه فصل‌ها ('+faNum(FLASHCARDS.filter(function(x){return x.subjId==='math';}).length)+')</button>';
+      for(var mi=0; mi<8; mi++){
+        mathChBar += '<button class="subj-chip'+(fcMathCh===String(mi)?' active':'')+'" data-fcmch="'+mi+'">فصل '+faNum(mi+1)+'</button>';
+      }
+      mathChBar += '</div>';
+    }
     $('appMain').innerHTML = '<div class="row-between" style="margin-bottom:6px">'
       + '<h2 style="margin:0;font-size:19px;font-weight:900">🗂️ فلش‌کارت مرور سریع</h2>'
       + '<span class="pill-tag num">'+faNum(pos+1)+' از '+faNum(deck.length)+'</span></div>'
       + buildSubjFilterBar(fcSubj, 'fcsubj')
+      + mathChBar
       + '<div class="flash-stage"><div class="flash-card'+(fcFlip?' flipped':'')+'" id="fcBox">'
-      + '<span class="pill-tag" style="margin-bottom:10px">'+esc(card.subj)+'</span>'
+      + '<span class="pill-tag" style="margin-bottom:10px">'+esc(card.subj)+(card.subjId==='math'&&card.ch!==undefined?' • فصل '+faNum(card.ch+1):'')+'</span>'
       + '<div style="font-size:18px;font-weight:800;line-height:1.7">'+esc(fcFlip ? card.a : card.q)+'</div>'
       + '<div class="tiny muted" style="margin-top:14px">'+(fcFlip?'پاسخ • برای بازگشت به سوال لمس کنید':'برای دیدن پاسخ لمس کنید')+'</div>'
       + '</div></div>'
@@ -4837,7 +5482,10 @@ function renderFlashcards(){
       + '<button class="btn btn-primary" id="fcNext">بعدی</button>'
       + '</div>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-fcsubj]'), function(b){
-      b.onclick = function(){ fcSubj = b.getAttribute('data-fcsubj'); fcIdx = 0; fcFlip = false; draw(); };
+      b.onclick = function(){ fcSubj = b.getAttribute('data-fcsubj'); fcMathCh = 'all'; fcIdx = 0; fcFlip = false; draw(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fcmch]'), function(b){
+      b.onclick = function(){ fcMathCh = b.getAttribute('data-fcmch'); fcIdx = 0; fcFlip = false; draw(); };
     });
     $('fcBox').onclick = function(){ fcFlip = !fcFlip; draw(); };
     $('fcPrev').onclick = function(){ fcFlip = false; fcIdx = pos - 1; draw(); };
@@ -5081,7 +5729,9 @@ function openBookGameModal(subjId, initialMode){
   }
 
   function renderShell(stageHtml){
-    var modesHtml = '<div class="game-modes">'
+    var rk = getStudentRank();
+    var modesHtml = '<div class="row-between" style="margin-bottom:6px"><span class="pill-tag">'+rk.icon+' '+esc(rk.title)+'</span><span class="tiny muted num">🪙 '+faNum(state.coins||0)+' سکه</span></div>'
+      + '<div class="game-modes">'
       + '<button class="game-mode-btn'+(mode==='drop'?' active':'')+'" data-gm="drop"><span>🧩</span><span>بازی جایگذاری</span></button>'
       + '<button class="game-mode-btn'+(mode==='memory'?' active':'')+'" data-gm="memory"><span>🃏</span><span>جفت‌سازی کارت‌ها</span></button>'
       + '<button class="game-mode-btn'+(mode==='speed'?' active':'')+'" data-gm="speed"><span>⚡</span><span>چالش سرعت با تایمر</span></button>'
@@ -5123,12 +5773,13 @@ function openBookGameModal(subjId, initialMode){
             score += 10; mood = 'happy'; msg = randPraise() + ' ' + (it.tip || '');
             addCoins(5); playTone('ok'); if(idx === total - 1) celebrate();
           } else {
-            mood = 'sad'; msg = 'پاسخ درست «' + it.right + '» بود! ' + (it.tip || '');
+            mood = 'sad'; msg = 'چرا غلط شد؟ «' + u.opts[picked] + '» با این مفهوم نمی‌خواند. پاسخ درست: «' + it.right + '»! ' + (it.tip || '');
             playTone('err');
           }
           idx++;
           if(idx >= total){
-            renderShell('<div class="card" style="text-align:center"><div class="mascot-stage">'+mascotSvg('happy',gColor,'🏆')+'<div class="mascot-bubble">آفرین! تمام '+faNum(total)+' مرحله را با امتیاز '+faNum(score)+' تمام کردی!</div></div>'
+            celebrate();
+            renderShell('<div class="card" style="text-align:center"><div class="victory-stars">⭐ 🏆 ✨</div><div class="mascot-stage">'+mascotSvg('happy jump',gColor,'🏆')+'<div class="mascot-bubble">آفرین! تمام '+faNum(total)+' مرحله را با امتیاز '+faNum(score)+' تمام کردی!</div></div>'
               + '<button class="btn btn-primary" id="gdReplay">شروع دوباره ↻</button></div>');
             $('gdReplay').onclick = function(){ startDropGame(); };
           } else draw();
@@ -5154,9 +5805,9 @@ function openBookGameModal(subjId, initialMode){
       }).join('') + '</div>';
       var html = '<div class="card"><div class="row-between" style="margin-bottom:8px"><strong>🃏 جفت‌سازی کارت‌ها</strong>'
         + '<span class="pill-tag num">جفت: '+faNum(matched)+'/'+faNum(deckPairs.length)+' • حرکت: '+faNum(moves)+'</span></div>'
-        + '<div class="mascot-stage">'+mascotSvg(mood, gColor, '🃏')+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
+        + '<div class="mascot-stage">'+mascotSvg(matched===deckPairs.length?'happy jump':mood, gColor, '🃏')+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
         + gridHtml
-        + (matched === deckPairs.length ? '<div style="text-align:center;margin-top:12px"><button class="btn btn-green" id="memReplay">دور جدید (+۱۵ سکه) ↻</button></div>' : '')
+        + (matched === deckPairs.length ? '<div style="text-align:center;margin-top:12px"><div class="victory-stars" style="margin-bottom:6px">⭐ 🌟 ✨</div><br><button class="btn btn-green" id="memReplay">دور جدید (+۱۵ سکه) ↻</button></div>' : '')
         + '</div>';
       renderShell(html);
       if($('memReplay')) $('memReplay').onclick = startMemoryGame;
@@ -5210,7 +5861,7 @@ function openBookGameModal(subjId, initialMode){
     function finish(){
       clearGameTimer();
       celebrate();
-      renderShell('<div class="card" style="text-align:center"><div class="mascot-stage">'+mascotSvg('happy',gColor,'⚡')+'<div class="mascot-bubble">چالش سرعت تمام شد! امتیاز نهایی تو: '+faNum(score)+' از '+faNum(total*10)+'</div></div>'
+      renderShell('<div class="card" style="text-align:center"><div class="victory-stars">⭐ ⚡ 🏆</div><div class="mascot-stage">'+mascotSvg('happy jump',gColor,'⚡')+'<div class="mascot-bubble">چالش سرعت تمام شد! امتیاز نهایی تو: '+faNum(score)+' از '+faNum(total*10)+'</div></div>'
         + '<button class="btn btn-primary" id="spdReplay">چالش دوباره ↻</button></div>');
       $('spdReplay').onclick = startSpeedGame;
     }
@@ -5231,7 +5882,7 @@ function openBookGameModal(subjId, initialMode){
           if(picked === it.ans){
             score += 10; mood = 'happy'; msg = randPraise(); addCoins(5); playTone('ok');
           } else {
-            mood = 'sad'; msg = 'پاسخ درست «' + it.opts[it.ans] + '» بود. ' + (it.tip || ''); playTone('err');
+            mood = 'sad'; msg = 'چرا غلط شد؟ گزینه «' + it.opts[picked] + '» تله سرعت است؛ پاسخ دقیق «' + it.opts[it.ans] + '» بود. ' + (it.tip || ''); playTone('err');
           }
           idx++;
           if(idx >= total) finish(); else nextQ();
@@ -5260,12 +5911,12 @@ function openBookGameModal(subjId, initialMode){
         if(val === isTrue){
           score += 8; mood = 'happy'; msg = randPraise(); addCoins(4); playTone('ok');
         } else {
-          mood = 'sad'; msg = 'پاسخ دقیق «' + p.right + '» بود! ' + (p.tip || ''); playTone('err');
+          mood = 'sad'; msg = 'چرا غلط شد؟ «' + p.left + '» با این گزینه جور نیست؛ پاسخ دقیق «' + p.right + '» بود! ' + (p.tip || ''); playTone('err');
         }
         idx++;
         if(idx >= total){
           celebrate();
-          renderShell('<div class="card" style="text-align:center"><div class="mascot-stage">'+mascotSvg('happy',gColor,'🏆')+'<div class="mascot-bubble">عالی بود! امتیاز نهایی تو: '+faNum(score)+'</div></div>'
+          renderShell('<div class="card" style="text-align:center"><div class="victory-stars">⭐ 🏆 ✨</div><div class="mascot-stage">'+mascotSvg('happy jump',gColor,'🏆')+'<div class="mascot-bubble">عالی بود! امتیاز نهایی تو: '+faNum(score)+'</div></div>'
             + '<button class="btn btn-primary" id="tfReplay">شروع دوباره ↻</button></div>');
           $('tfReplay').onclick = startTfGame;
         } else draw();
@@ -5846,6 +6497,8 @@ function openSecretStudio(){
         + '<select class="input" id="secMedL" style="flex:1"></select></div>'))
         + '<div id="secResBody"></div>';
     } else {
+      var savedGemKey = '';
+      try{ savedGemKey = localStorage.getItem('ninth_grade_gemini_key') || ''; }catch(e){}
       body = '<div class="field"><label>آدرس فایل update.json گیت‌هاب (GET بدون هدر)</label>'
         + '<input class="input ltr" id="secManUrl" value="'+esc(oc.manifestUrl||'')+'"></div>'
         + '<div class="field"><label>لینک خام index.html گیت‌هاب</label>'
@@ -5854,11 +6507,16 @@ function openSecretStudio(){
         + '<input class="input ltr" id="secBinUrl" value="'+esc(oc.jsonBinUrl||'')+'"></div>'
         + '<div class="field"><label>کلید دسترسی X-Master-Key</label>'
         + '<input class="input ltr" id="secBinKey" value="'+esc(oc.masterKey||'')+'"></div>'
+        + '<div class="field"><label>کلید API جمنای (برای تولید صدای طبیعی فارسی)</label>'
+        + '<input class="input ltr" id="secGeminiKey" placeholder="AIza... (اختیاری — برای صدای طبیعی جمنای)" value="'+esc(savedGemKey)+'"></div>'
         + '<div class="field"><label>لینک گیت‌هاب پیجز</label>'
         + '<input class="input ltr" id="secPagesUrl" value="'+esc(oc.pagesUrl||'')+'"></div>'
         + '<div class="field"><label>تغییر رمز چهار رقمی</label>'
         + '<input class="input ltr" id="secNewPin" value="'+esc(state.pin||'1744')+'"></div>'
-        + '<button class="btn btn-primary btn-block" id="secSaveCfg">ذخیره تنظیمات انتشار</button>'
+        + '<div class="btn-row" style="gap:8px;flex-wrap:wrap">'
+        + '<button class="btn btn-primary" style="flex:1;min-width:160px" id="secSaveCfg">ذخیره تنظیمات انتشار</button>'
+        + '<button class="btn btn-green" style="flex:1;min-width:200px" id="secExportHtmlBtn">📥 دانلود فایل کامل برنامه (index.html) برای ساخت APK</button>'
+        + '</div>'
         + '<button class="btn btn-green btn-block" style="margin-top:8px" id="secRunOtaBtn">🔄 بررسی و اعمال فوری به‌روزرسانی</button>'
         + '<div class="divider"></div>'
         + '<h4 style="margin:6px 0">افزودن درس جدید روی این دستگاه</h4>'
@@ -6129,23 +6787,35 @@ function openSecretStudio(){
             d.onclick = function(){ medSlotIdx = Number(d.getAttribute('data-msd')); drawResBody(); };
           });
           bindSwipe($('secVidSwipe'), function(){ if(medSlotIdx>0){ medSlotIdx--; drawResBody(); } }, function(){ if(medSlotIdx<5){ medSlotIdx++; drawResBody(); } });
-          var allVidRows = '';
-          CURRICULUM.forEach(function(sIt){
-            var tList = (APARAT_TEACHERS[sIt.id] || ['دبیران برتر پایه نهم']).join('، ');
-            sIt.chapters.forEach(function(cIt, cii){
-              cIt.lessons.forEach(function(lIt, lii){
-                var apUrl = 'https://www.aparat.com/result/' + encodeURIComponent(sIt.name + ' نهم ' + lIt.t);
-                allVidRows += '<div class="res-row"><div class="small"><strong>'+sIt.icon+' '+esc(sIt.name)+'</strong> — '+esc(cIt.title)+': '+esc(lIt.t)+'</div>'
-                  + '<div class="tiny muted" style="margin:3px 0">دبیران: '+esc(tList)+'</div>'
-                  + '<div class="btn-row"><a class="btn btn-coral btn-sm" href="'+apUrl+'" target="_blank" rel="noopener noreferrer">▶ آپارات</a>'
-                  + '<button class="btn btn-soft btn-sm sec-vid-tr" data-vs="'+sIt.id+'" data-vc="'+cii+'" data-vl="'+lii+'">📜 متن کامل این ویدیو</button>'
-                  + '<button class="btn btn-green btn-sm sec-vid-dl" data-vs="'+sIt.id+'" data-vc="'+cii+'" data-vl="'+lii+'">📥 دانلود و ذخیره برای آفلاین</button></div></div>';
-              });
+          var vidSubjBar = '<div class="subj-filter-bar" id="secVidSubjBar" style="margin:10px 0 8px">'
+            + CURRICULUM.map(function(sIt){
+                return '<button class="subj-chip'+(sIt.id===resSubjMem?' active':'')+'" data-vsbj="'+sIt.id+'">'+sIt.icon+' '+esc(sIt.name.replace(/ پایه نهم$/,''))+'</button>';
+              }).join('') + '</div>';
+          var bookVidRows = '';
+          var tListCur = (APARAT_TEACHERS[sObj.id] || ['دبیران برتر پایه نهم']).join('، ');
+          sObj.chapters.forEach(function(cIt, cii){
+            cIt.lessons.forEach(function(lIt, lii){
+              var apUrl = 'https://www.aparat.com/result/' + encodeURIComponent(sObj.name + ' نهم ' + lIt.t);
+              bookVidRows += '<div class="res-row"><div class="small"><strong>'+sObj.icon+' '+esc(cIt.title)+':</strong> '+esc(lIt.t)+'</div>'
+                + '<div class="tiny muted" style="margin:3px 0">دبیران: '+esc(tListCur)+'</div>'
+                + '<div class="btn-row"><a class="btn btn-coral btn-sm" href="'+apUrl+'" target="_blank" rel="noopener noreferrer">▶ آپارات</a>'
+                + '<button class="btn btn-soft btn-sm sec-vid-tr" data-vs="'+sObj.id+'" data-vc="'+cii+'" data-vl="'+lii+'">📜 متن کامل این ویدیو</button>'
+                + '<button class="btn btn-green btn-sm sec-vid-dl" data-vs="'+sObj.id+'" data-vc="'+cii+'" data-vl="'+lii+'">📥 دانلود و ذخیره برای آفلاین</button></div></div>';
             });
           });
           var extraVidWrap = document.createElement('div');
-          extraVidWrap.innerHTML = '<div class="small muted" style="margin:10px 0 6px;font-weight:800">فهرست پیوسته تمام ویدیوهای پیشنهادی پایه نهم (با متن آفلاین خودکار):</div><div class="res-list-scroll">'+allVidRows+'</div>';
+          extraVidWrap.innerHTML = '<div class="small muted" style="margin:10px 0 4px;font-weight:800">انتخاب کتاب برای مدیریت ویدیوها (فقط درس‌های همان کتاب):</div>'
+            + vidSubjBar
+            + '<div class="res-list-scroll">'+bookVidRows+'</div>';
           $('secResBody').appendChild(extraVidWrap);
+          Array.prototype.forEach.call(document.querySelectorAll('#secVidSubjBar [data-vsbj]'), function(sb){
+            sb.onclick = function(){
+              resSubjMem = sb.getAttribute('data-vsbj');
+              resChMem = 0; resLMem = 0; medSlotIdx = 0;
+              $('secMedSubj').value = resSubjMem;
+              fillMedCh();
+            };
+          });
           Array.prototype.forEach.call(document.querySelectorAll('.sec-vid-tr'), function(tb){
             tb.onclick = function(){
               var sI = getSubject(tb.getAttribute('data-vs'));
@@ -6223,10 +6893,34 @@ function openSecretStudio(){
         state.otaConfig.masterKey = $('secBinKey').value.trim();
         state.otaConfig.githubUrl = $('secGhUrl').value.trim();
         state.otaConfig.pagesUrl = $('secPagesUrl').value.trim();
+        var gk = $('secGeminiKey') ? $('secGeminiKey').value.trim() : '';
+        try{
+          if(gk) localStorage.setItem('ninth_grade_gemini_key', gk);
+          else localStorage.removeItem('ninth_grade_gemini_key');
+        }catch(e){}
         var np = $('secNewPin').value.trim();
         if(np.length >= 4) state.pin = np;
-        saveState(); toast('تنظیمات ذخیره شد ✓');
+        saveState(); toast('تنظیمات انتشار و کلید جمنای ذخیره شد ✓');
       };
+      if($('secExportHtmlBtn')){
+        $('secExportHtmlBtn').onclick = function(){
+          try{
+            var htmlStr = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            var blob = new Blob([htmlStr], { type:'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1200);
+            toast('فایل کامل برنامه (index.html) آماده و دانلود شد ✓');
+          }catch(e){
+            toast('خطا در ساخت فایل خروجی index.html.');
+          }
+        };
+      }
       $('secRunOtaBtn').onclick = function(){
         closeModal('secretModal');
         go('settings', { autoUpdate: true });
@@ -6316,6 +7010,7 @@ $('closeDrawerBtn').onclick = function(){ toggleDrawer(false); };
 $('drawerBackdrop').onclick = function(){ toggleDrawer(false); };
 $('soundBtn').onclick = function(){ state.sound = !state.sound; saveState(); toast(state.sound?'صدا روشن شد':'صدا خاموش شد'); };
 $('themeBtn').onclick = function(){ state.theme = state.theme==='dark'?'light':'dark'; saveState(); };
+if($('globalSearchBtn')) $('globalSearchBtn').onclick = openGlobalSearch;
 
 updateStreak();
 updateHeaderUI();
