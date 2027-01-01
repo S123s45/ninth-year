@@ -12,7 +12,7 @@
 <script>
 (function(){
   'use strict';
-  var BASE_VER = '2.4.0';
+  var BASE_VER = '2.5.0';
   var VER_KEY = 'ninth_grade_ota_ver';
   var DB_NAME = 'ninth_grade_ota_db';
   var STORE_NAME = 'cached_app_html';
@@ -553,7 +553,26 @@ textarea{resize:vertical;min-height:82px;line-height:1.65}
 .row-between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .gap-8{display:flex;flex-direction:column;gap:8px}
 .divider{height:1px;background:var(--border);margin:12px 0}
-.pill-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.pill-tag{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:800;padding:6px 14px;border-radius:99px;background:var(--surface-2);color:var(--muted);width:auto;min-width:fit-content;white-space:nowrap;flex-shrink:0}
+.svg-zoomable{cursor:zoom-in;transition:transform .15s}
+.svg-zoomable:active{transform:scale(.99)}
+.svg-zoom-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100dvh - 120px);padding:12px}
+.svg-zoom-stage svg{width:100%;max-width:760px;height:auto;max-height:74dvh;border-radius:16px;background:#fff;box-shadow:var(--shadow-lg)}
+.subj-filter-bar{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.subj-chip{padding:7px 13px;border-radius:99px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:800;white-space:nowrap;flex-shrink:0}
+.subj-chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.game-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.game-mode-btn{padding:10px 10px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-weight:800;font-size:12.5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.game-mode-btn.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mem-card{min-height:74px;padding:8px 6px;border-radius:12px;border:2px solid var(--border);background:linear-gradient(135deg,var(--blue),#4F46E5);color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.4;transition:transform .16s,background .16s}
+.mem-card.revealed{background:var(--surface);color:var(--text);border-color:var(--blue)}
+.mem-card.matched{background:var(--green-soft);color:#065F46;border-color:var(--green);opacity:.85}
+.drop-zone{min-height:46px;border:2.5px dashed var(--blue);border-radius:12px;background:var(--blue-soft);padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;min-width:120px;font-weight:900;color:var(--blue);margin:0 6px}
+.speed-timer-bar{width:100%;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:6px 0 10px}
+.speed-timer-fill{height:100%;background:linear-gradient(90deg,var(--coral),var(--amber),var(--green));transition:width .25s linear}
+.res-list-scroll{max-height:54dvh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-left:2px}
+.res-row{border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface)}
 .exam-timer{
   display:inline-flex;align-items:center;gap:5px;padding:5px 11px;
   border-radius:99px;background:var(--coral-soft);color:var(--coral);
@@ -832,6 +851,28 @@ body.dark .transcript-box summary{color:#93C5FD}
   </div>
 </div>
 
+<!-- Fullscreen SVG Textbook Illustration Zoom Modal -->
+<div class="modal-backdrop" id="svgZoomModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span id="svgZoomModalTitle">🔍 تصویر کتاب درسی</span>
+      <button class="modal-close-btn" onclick="closeModal('svgZoomModal')">✕ بستن و بازگشت</button>
+    </div>
+    <div class="modal-body" id="svgZoomModalBody"></div>
+  </div>
+</div>
+
+<!-- Fullscreen Multi-Game Animated Edutainment Modal -->
+<div class="modal-backdrop" id="gameModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span id="gameModalTitle">🎮 بازی آموزشی</span>
+      <button class="modal-close-btn" onclick="closeModal('gameModal')">✕ بستن و بازگشت</button>
+    </div>
+    <div class="modal-body" id="gameModalBody"></div>
+  </div>
+</div>
+
 <div id="confettiLayer"></div>
 <div id="toast"></div>
 
@@ -839,7 +880,7 @@ body.dark .transcript-box summary{color:#93C5FD}
 (function(){
 'use strict';
 
-var APP_VERSION = '2.4.0';
+var APP_VERSION = '2.5.0';
 var STORAGE_KEY = 'smart_academy_9_state_v1';
 var OTA_HTML_KEY = 'ninth_grade_ota_html';
 var OTA_VER_KEY = 'ninth_grade_ota_ver';
@@ -988,6 +1029,10 @@ function closeModal(id){
   if(id === 'pdfModal' && activePdfUrl){
     try{ URL.revokeObjectURL(activePdfUrl); }catch(e){}
     activePdfUrl = null;
+  }
+  if(id === 'gameModal' && window._gameTimer){
+    clearInterval(window._gameTimer);
+    window._gameTimer = null;
   }
   var act = document.querySelectorAll('.active-open');
   for(var j=0; j<act.length; j++) act[j].classList.remove('active-open');
@@ -1162,7 +1207,7 @@ function defaultState(){
     fontSize: 'md',
     attempts: {},
     savedVideos: {},
-    pin: '1234',
+    pin: '1744',
     otaConfig: {
       manifestUrl: DEFAULT_OTA_CONFIG.manifestUrl,
       jsonBinUrl: DEFAULT_OTA_CONFIG.jsonBinUrl,
@@ -1244,50 +1289,50 @@ function addCoins(n){
 var SVGS = {
   setsVenn: {
     cap: 'نمودار ون اشتراک (A ∩ B)، اجتماع (A ∪ B) و تفاضل (A − B)',
-    svg: '<svg viewBox="0 0 380 190" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect x="6" y="6" width="368" height="178" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>'
-      + '<text x="115" y="30" font-size="14" font-weight="bold" fill="#2563EB" text-anchor="middle">مجموعه A</text>'
-      + '<text x="265" y="30" font-size="14" font-weight="bold" fill="#059669" text-anchor="middle">مجموعه B</text>'
-      + '<circle cx="148" cy="96" r="56" fill="#DBEAFE" fill-opacity="0.78" stroke="#2563EB" stroke-width="2.5"/>'
-      + '<circle cx="232" cy="96" r="56" fill="#D1FAE5" fill-opacity="0.78" stroke="#10B981" stroke-width="2.5"/>'
-      + '<text x="114" y="90" font-size="12.5" font-weight="bold" fill="#1E40AF" text-anchor="middle" direction="ltr">A − B</text>'
-      + '<text x="114" y="112" font-size="12" fill="#1E3A8A" text-anchor="middle">۱ ، ۲</text>'
-      + '<text x="190" y="90" font-size="12.5" font-weight="bold" fill="#0F172A" text-anchor="middle" direction="ltr">A ∩ B</text>'
-      + '<text x="190" y="112" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">۳ ، ۴</text>'
-      + '<text x="266" y="90" font-size="12.5" font-weight="bold" fill="#065F46" text-anchor="middle" direction="ltr">B − A</text>'
-      + '<text x="266" y="112" font-size="12" fill="#065F46" text-anchor="middle">۵ ، ۶</text>'
-      + '<rect x="52" y="158" width="276" height="20" rx="8" fill="#EFF6FF"/>'
-      + '<text x="190" y="172" font-size="11.5" font-weight="bold" fill="#1E3A8A" text-anchor="middle" direction="ltr">A ∪ B = { ۱، ۲، ۳، ۴، ۵، ۶ }</text></svg>'
+    svg: '<svg viewBox="0 0 420 212" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="6" y="6" width="408" height="200" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>'
+      + '<text x="122" y="34" font-size="16" font-weight="bold" fill="#1D4ED8" text-anchor="middle">مجموعه A</text>'
+      + '<text x="298" y="34" font-size="16" font-weight="bold" fill="#047857" text-anchor="middle">مجموعه B</text>'
+      + '<circle cx="160" cy="108" r="64" fill="#DBEAFE" fill-opacity="0.82" stroke="#2563EB" stroke-width="3"/>'
+      + '<circle cx="260" cy="108" r="64" fill="#D1FAE5" fill-opacity="0.82" stroke="#10B981" stroke-width="3"/>'
+      + '<text x="126" y="101" font-size="15" font-weight="bold" fill="#1E3A8A" text-anchor="middle" direction="ltr">A − B</text>'
+      + '<text x="126" y="125" font-size="15" font-weight="bold" fill="#1E3A8A" text-anchor="middle">۱ ، ۲</text>'
+      + '<text x="210" y="101" font-size="15" font-weight="bold" fill="#0F172A" text-anchor="middle" direction="ltr">A ∩ B</text>'
+      + '<text x="210" y="125" font-size="15" font-weight="bold" fill="#0F172A" text-anchor="middle">۳ ، ۴</text>'
+      + '<text x="294" y="101" font-size="15" font-weight="bold" fill="#065F46" text-anchor="middle" direction="ltr">B − A</text>'
+      + '<text x="294" y="125" font-size="15" font-weight="bold" fill="#065F46" text-anchor="middle">۵ ، ۶</text>'
+      + '<rect x="44" y="176" width="332" height="24" rx="10" fill="#EFF6FF"/>'
+      + '<text x="210" y="193" font-size="14" font-weight="bold" fill="#1E3A8A" text-anchor="middle" direction="ltr">A ∪ B = { ۱، ۲، ۳، ۴، ۵، ۶ }</text></svg>'
   },
   setsSubset: {
     cap: 'زیرمجموعه بودن (A ⊆ B) و مجموعه مرجع',
-    svg: '<svg viewBox="0 0 380 172" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect x="8" y="8" width="364" height="156" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>'
-      + '<text x="22" y="28" font-size="12" font-weight="bold" fill="#475569">U (مرجع)</text>'
-      + '<ellipse cx="190" cy="88" rx="130" ry="50" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>'
-      + '<text x="86" y="76" font-size="14" font-weight="bold" fill="#1D4ED8" text-anchor="middle">B</text>'
-      + '<ellipse cx="212" cy="90" rx="64" ry="31" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>'
-      + '<text x="212" y="95" font-size="13" font-weight="bold" fill="#92400E" text-anchor="middle" direction="ltr">A ⊆ B</text>'
-      + '<text x="190" y="154" font-size="11" font-weight="bold" fill="#1E293B" text-anchor="middle">هر عضو A عضو B است  ←  A ∩ B = A   و   A ∪ B = B</text></svg>'
+    svg: '<svg viewBox="0 0 420 194" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="8" y="8" width="404" height="178" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,4"/>'
+      + '<text x="24" y="34" font-size="15" font-weight="bold" fill="#334155">U (مجموعه مرجع)</text>'
+      + '<ellipse cx="210" cy="98" rx="146" ry="56" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>'
+      + '<text x="96" y="88" font-size="18" font-weight="bold" fill="#1D4ED8" text-anchor="middle">B</text>'
+      + '<ellipse cx="236" cy="100" rx="74" ry="34" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/>'
+      + '<text x="236" y="106" font-size="16" font-weight="bold" fill="#92400E" text-anchor="middle" direction="ltr">A ⊆ B</text>'
+      + '<text x="210" y="174" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="middle">A ∩ B = A   و   A ∪ B = B</text></svg>'
   },
   numberLine: {
     cap: 'محور اعداد حقیقی (گویا و گنگ در کنار هم محور را پر می‌کنند)',
-    svg: '<svg viewBox="0 0 380 140" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="380" height="140" rx="14" fill="#F8FAFC"/>'
-      + '<line x1="20" y1="74" x2="360" y2="74" stroke="#0F172A" stroke-width="2.5"/>'
-      + '<polygon points="364,74 353,68 353,80" fill="#0F172A"/>'
-      + '<polygon points="16,74 27,68 27,80" fill="#0F172A"/>'
-      + '<g font-size="12" font-weight="bold" text-anchor="middle">'
-      + '<line x1="64" y1="66" x2="64" y2="82" stroke="#334155" stroke-width="2"/><text x="64" y="100">−2</text>'
-      + '<line x1="127" y1="66" x2="127" y2="82" stroke="#334155" stroke-width="2"/><text x="127" y="100">−1</text>'
-      + '<line x1="190" y1="63" x2="190" y2="85" stroke="#2563EB" stroke-width="2.5"/><text x="190" y="100" fill="#2563EB">0</text>'
-      + '<line x1="253" y1="66" x2="253" y2="82" stroke="#334155" stroke-width="2"/><text x="253" y="100">1</text>'
-      + '<line x1="316" y1="66" x2="316" y2="82" stroke="#334155" stroke-width="2"/><text x="316" y="100">2</text>'
-      + '<circle cx="279" cy="74" r="5" fill="#F43F5E"/><text x="279" y="34" fill="#F43F5E" direction="ltr">√2 ≈ 1.41</text>'
-      + '<line x1="279" y1="40" x2="279" y2="68" stroke="#F43F5E" stroke-dasharray="3,2"/>'
-      + '<circle cx="81" cy="74" r="5" fill="#10B981"/><text x="81" y="34" fill="#065F46" direction="ltr">−√3 ≈ −1.73</text>'
-      + '<line x1="81" y1="40" x2="81" y2="68" stroke="#10B981" stroke-dasharray="3,2"/>'
-      + '<text x="190" y="126" font-size="11.5" fill="#334155">ℝ = ℚ (گویا) ∪ ℚ′ (گنگ)</text></g></svg>'
+    svg: '<svg viewBox="0 0 420 162" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="420" height="162" rx="14" fill="#F8FAFC"/>'
+      + '<line x1="22" y1="84" x2="398" y2="84" stroke="#0F172A" stroke-width="3"/>'
+      + '<polygon points="402,84 389,76 389,92" fill="#0F172A"/>'
+      + '<polygon points="18,84 31,76 31,92" fill="#0F172A"/>'
+      + '<g font-size="15" font-weight="bold" text-anchor="middle">'
+      + '<line x1="70" y1="74" x2="70" y2="94" stroke="#334155" stroke-width="2.5"/><text x="70" y="114">−2</text>'
+      + '<line x1="140" y1="74" x2="140" y2="94" stroke="#334155" stroke-width="2.5"/><text x="140" y="114">−1</text>'
+      + '<line x1="210" y1="71" x2="210" y2="97" stroke="#2563EB" stroke-width="3"/><text x="210" y="114" fill="#2563EB">0</text>'
+      + '<line x1="280" y1="74" x2="280" y2="94" stroke="#334155" stroke-width="2.5"/><text x="280" y="114">1</text>'
+      + '<line x1="350" y1="74" x2="350" y2="94" stroke="#334155" stroke-width="2.5"/><text x="350" y="114">2</text>'
+      + '<circle cx="309" cy="84" r="6" fill="#F43F5E"/><text x="309" y="34" font-size="15" fill="#BE123C" direction="ltr">√2 ≈ 1.41</text>'
+      + '<line x1="309" y1="41" x2="309" y2="77" stroke="#F43F5E" stroke-width="2" stroke-dasharray="3,2"/>'
+      + '<circle cx="89" cy="84" r="6" fill="#10B981"/><text x="95" y="34" font-size="15" fill="#047857" direction="ltr">−√3 ≈ −1.73</text>'
+      + '<line x1="89" y1="41" x2="89" y2="77" stroke="#10B981" stroke-width="2" stroke-dasharray="3,2"/>'
+      + '<text x="210" y="146" font-size="15" fill="#0F172A">ℝ = ℚ (گویا) ∪ ℚ′ (گنگ)</text></g></svg>'
   },
   intervalOpenClosed: {
     cap: 'نمایش بازه نیمه‌باز [a , b) روی محور',
@@ -1436,16 +1481,20 @@ var SVGS = {
   },
   sciAtom: {
     cap: 'مدل اتمی بور: هسته (پروتون و نوترون) و مدارهای الکترونی',
-    svg: '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">'
-      + '<rect width="360" height="150" rx="12" fill="#F8FAFC"/>'
-      + '<circle cx="180" cy="75" r="56" fill="none" stroke="#93C5FD" stroke-width="2" stroke-dasharray="5,3"/>'
-      + '<circle cx="180" cy="75" r="34" fill="none" stroke="#2563EB" stroke-width="2"/>'
-      + '<circle cx="180" cy="75" r="16" fill="#F43F5E"/>'
-      + '<text x="180" y="79" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">هسته</text>'
-      + '<circle cx="180" cy="41" r="6" fill="#10B981"/><circle cx="180" cy="109" r="6" fill="#10B981"/>'
-      + '<circle cx="236" cy="75" r="6" fill="#F59E0B"/><circle cx="124" cy="75" r="6" fill="#F59E0B"/>'
-      + '<text x="28" y="42" font-size="11.5" font-weight="bold" fill="#1D4ED8">مدار اول: حداکثر ۲ الکترون</text>'
-      + '<text x="28" y="124" font-size="11.5" font-weight="bold" fill="#B45309">مدار دوم: حداکثر ۸ الکترون</text></svg>'
+    svg: '<svg viewBox="0 0 420 186" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="420" height="186" rx="14" fill="#F8FAFC"/>'
+      + '<circle cx="290" cy="93" r="70" fill="none" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="6,4"/>'
+      + '<circle cx="290" cy="93" r="44" fill="none" stroke="#2563EB" stroke-width="2.5"/>'
+      + '<circle cx="290" cy="93" r="22" fill="#F43F5E"/>'
+      + '<text x="290" y="98" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">هسته</text>'
+      + '<circle cx="290" cy="49" r="7" fill="#10B981"/><circle cx="290" cy="137" r="7" fill="#10B981"/>'
+      + '<circle cx="360" cy="93" r="7" fill="#F59E0B"/><circle cx="220" cy="93" r="7" fill="#F59E0B"/>'
+      + '<rect x="14" y="34" width="186" height="44" rx="10" fill="#DBEAFE"/>'
+      + '<text x="107" y="53" font-size="14" font-weight="bold" fill="#1E3A8A" text-anchor="middle">مدار اول (داخلی)</text>'
+      + '<text x="107" y="71" font-size="14" font-weight="bold" fill="#047857" text-anchor="middle">حداکثر ۲ الکترون</text>'
+      + '<rect x="14" y="106" width="186" height="44" rx="10" fill="#FEF3C7"/>'
+      + '<text x="107" y="125" font-size="14" font-weight="bold" fill="#92400E" text-anchor="middle">مدار دوم (بیرونی)</text>'
+      + '<text x="107" y="143" font-size="14" font-weight="bold" fill="#B45309" text-anchor="middle">حداکثر ۸ الکترون</text></svg>'
   },
   sciForce: {
     cap: 'نیروهای وارد بر جسم روی سطح افقی (قانون‌های نیوتن)',
@@ -2398,44 +2447,80 @@ var OTHER_EXAMS = {
 
 /* ---------- Comprehensive Formula Sheet ---------- */
 var FORMULAS = [
-  {cat:'فصل ۱: مجموعه‌ها', name:'تعداد زیرمجموعه‌ها', f:'2ⁿ', note:'برای مجموعه‌ای با n عضو'},
-  {cat:'فصل ۱: مجموعه‌ها', name:'تعداد اعضای اجتماع', f:'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)', note:'اعضای مشترک فقط یک بار شمرده می‌شوند'},
-  {cat:'فصل ۲: عددهای حقیقی', name:'فاصله دو نقطه روی محور', f:'d(a, b) = |a − b|', note:'همیشه نامنفی است'},
-  {cat:'فصل ۳: هندسه و اثبات', name:'مجموع زوایای داخلی n‌ضلعی', f:'(n − 2) × 180°', note:'برای مثلث ۱۸۰° و چهارضلعی ۳۶۰°'},
-  {cat:'فصل ۳: هندسه و اثبات', name:'نسبت مساحت‌های شکل‌های متشابه', f:'S₁ / S₂ = k²', note:'k نسبت اضلاع متناظر است'},
-  {cat:'فصل ۳: هندسه و اثبات', name:'قضیه فیثاغورس', f:'a² + b² = c²', note:'در مثلث قائم‌الزاویه با وتر c'},
-  {cat:'فصل ۴: توان و ریشه', name:'ضرب و تقسیم با پایه برابر', f:'aᵐ · aⁿ = aᵐ⁺ⁿ  |  aᵐ ÷ aⁿ = aᵐ⁻ⁿ', note:'a ≠ 0'},
-  {cat:'فصل ۴: توان و ریشه', name:'گویا کردن مخرج', f:'a / √b = (a√b) / b', note:'b > 0'},
-  {cat:'فصل ۵: اتحادها', name:'مربع دوجمله‌ای', f:'(a ± b)² = a² ± 2ab + b²', note:'جمله وسطی (2ab) را فراموش نکن!'},
-  {cat:'فصل ۵: اتحادها', name:'اتحاد مزدوج', f:'(a − b)(a + b) = a² − b²', note:'مربع اول منهای مربع دوم'},
-  {cat:'فصل ۵: اتحادها', name:'اتحاد جمله مشترک', f:'(x + a)(x + b) = x² + (a+b)x + ab', note:'مناسب برای تجزیه سه‌جمله‌ای'},
-  {cat:'فصل ۶: خط و دستگاه', name:'معادله خط و شیب', f:'y = mx + b  |  m = (y₂−y₁)/(x₂−x₁)', note:'دو خط موازی: m₁ = m₂'},
-  {cat:'فصل ۷: عبارت‌های گویا', name:'تقسیم عبارت‌های گویا', f:'(A/B) ÷ (C/D) = (A/B) × (D/C)', note:'قبل از ساده‌سازی تجزیه کن و مخرج صفر نشود'},
-  {cat:'فصل ۸: حجم و مساحت', name:'استوانه', f:'V = πr²h  |  S_جانبی = 2πrh', note:'S_کل = 2πrh + 2πr²'},
-  {cat:'فصل ۸: حجم و مساحت', name:'مخروط و هرم', f:'V = ⅓ × S_قاعده × h', note:'یک‌سوم استوانه/منشور هم‌قاعده'},
-  {cat:'فصل ۸: حجم و مساحت', name:'کره و نیم‌کره', f:'V = ⁴⁄₃ πr³  |  S = 4πr²', note:'مساحت کل نیم‌کره توپر: 3πr²'},
-  {cat:'علوم تجربی', name:'تندی، شتاب، نیرو و فشار', f:'v = d/t  |  F = ma  |  P = F/A', note:'W = mg با g ≈ 10 m/s²'}
+  {subj:'math', cat:'ریاضی • فصل ۱: مجموعه‌ها', name:'تعداد زیرمجموعه‌ها', f:'2ⁿ  (ناتُهی: 2ⁿ − 1)', note:'برای مجموعه‌ای با n عضو'},
+  {subj:'math', cat:'ریاضی • فصل ۱: مجموعه‌ها', name:'تعداد اعضای اجتماع', f:'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)', note:'اعضای مشترک فقط یک بار شمرده می‌شوند'},
+  {subj:'math', cat:'ریاضی • فصل ۲: عددهای حقیقی', name:'فاصله دو نقطه روی محور', f:'d(a, b) = |a − b|', note:'همیشه نامنفی است'},
+  {subj:'math', cat:'ریاضی • فصل ۳: هندسه و اثبات', name:'مجموع زوایای داخلی n‌ضلعی', f:'(n − 2) × 180°', note:'مثلث ۱۸۰° و چهارضلعی ۳۶۰°'},
+  {subj:'math', cat:'ریاضی • فصل ۳: هندسه و اثبات', name:'نسبت مساحت‌های متشابه', f:'S₁ / S₂ = k²', note:'k نسبت اضلاع متناظر است'},
+  {subj:'math', cat:'ریاضی • فصل ۳: هندسه و اثبات', name:'قضیه فیثاغورس', f:'a² + b² = c²', note:'در مثلث قائم‌الزاویه با وتر c'},
+  {subj:'math', cat:'ریاضی • فصل ۴: توان و ریشه', name:'ضرب و تقسیم پایه برابر', f:'aᵐ · aⁿ = aᵐ⁺ⁿ  |  aᵐ ÷ aⁿ = aᵐ⁻ⁿ', note:'a ≠ 0'},
+  {subj:'math', cat:'ریاضی • فصل ۴: توان و ریشه', name:'گویا کردن مخرج', f:'a / √b = (a√b) / b', note:'b > 0'},
+  {subj:'math', cat:'ریاضی • فصل ۵: اتحادها', name:'مربع دوجمله‌ای', f:'(a ± b)² = a² ± 2ab + b²', note:'جمله وسطی (2ab) را فراموش نکن!'},
+  {subj:'math', cat:'ریاضی • فصل ۵: اتحادها', name:'اتحاد مزدوج', f:'(a − b)(a + b) = a² − b²', note:'مربع اول منهای مربع دوم'},
+  {subj:'math', cat:'ریاضی • فصل ۵: اتحادها', name:'اتحاد جمله مشترک', f:'(x + a)(x + b) = x² + (a+b)x + ab', note:'مناسب برای تجزیه سه‌جمله‌ای'},
+  {subj:'math', cat:'ریاضی • فصل ۶: خط و دستگاه', name:'معادله خط و شیب', f:'y = mx + b  |  m = (y₂−y₁)/(x₂−x₁)', note:'دو خط موازی: m₁ = m₂'},
+  {subj:'math', cat:'ریاضی • فصل ۷: عبارت‌های گویا', name:'تقسیم عبارت‌های گویا', f:'(A/B) ÷ (C/D) = (A/B) × (D/C)', note:'قبل از ساده‌سازی تجزیه کن و مخرج صفر نشود'},
+  {subj:'math', cat:'ریاضی • فصل ۸: حجم و مساحت', name:'استوانه', f:'V = πr²h  |  S_جانبی = 2πrh', note:'S_کل = 2πrh + 2πr²'},
+  {subj:'math', cat:'ریاضی • فصل ۸: حجم و مساحت', name:'مخروط و هرم', f:'V = ⅓ × S_قاعده × h', note:'یک‌سوم استوانه هم‌قاعده'},
+  {subj:'math', cat:'ریاضی • فصل ۸: حجم و مساحت', name:'کره و نیم‌کره', f:'V = ⁴⁄₃ πr³  |  S = 4πr²', note:'مساحت کل نیم‌کره توپر: 3πr²'},
+  {subj:'science', cat:'علوم تجربی • حرکت و نیرو', name:'تندی متوسط و شتاب', f:'v = d / t  |  a = Δv / Δt', note:'یکای سرعت m/s و شتاب m/s²'},
+  {subj:'science', cat:'علوم تجربی • قانون دوم نیوتن', name:'نیرو و وزن جسم', f:'F = m × a  |  W = m × g', note:'g ≈ 10 N/kg روی زمین'},
+  {subj:'science', cat:'علوم تجربی • فشار', name:'فشار جامد و مایع', f:'P = F / A  |  P_مایع = ρgh', note:'یکای فشار پاسکال (Pa)'},
+  {subj:'science', cat:'علوم تجربی • الکتریسیته و ماشین‌ها', name:'قانون اهم و مزیت مکانیکی', f:'V = I × R  |  MA = R / E', note:'R: نیروی مقاوم، E: نیروی محرک'},
+  {subj:'persian', cat:'فارسی نهم • دستور و آرایه', name:'اجزای جمله اسنادی', f:'نهاد + مسند + فعل اسنادی', note:'فعل‌های اسنادی: است، بود، شد، گشت، گردید'},
+  {subj:'persian', cat:'فارسی نهم • دستور', name:'ساخت بن مضارع و ماضی', f:'بن ماضی: مصدر − ن  |  بن مضارع: امر − ب', note:'مثال: رفتن ← رفت | برو ← رو'},
+  {subj:'persian', cat:'فارسی نهم • آرایه‌های ادبی', name:'فرمول تشبیه', f:'مشبه + مشبه‌به (+ ادات + وجه شبه)', note:'مثال: دلش مثل دریا بزرگ است'},
+  {subj:'writing', cat:'نگارش نهم • ساختار نوشته', name:'سه‌گانه استاندارد انشا', f:'مقدمه ← بدنه (پاراگراف‌های موضوعی) ← نتیجه‌گیری', note:'پاراگراف‌نویسی منسجم و رعایت نشانه‌گذاری'},
+  {subj:'writing', cat:'نگارش نهم • ویرایش', name:'انواع قالب نوشتاری', f:'بندنویسی، گزارش، داستان کوتاه، نامه‌نگاری', note:'هر بند فقط یک ایده اصلی دارد'},
+  {subj:'english', cat:'زبان انگلیسی • Prospect 3', name:'زمان حال استمراری (Present Continuous)', f:'Subject + am/is/are + Verb-ing', note:'برای کاری که همین الان در حال انجام است'},
+  {subj:'english', cat:'زبان انگلیسی • Prospect 3', name:'گذشته ساده و آینده نزدیک', f:'S + V₂/ed  |  S + will + V₀', note:'سوالی با did و will در اول جمله'},
+  {subj:'english', cat:'زبان انگلیسی • Prospect 3', name:'صفات شخصیتی و مقایسه', f:'What is he like?  |  adj + er than', note:'مثال: He is friendly and kind.'},
+  {subj:'arabic', cat:'عربی نهم • صرف فعل', name:'نشانه‌های ماضی و مضارع', f:'مضارع: ی/ت/أ/ن  |  ماضی: شناسه در آخر', note:'ذَهَبْنا (رفتیم) — یَکْتُبُونَ (می‌نویسند)'},
+  {subj:'arabic', cat:'عربی نهم • قواعد حروف', name:'لَمْ، لا و مستقبل', f:'لَمْ + مضارع = ماضی منفی  |  سَ/سَوفَ + مضارع = آینده', note:'لا + مضارع مجزوم = فعل نهی'},
+  {subj:'arabic', cat:'عربی نهم • اسم‌ها', name:'قواعد مثنی و جمع مذکر/مونث سالم', f:'مثنی: ـانِ/ـَینِ | مذکر: ـونَ/ـینَ | مونث: ـات', note:'شناسایی شمار و جنسیت در ترجمه کلیدی است'},
+  {subj:'social', cat:'مطالعات اجتماعی • جغرافیا', name:'عوامل مؤثر بر آب‌وهوا', f:'عرض جغرافیایی + ارتفاع + دوری از دریا', note:'هرچه عرض جغرافیایی کمتر ← هوا گرم‌تر'},
+  {subj:'social', cat:'مطالعات اجتماعی • تاریخ', name:'ترتیب دوره‌های معاصر ایران', f:'قاجار (مشروطه) ← پهلوی ← انقلاب اسلامی ۱۳۵۷', note:'رویدادهای کلیدی و تاریخ‌ها مهم‌اند'},
+  {subj:'payam', cat:'پیام‌های آسمان • اعتقادات و احکام', name:'اصول دین و تقلید', f:'توحید، عدل، نبوت، امامت، معاد', note:'فروع دین: نماز، روزه، خمس، زکات، حج، جهاد و...'},
+  {subj:'payam', cat:'پیام‌های آسمان • قرآن و اخلاق', name:'ارکان ایمان و توبه', f:'شناخت + اقرار قلبی + عمل صالح', note:'ارزش کار به نیت خالصانه است'},
+  {subj:'defense', cat:'آمادگی دفاعی • ایمنی و امداد', name:'اصول سه‌گانه مواجهه با بحران', f:'حفظ خونسردی ← ارزیابی ایمنی ← امدادرسانی (۱۱۵/۱۲۵)', note:'در زلزله: پناهگیری، آرامش، سپس خروج ایمن'},
+  {subj:'defense', cat:'آمادگی دفاعی • پدافند', name:'پدافند غیرعامل', f:'کاهش آسیب بدون استفاده از سلاح', note:'استتار، اختفا، پوشش و مقاوم‌سازی'},
+  {subj:'tech', cat:'کاروفناوری • الگوریتم و فلوچارت', name:'نمادهای اصلی فلوچارت', f:'بیضی: شروع/پایان | مستطیل: پردازش | لوزی: شرط', note:'متوازی‌الاضلاع برای ورودی/خروجی'},
+  {subj:'tech', cat:'کاروفناوری • مهارت‌های دیجیتال', name:'اجزای امنیت و شبکه', f:'رمز قوی + نسخه پشتیبان + پروتکل HTTPS', note:'اطلاعات شخصی را در سایت ناشناس وارد نکن'}
 ];
 
-/* ---------- Flashcards ---------- */
+/* ---------- Flashcards (All 10 9th-Grade Books) ---------- */
 var FLASHCARDS = [
-  {subj:'ریاضی', q:'تعداد زیرمجموعه‌های ناتُهی مجموعه n عضوی؟', a:'2ⁿ − 1'},
-  {subj:'ریاضی', q:'اتحاد مربع مجموع (a + b)² چیست؟', a:'a² + 2ab + b²'},
-  {subj:'ریاضی', q:'اتحاد مزدوج (a − b)(a + b) چیست؟', a:'a² − b²'},
-  {subj:'ریاضی', q:'شرط موازی بودن دو خط چیست؟', a:'شیب‌های برابر (m₁ = m₂)'},
-  {subj:'ریاضی', q:'حجم کره به شعاع r؟', a:'⁴⁄₃ π r³'},
-  {subj:'ریاضی', q:'مساحت کل نیم‌کره توپر؟', a:'3πr²'},
-  {subj:'ریاضی', q:'نسبت مساحت‌های دو مثلث متشابه با نسبت تشابه k؟', a:'k² (مجذور نسبت تشابه)'},
-  {subj:'ریاضی', q:'اگر a < 0 باشد، مقدار |a| چیست؟', a:'−a (مثبت می‌شود)'},
-  {subj:'علوم', q:'فرمول قانون دوم نیوتن؟', a:'F = m × a'},
-  {subj:'علوم', q:'فرمول فشار در جامدات؟', a:'P = F / A (پاسکال)'},
-  {subj:'علوم', q:'سال نوری واحد چیست؟', a:'مسافت (نه زمان!)'},
-  {subj:'فارسی', q:'فعل‌های اسنادی پرکاربرد؟', a:'است، بود، شد، گشت، گردید'},
-  {subj:'فارسی', q:'روش سریع ساخت بن مضارع؟', a:'امر فعل بدون «ب» (بنویس ← نویس)'},
-  {subj:'انگلیسی', q:'What is he like? چه معنایی دارد؟', a:'اخلاق و شخصیت او چطور است؟'},
-  {subj:'عربی', q:'لَمْ بر سر فعل مضارع چه می‌کند؟', a:'معنای فعل را به ماضی منفی تبدیل می‌کند'},
-  {subj:'کاروفناوری', q:'نماد لوزی در فلوچارت؟', a:'تصمیم‌گیری / شرط (بله یا خیر)'},
-  {subj:'مطالعات', q:'مهم‌ترین عامل مؤثر بر آب‌وهوا؟', a:'عرض جغرافیایی'}
+  {subjId:'math', subj:'ریاضی', q:'تعداد زیرمجموعه‌های ناتُهی مجموعه n عضوی؟', a:'2ⁿ − 1'},
+  {subjId:'math', subj:'ریاضی', q:'اتحاد مربع مجموع (a + b)² چیست؟', a:'a² + 2ab + b²'},
+  {subjId:'math', subj:'ریاضی', q:'اتحاد مزدوج (a − b)(a + b) چیست؟', a:'a² − b²'},
+  {subjId:'math', subj:'ریاضی', q:'شرط موازی بودن دو خط چیست؟', a:'شیب‌های برابر (m₁ = m₂)'},
+  {subjId:'math', subj:'ریاضی', q:'حجم کره به شعاع r؟', a:'⁴⁄₃ π r³'},
+  {subjId:'math', subj:'ریاضی', q:'مساحت کل نیم‌کره توپر؟', a:'3πr²'},
+  {subjId:'math', subj:'ریاضی', q:'نسبت مساحت‌های دو مثلث متشابه با نسبت تشابه k؟', a:'k² (مجذور نسبت تشابه)'},
+  {subjId:'math', subj:'ریاضی', q:'اگر a < 0 باشد، مقدار |a| چیست؟', a:'−a (مثبت می‌شود)'},
+  {subjId:'science', subj:'علوم', q:'فرمول قانون دوم نیوتن؟', a:'F = m × a'},
+  {subjId:'science', subj:'علوم', q:'فرمول فشار در جامدات؟', a:'P = F / A (پاسکال)'},
+  {subjId:'science', subj:'علوم', q:'سال نوری واحد چیست؟', a:'مسافت (نه زمان!)'},
+  {subjId:'science', subj:'علوم', q:'مدار اول و دوم مدل اتمی بور حداکثر چند الکترون دارند؟', a:'مدار اول ۲ الکترون • مدار دوم ۸ الکترون'},
+  {subjId:'persian', subj:'فارسی', q:'فعل‌های اسنادی پرکاربرد؟', a:'است، بود، شد، گشت، گردید'},
+  {subjId:'persian', subj:'فارسی', q:'روش سریع ساخت بن مضارع؟', a:'امر فعل بدون «ب» (بنویس ← نویس)'},
+  {subjId:'persian', subj:'فارسی', q:'در جمله «علم نور است» چه آرایه‌ای هست؟', a:'تشبیه (علم به نور تشبیه شده)'},
+  {subjId:'writing', subj:'نگارش', q:'سه بخش اصلی یک انشای استاندارد چیست؟', a:'مقدمه، بدنه، نتیجه‌گیری'},
+  {subjId:'writing', subj:'نگارش', q:'هر پاراگراف خوب باید چند ایده اصلی داشته باشد؟', a:'فقط یک ایده اصلی'},
+  {subjId:'english', subj:'انگلیسی', q:'What is he like? چه معنایی دارد؟', a:'اخلاق و شخصیت او چطور است؟'},
+  {subjId:'english', subj:'انگلیسی', q:'معنی کلمه schedule چیست؟', a:'برنامه زمانی'},
+  {subjId:'english', subj:'انگلیسی', q:'ساختار حال استمراری در انگلیسی چیست؟', a:'am / is / are + فعل + ing'},
+  {subjId:'arabic', subj:'عربی', q:'لَمْ بر سر فعل مضارع چه می‌کند؟', a:'معنای فعل را به ماضی منفی تبدیل می‌کند'},
+  {subjId:'arabic', subj:'عربی', q:'معنی فعل «اِجْلِسْ» و نوع آن؟', a:'بنشین (فعل امر)'},
+  {subjId:'arabic', subj:'عربی', q:'نشانه مثنی در زبان عربی؟', a:'ـانِ یا ـَینِ در آخر اسم'},
+  {subjId:'social', subj:'مطالعات', q:'مهم‌ترین عامل مؤثر بر آب‌وهوا؟', a:'عرض جغرافیایی'},
+  {subjId:'social', subj:'مطالعات', q:'فرمان مشروطه در زمان کدام پادشاه صادر شد؟', a:'مظفرالدین‌شاه قاجار'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'اصول دین پنج‌گانه کدام‌اند؟', a:'توحید، عدل، نبوت، امامت، معاد'},
+  {subjId:'payam', subj:'پیام‌های آسمان', q:'اولین شرط قبولی اعمال از نظر قرآن چیست؟', a:'نیت خالصانه برای رضای خدا'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'پدافند غیرعامل یعنی چه؟', a:'کاهش آسیب‌پذیری بدون استفاده از سلاح'},
+  {subjId:'defense', subj:'آمادگی دفاعی', q:'شماره اورژانس و آتش‌نشانی؟', a:'اورژانس ۱۱۵ • آتش‌نشانی ۱۲۵'},
+  {subjId:'tech', subj:'کاروفناوری', q:'نماد لوزی در فلوچارت؟', a:'تصمیم‌گیری / شرط (بله یا خیر)'},
+  {subjId:'tech', subj:'کاروفناوری', q:'نماد بیضی و مستطیل در فلوچارت چیست؟', a:'بیضی: شروع/پایان • مستطیل: پردازش'}
 ];
 
 /* ---------- Counseling Questions ---------- */
@@ -2871,10 +2956,10 @@ function buildSectionGraphicSvg(subjId, chIdx, sec, si){
     + '<circle cx="15" cy="34" r="3.5" fill="rgba(244,63,94,0.35)"/><circle cx="47" cy="34" r="3.5" fill="rgba(244,63,94,0.35)"/>'
     + '<rect x="44" y="4" width="22" height="22" rx="8" fill="#fff"/><text x="55" y="19" font-size="12" text-anchor="middle">'+badge+'</text>'
     + '</g>'
-    + '<rect x="296" y="12" width="70" height="22" rx="11" fill="rgba(0,0,0,0.24)"/>'
-    + '<text x="331" y="27" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">بخش '+faNum((si||0)+1)+'</text>'
-    + '<text x="364" y="51" font-size="14" font-weight="900" fill="#fff" text-anchor="end">'+esc(title)+'</text>'
-    + '<text x="364" y="72" font-size="10.5" font-weight="600" fill="rgba(255,255,255,0.92)" text-anchor="end">'+esc(sub)+'</text>'
+    + '<rect x="260" y="10" width="106" height="26" rx="13" fill="rgba(0,0,0,0.28)"/>'
+    + '<text x="313" y="27" font-size="12.5" font-weight="800" fill="#fff" text-anchor="middle">بخش '+faNum((si||0)+1)+'</text>'
+    + '<text x="364" y="54" font-size="14" font-weight="900" fill="#fff" text-anchor="end">'+esc(title)+'</text>'
+    + '<text x="364" y="75" font-size="11" font-weight="600" fill="rgba(255,255,255,0.92)" text-anchor="end">'+esc(sub)+'</text>'
     + '</svg></div>';
 }
 
@@ -3015,9 +3100,10 @@ function openLessonPptx(subjId, chIdx, lIdx){
 window.openLessonPptx = openLessonPptx;
 
 /* ---------- Offline PDF Reader Modal (IndexedDB) ---------- */
-function openPdfViewer(pdfKey, title, isCreatorMode){
+function openPdfViewer(pdfKey, title, isCreatorMode, pageNum){
   var creator = !!isCreatorMode;
-  $('pdfModalTitle').textContent = '📄 ' + (title || 'فایل PDF آفلاین');
+  var pNum = parseInt(pageNum, 10) || 0;
+  $('pdfModalTitle').textContent = '📄 ' + (title || 'فایل PDF آفلاین') + (pNum > 0 ? (' — صفحه ' + faNum(pNum)) : '');
   $('pdfModalBody').innerHTML = '<p class="small muted">در حال بارگذاری فایل PDF...</p>';
   openModal('pdfModal');
   getMedia('pdfs', pdfKey, function(blob){
@@ -3036,7 +3122,7 @@ function openPdfViewer(pdfKey, title, isCreatorMode){
         $('pdfQuickAdd').onchange = function(e){
           var f = e.target.files && e.target.files[0]; if(!f) return;
           saveMedia('pdfs', pdfKey, f, function(ok){
-            if(ok){ toast('فایل PDF آفلاین ذخیره شد ✓'); openPdfViewer(pdfKey, title, true); }
+            if(ok){ toast('فایل PDF آفلاین ذخیره شد ✓'); openPdfViewer(pdfKey, title, true, pNum); }
             else toast('ذخیره در IndexedDB ممکن نشد.');
           });
         };
@@ -3044,31 +3130,59 @@ function openPdfViewer(pdfKey, title, isCreatorMode){
       return;
     }
     activePdfUrl = URL.createObjectURL(blob);
+    var pdfSrc = activePdfUrl + (pNum > 0 ? ('#page=' + pNum) : '');
     var controls = '<div class="btn-row" style="margin-top:10px">'
+      + (pNum > 0 ? '<span class="pill-tag">شروع از صفحه '+faNum(pNum)+'</span>' : '')
       + '<a class="btn btn-primary btn-sm" href="'+activePdfUrl+'" download="'+esc((title||'file')+'.pdf')+'">دانلود / باز کردن در نمایشگر گوشی</a>';
     if(creator){
       controls += '<label class="btn btn-soft btn-sm" style="cursor:pointer">جایگزینی PDF<input type="file" accept="application/pdf" id="pdfRepAdd" class="hidden"></label>'
         + '<button class="btn btn-coral btn-sm" id="pdfDelBtn">حذف PDF</button>';
     }
     controls += '</div>';
-    $('pdfModalBody').innerHTML = '<iframe class="pdf-frame" style="height:calc(100dvh - 140px)" src="'+activePdfUrl+'"></iframe>' + controls;
+    $('pdfModalBody').innerHTML = '<iframe class="pdf-frame" style="height:calc(100dvh - 140px)" src="'+pdfSrc+'"></iframe>' + controls;
     if(creator && $('pdfRepAdd')){
       $('pdfRepAdd').onchange = function(e){
         var f = e.target.files && e.target.files[0]; if(!f) return;
-        saveMedia('pdfs', pdfKey, f, function(ok){ if(ok){ toast('فایل PDF جدید ذخیره شد ✓'); openPdfViewer(pdfKey, title, true); } });
+        saveMedia('pdfs', pdfKey, f, function(ok){ if(ok){ toast('فایل PDF جدید ذخیره شد ✓'); openPdfViewer(pdfKey, title, true, pNum); } });
       };
     }
     if(creator && $('pdfDelBtn')){
       $('pdfDelBtn').onclick = function(){
         deleteMedia('pdfs', pdfKey, function(){
           if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
-          toast('فایل PDF حذف شد.'); openPdfViewer(pdfKey, title, true);
+          toast('فایل PDF حذف شد.'); openPdfViewer(pdfKey, title, true, pNum);
         });
       };
     }
   });
 }
 window.openPdfViewer = openPdfViewer;
+
+function openSvgZoom(svgHtml, cap){
+  if(!svgHtml) return;
+  $('svgZoomModalTitle').textContent = '🔍 تصویر کتاب درسی';
+  $('svgZoomModalBody').innerHTML = '<div class="svg-zoom-stage">' + svgHtml
+    + (cap ? '<div class="small muted" style="text-align:center;margin-top:12px;font-weight:700">'+esc(cap)+'</div>' : '')
+    + '</div>';
+  openModal('svgZoomModal');
+}
+window.openSvgZoom = openSvgZoom;
+
+function openDrawerAtBook(subjId){
+  toggleDrawer(true);
+  setTimeout(function(){
+    var items = document.querySelectorAll('#drawerBody .acc-item');
+    for(var i=0;i<items.length;i++){
+      if(items[i].getAttribute('data-acc') === subjId){
+        items[i].classList.add('open');
+        try{ items[i].scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){}
+      } else {
+        items[i].classList.remove('open');
+      }
+    }
+  }, 60);
+}
+window.openDrawerAtBook = openDrawerAtBook;
 
 /* ---------- Strict 9th-Grade Top Aparat Teachers ---------- */
 var APARAT_TEACHERS = {
@@ -3179,6 +3293,7 @@ function runKaraokeFallback(count, speed, mySeq, onStatus, onDone, onError, msg)
   }, ms);
 }
 function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress){
+  if(!state.sound) toast('صدای تدریس وصل شد 🔊');
   stopAllSpeech();
   var mySeq = activeTtsSeqId;
   var chunks = splitTtsChunks(text, 160);
@@ -3335,6 +3450,7 @@ function playAudioEnFallback(text, rate){
   }catch(e){ toast('خطا در پخش تلفظ انگلیسی.'); }
 }
 function speakEn(text, rate){
+  if(!state.sound) toast('صدای تدریس وصل شد 🔊');
   var txt = String(text || '').trim();
   if(!txt) return;
   try{
@@ -3474,6 +3590,13 @@ function renderDrawer(){
       html += '<button class="acc-lesson-btn" style="background:var(--amber-soft);font-weight:800" onclick="go(\'summary\',{subj:\''+s.id+'\',ch:'+ci+'})">'
         + '<span>📌 جمع‌بندی طلایی و آزمون پایان فصل</span></button>';
     });
+    html += '<div class="divider" style="margin:6px 0"></div>'
+      + '<button class="acc-lesson-btn" style="background:var(--blue-soft);color:var(--blue);font-weight:800" onclick="go(\'book_tools\',{subj:\''+s.id+'\'})">'
+      + '<span>🗂️ فلش‌کارت و فرمول‌نامه / قواعد این کتاب</span></button>'
+      + '<button class="acc-lesson-btn" style="background:var(--green-soft);color:#065F46;font-weight:800" onclick="go(\'games\',{subj:\''+s.id+'\'})">'
+      + '<span>🎮 بازی‌های آموزشی اختصاصی این کتاب</span></button>'
+      + '<button class="acc-lesson-btn" style="background:var(--amber-soft);color:#92400E;font-weight:800" onclick="go(\'final_exam\',{subj:\''+s.id+'\'})">'
+      + '<span>🏆 سوالات پرتکرار امتحان نهایی خرداد</span></button>';
     html += '</div></div>';
   });
 
@@ -3554,6 +3677,8 @@ function go(view, params, skipHist){
   else if(view === 'exams') renderExamsHub();
   else if(view === 'formulas') renderFormulas();
   else if(view === 'flashcards') renderFlashcards();
+  else if(view === 'book_tools') renderBookTools();
+  else if(view === 'final_exam') renderFinalExam();
   else if(view === 'games') renderGames();
   else if(view === 'pomodoro') renderPomodoro();
   else if(view === 'counseling') renderCounseling();
@@ -3682,6 +3807,7 @@ function renderLesson(){
       + '<span class="pill-tag num">صفحه '+faNum(pg+1)+' از '+faNum(pages.length)+'</span></div>'
       + '<div class="btn-row" style="margin-top:8px">'
       + '<button class="btn btn-indigo btn-sm" id="openPptxBtn">📊 پاورپوینت درس</button>'
+      + '<button class="btn btn-outline btn-sm" id="openPdfPageBtn">📖 مشاهده صفحه مربوطه در کتاب PDF</button>'
       + '<button class="btn btn-soft btn-sm" id="bmBtn">'+(isBook?'★ نشان‌شده':'☆ نشان کردن')+'</button>'
       + '<button class="btn '+(isDone?'btn-green':'btn-soft')+' btn-sm" id="completeLessonBtn">'+(isDone?'✓ تکمیل شده':'تکمیل (+۱۵ سکه)')+'</button>'
       + '</div></div>';
@@ -3689,7 +3815,7 @@ function renderLesson(){
     var body = '';
     if(p.kind === 'overview'){
       body = '<div class="card page-card">'
-        + (svgMarkup ? '<div class="svg-wrap">'+svgMarkup+(svgCap?'<div class="svg-caption">'+esc(svgCap)+'</div>':'')+'</div>' : '')
+        + (svgMarkup ? '<div class="svg-wrap svg-zoomable" id="lessonOverviewSvg" title="برای بزرگ‌نمایی لمس کنید">'+svgMarkup+(svgCap?'<div class="svg-caption">'+esc(svgCap)+' (برای بزرگ‌نمایی لمس کن)</div>':'')+'</div>' : '')
         + '<div class="tutor-box" style="margin-top:10px"><strong>🗣️ معلم خصوصی تو:</strong> '+esc(lsObj.intro || 'سلام! بیا این درس رو قدم‌به‌قدم و خیلی ساده با هم یاد بگیریم.')+'</div>'
         + '<div class="audio-bar">'
         + '<button class="btn btn-indigo btn-sm" id="audPlayBtn">گوش دادن به تدریس صوتی درس 🎧</button>'
@@ -3706,7 +3832,7 @@ function renderLesson(){
       var sec = p.sec;
       var trapTxt = getTrapFor(sObj.id, ci, sec);
       body = '<div class="card page-card">'
-        + buildSectionGraphicSvg(sObj.id, ci, sec, p.si)
+        + '<div class="svg-zoomable" id="lessonSecSvg">' + buildSectionGraphicSvg(sObj.id, ci, sec, p.si) + '</div>'
         + '<h3 class="card-title">'+esc(sec.h || '')+'</h3>'
         + '<div class="tutor-text" style="font-size:15.5px;line-height:2.05">'+esc(sec.body || '').replace(/\n/g,'<br>')+'</div>'
         + (sec.rule ? '<div class="rule-box">📌 نکته کلیدی: '+esc(sec.rule)+'</div>' : '')
@@ -3805,9 +3931,10 @@ function renderLesson(){
         + '<textarea id="lessonNoteArea" placeholder="نکته یا سوالی که می‌خوای به یادت بمونه اینجا بنویس...">'+esc(state.notes[lkey] || '')+'</textarea>'
         + '<div class="divider"></div>'
         + '<button class="btn btn-amber btn-block" onclick="go(\'summary\',{subj:\''+sObj.id+'\',ch:'+ci+'})">📌 جمع‌بندی طلایی و آزمون پایان فصل</button>'
-        + '<div class="btn-row" style="justify-content:space-between;margin-top:10px">'
-        + (prevRef ? '<button class="btn btn-soft btn-sm" onclick="go(\'lesson\',{subj:\''+prevRef.subj+'\',ch:'+prevRef.ch+',l:'+prevRef.l+'})">▶ درس قبلی</button>' : '<span></span>')
-        + (nextRef ? '<button class="btn btn-primary btn-sm" onclick="go(\'lesson\',{subj:\''+nextRef.subj+'\',ch:'+nextRef.ch+',l:'+nextRef.l+'})">درس بعدی ◀</button>' : '<span></span>')
+        + '<div class="btn-row" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap">'
+        + (prevRef ? '<button class="btn btn-soft btn-sm" onclick="go(\'lesson\',{subj:\''+prevRef.subj+'\',ch:'+prevRef.ch+',l:'+prevRef.l+'})">▶ درس قبلی</button>' : '<button class="btn btn-soft btn-sm" disabled>▶ درس قبلی</button>')
+        + '<button class="btn btn-outline btn-sm" onclick="openDrawerAtBook(\''+sObj.id+'\')">فهرست فصل‌های این کتاب</button>'
+        + (nextRef ? '<button class="btn btn-primary btn-sm" onclick="go(\'lesson\',{subj:\''+nextRef.subj+'\',ch:'+nextRef.ch+',l:'+nextRef.l+'})">درس بعدی ◀</button>' : '<button class="btn btn-primary btn-sm" disabled>درس بعدی ◀</button>')
         + '</div></div>';
     }
 
@@ -3829,6 +3956,18 @@ function renderLesson(){
       function(){ if(pg < pages.length-1){ stopAllSpeech(); pg++; drawPage(); window.scrollTo(0,0); } }
     );
     $('openPptxBtn').onclick = function(){ openLessonPptx(sObj.id, ci, li); };
+    if($('openPdfPageBtn')){
+      $('openPdfPageBtn').onclick = function(){
+        var estPage = 1 + (ci * 12) + (li * 4);
+        openPdfViewer('book_' + sObj.id, 'کتاب کامل ' + sObj.name, false, estPage);
+      };
+    }
+    if($('lessonOverviewSvg')){
+      $('lessonOverviewSvg').onclick = function(){ openSvgZoom(svgMarkup, svgCap); };
+    }
+    if($('lessonSecSvg')){
+      $('lessonSecSvg').onclick = function(){ openSvgZoom(buildSectionGraphicSvg(sObj.id, ci, p.sec, p.si), (p.sec && p.sec.h) || lsObj.t); };
+    }
     $('bmBtn').onclick = function(){
       if(state.bookmarks[lkey]) delete state.bookmarks[lkey];
       else state.bookmarks[lkey] = {subj:sObj.id, ch:ci, t:lsObj.t};
@@ -3973,6 +4112,7 @@ function renderLesson(){
         var lock = checkKeyLock(lqKey, lqQs);
         var resHtml = '<div class="score-circle"><div class="big num">'+faNum(score20)+'</div><div class="tiny muted">از ۲۰</div></div>';
         if(missing.length){
+          toast('ابتدا به سوال ' + missing.map(faNum).join('، ') + ' پاسخ بده!');
           resHtml += '<div class="trap-box">برای باز شدن کلید پاسخ‌نامه تشریحی این آزمونک، ابتدا به سوال‌های بی‌پاسخ زیر جواب بده: <strong>'+missing.map(faNum).join('، ')+'</strong></div>';
         } else {
           state.examHistory.push({ title: sObj.name + ' - ' + lsObj.t, score: score20, date: todayStr() });
@@ -4631,55 +4771,208 @@ function runExam(title, qs, totalSec, examKey){
   }, 1000);
 }
 
-/* ---------- Formula Sheet ---------- */
-function renderFormulas(){
-  $('appMain').innerHTML = '<h2 style="margin:0 0 10px;font-size:19px;font-weight:900">🧾 فرمول‌نامه جامع پایه نهم</h2>'
-    + '<div class="field"><input class="input" id="fSearch" placeholder="جستجو در فرمول‌ها (مثلاً کره، اتحاد، شیب...)"></div>'
-    + '<div id="fList"></div>';
-  function draw(q){
-    var out = '';
-    FORMULAS.forEach(function(item){
-      if(q && (item.name+item.cat+item.f+item.note).indexOf(q) === -1) return;
-      out += '<div class="card" style="padding:13px 15px">'
-        + '<div class="tiny muted" style="font-weight:700">'+esc(item.cat)+'</div>'
-        + '<div style="font-weight:800;margin:3px 0">'+esc(item.name)+'</div>'
-        + '<div class="rule-box" style="text-align:center;direction:ltr;unicode-bidi:embed;font-size:15px">'+esc(item.f)+'</div>'
-        + '<div class="tiny muted">'+esc(item.note)+'</div></div>';
-    });
-    $('fList').innerHTML = out || '<p class="muted" style="text-align:center">موردی یافت نشد.</p>';
-  }
-  draw('');
-  $('fSearch').oninput = function(){ draw(this.value.trim()); };
+function buildSubjFilterBar(selected, idPrefix){
+  var out = '<div class="subj-filter-bar">'
+    + '<button class="subj-chip'+(selected==='all'?' active':'')+'" data-'+idPrefix+'="all">همه کتاب‌ها</button>';
+  CURRICULUM.forEach(function(s){
+    out += '<button class="subj-chip'+(selected===s.id?' active':'')+'" data-'+idPrefix+'="'+s.id+'">'+s.icon+' '+esc(s.name)+'</button>';
+  });
+  return out + '</div>';
 }
 
-/* ---------- Flashcards ---------- */
+/* ---------- Formula & Rules Sheet (All 10 Books) ---------- */
+function renderFormulas(){
+  var fSubj = activeParams.subj || 'all';
+  function renderView(){
+    $('appMain').innerHTML = '<h2 style="margin:0 0 8px;font-size:19px;font-weight:900">🧾 فرمول‌نامه و قواعد جامع (۱۰ کتاب)</h2>'
+      + buildSubjFilterBar(fSubj, 'fsubj')
+      + '<div class="field"><input class="input" id="fSearch" placeholder="جستجو در فرمول‌ها و قواعد (مثلاً کره، اتحاد، تشبیه، فلوچارت...)"></div>'
+      + '<div id="fList"></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fsubj]'), function(b){
+      b.onclick = function(){ fSubj = b.getAttribute('data-fsubj'); renderView(); };
+    });
+    function draw(q){
+      var out = '';
+      FORMULAS.forEach(function(item){
+        if(fSubj !== 'all' && item.subj !== fSubj) return;
+        if(q && (item.name+item.cat+item.f+item.note).indexOf(q) === -1) return;
+        out += '<div class="card" style="padding:13px 15px">'
+          + '<div class="tiny muted" style="font-weight:700">'+esc(item.cat)+'</div>'
+          + '<div style="font-weight:800;margin:3px 0">'+esc(item.name)+'</div>'
+          + '<div class="rule-box" style="text-align:center;font-size:15px">'+esc(item.f)+'</div>'
+          + '<div class="tiny muted">'+esc(item.note)+'</div></div>';
+      });
+      $('fList').innerHTML = out || '<p class="muted" style="text-align:center">موردی یافت نشد.</p>';
+    }
+    draw('');
+    $('fSearch').oninput = function(){ draw(this.value.trim()); };
+  }
+  renderView();
+}
+
+/* ---------- Flashcards (All 10 Books) ---------- */
 var fcIdx = 0, fcFlip = false;
 function renderFlashcards(){
-  var card = FLASHCARDS[fcIdx % FLASHCARDS.length];
-  $('appMain').innerHTML = '<div class="row-between" style="margin-bottom:8px">'
-    + '<h2 style="margin:0;font-size:19px;font-weight:900">🗂️ فلش‌کارت مرور سریع</h2>'
-    + '<span class="pill-tag num">'+faNum((fcIdx % FLASHCARDS.length)+1)+' از '+faNum(FLASHCARDS.length)+'</span></div>'
-    + '<div class="flash-stage"><div class="flash-card'+(fcFlip?' flipped':'')+'" id="fcBox">'
-    + '<span class="pill-tag" style="margin-bottom:10px">'+esc(card.subj)+'</span>'
-    + '<div style="font-size:18px;font-weight:800;line-height:1.7">'+esc(fcFlip ? card.a : card.q)+'</div>'
-    + '<div class="tiny muted" style="margin-top:14px">'+(fcFlip?'پاسخ • برای بازگشت به سوال لمس کنید':'برای دیدن پاسخ لمس کنید')+'</div>'
-    + '</div></div>'
-    + '<div class="btn-row" style="justify-content:center">'
-    + '<button class="btn btn-soft" id="fcPrev">قبلی</button>'
-    + '<button class="btn btn-green" id="fcKnow">یاد گرفتم ✓ (+۳ سکه)</button>'
-    + '<button class="btn btn-primary" id="fcNext">بعدی</button>'
-    + '</div>';
-  $('fcBox').onclick = function(){ fcFlip = !fcFlip; renderFlashcards(); };
-  $('fcPrev').onclick = function(){ fcFlip = false; fcIdx = (fcIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length; renderFlashcards(); };
-  $('fcNext').onclick = function(){ fcFlip = false; fcIdx = (fcIdx + 1) % FLASHCARDS.length; renderFlashcards(); };
-  bindSwipe($('fcBox'),
-    function(){ fcFlip = false; fcIdx = (fcIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length; renderFlashcards(); },
-    function(){ fcFlip = false; fcIdx = (fcIdx + 1) % FLASHCARDS.length; renderFlashcards(); }
-  );
-  $('fcKnow').onclick = function(){
-    if(!state.flashMastered[fcIdx]){ state.flashMastered[fcIdx] = true; addCoins(3); playTone('ok'); toast('عالی! کارت حفظ شد (+۳ سکه)'); }
-    fcFlip = false; fcIdx = (fcIdx + 1) % FLASHCARDS.length; renderFlashcards();
-  };
+  var fcSubj = activeParams.subj || 'all';
+  function getDeck(){
+    var list = FLASHCARDS.filter(function(c){ return fcSubj === 'all' || c.subjId === fcSubj; });
+    return list.length ? list : FLASHCARDS;
+  }
+  function draw(){
+    var deck = getDeck();
+    var pos = ((fcIdx % deck.length) + deck.length) % deck.length;
+    var card = deck[pos];
+    $('appMain').innerHTML = '<div class="row-between" style="margin-bottom:6px">'
+      + '<h2 style="margin:0;font-size:19px;font-weight:900">🗂️ فلش‌کارت مرور سریع</h2>'
+      + '<span class="pill-tag num">'+faNum(pos+1)+' از '+faNum(deck.length)+'</span></div>'
+      + buildSubjFilterBar(fcSubj, 'fcsubj')
+      + '<div class="flash-stage"><div class="flash-card'+(fcFlip?' flipped':'')+'" id="fcBox">'
+      + '<span class="pill-tag" style="margin-bottom:10px">'+esc(card.subj)+'</span>'
+      + '<div style="font-size:18px;font-weight:800;line-height:1.7">'+esc(fcFlip ? card.a : card.q)+'</div>'
+      + '<div class="tiny muted" style="margin-top:14px">'+(fcFlip?'پاسخ • برای بازگشت به سوال لمس کنید':'برای دیدن پاسخ لمس کنید')+'</div>'
+      + '</div></div>'
+      + '<div class="btn-row" style="justify-content:center">'
+      + '<button class="btn btn-soft" id="fcPrev">قبلی</button>'
+      + '<button class="btn btn-green" id="fcKnow">یاد گرفتم ✓ (+۳ سکه)</button>'
+      + '<button class="btn btn-primary" id="fcNext">بعدی</button>'
+      + '</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fcsubj]'), function(b){
+      b.onclick = function(){ fcSubj = b.getAttribute('data-fcsubj'); fcIdx = 0; fcFlip = false; draw(); };
+    });
+    $('fcBox').onclick = function(){ fcFlip = !fcFlip; draw(); };
+    $('fcPrev').onclick = function(){ fcFlip = false; fcIdx = pos - 1; draw(); };
+    $('fcNext').onclick = function(){ fcFlip = false; fcIdx = pos + 1; draw(); };
+    bindSwipe($('fcBox'),
+      function(){ fcFlip = false; fcIdx = pos - 1; draw(); },
+      function(){ fcFlip = false; fcIdx = pos + 1; draw(); }
+    );
+    $('fcKnow').onclick = function(){
+      var mk = (card.subjId || 'all') + '_' + pos;
+      if(!state.flashMastered[mk]){ state.flashMastered[mk] = true; addCoins(3); playTone('ok'); toast('عالی! کارت حفظ شد (+۳ سکه)'); }
+      fcFlip = false; fcIdx = pos + 1; draw();
+    };
+  }
+  draw();
+}
+
+/* ---------- Dedicated Per-Book Flashcards + Formulas/Rules ---------- */
+function renderBookTools(){
+  var sId = activeParams.subj || 'math';
+  var sObj = getSubject(sId);
+  var fItems = FORMULAS.filter(function(x){ return x.subj === sId; });
+  var cItems = FLASHCARDS.filter(function(x){ return x.subjId === sId; });
+  var tab = 'formulas';
+  var bi = 0, bf = false;
+  function draw(){
+    var body = '';
+    if(tab === 'formulas'){
+      body = fItems.map(function(it){
+        return '<div class="card" style="padding:13px 15px">'
+          + '<div class="tiny muted" style="font-weight:700">'+esc(it.cat)+'</div>'
+          + '<div style="font-weight:800;margin:3px 0">'+esc(it.name)+'</div>'
+          + '<div class="rule-box" style="text-align:center;font-size:15px">'+esc(it.f)+'</div>'
+          + '<div class="tiny muted">'+esc(it.note)+'</div></div>';
+      }).join('') || '<div class="card">فرمولی ثبت نشده است.</div>';
+    } else if(cItems.length){
+      var pos = ((bi % cItems.length) + cItems.length) % cItems.length;
+      var card = cItems[pos];
+      body = '<div class="row-between" style="margin-bottom:8px"><span class="small muted">کارت مرور سریع '+esc(sObj.name)+'</span>'
+        + '<span class="pill-tag num">'+faNum(pos+1)+' از '+faNum(cItems.length)+'</span></div>'
+        + '<div class="flash-stage"><div class="flash-card'+(bf?' flipped':'')+'" id="btCard">'
+        + '<div style="font-size:18px;font-weight:800;line-height:1.7">'+esc(bf ? card.a : card.q)+'</div>'
+        + '<div class="tiny muted" style="margin-top:14px">'+(bf?'پاسخ • برای سوال لمس کنید':'برای دیدن پاسخ لمس کنید')+'</div></div></div>'
+        + '<div class="btn-row" style="justify-content:center">'
+        + '<button class="btn btn-soft" id="btPrev">قبلی</button>'
+        + '<button class="btn btn-green" id="btKnow">یاد گرفتم ✓ (+۳ سکه)</button>'
+        + '<button class="btn btn-primary" id="btNext">بعدی</button></div>';
+    }
+    $('appMain').innerHTML = '<div class="breadcrumb"><button class="muted" onclick="go(\'home\')">خانه</button> ‹ <span>'+esc(sObj.name)+'</span></div>'
+      + '<h2 style="margin:0 0 10px;font-size:19px;font-weight:900">'+sObj.icon+' فلش‌کارت و فرمول‌نامه / قواعد '+esc(sObj.name)+'</h2>'
+      + '<div class="btn-row" style="margin-bottom:10px">'
+      + '<button class="btn '+(tab==='formulas'?'btn-primary':'btn-soft')+' btn-sm" id="btTabF">🧾 فرمول‌نامه / قواعد ('+faNum(fItems.length)+')</button>'
+      + '<button class="btn '+(tab==='cards'?'btn-primary':'btn-soft')+' btn-sm" id="btTabC">🗂️ فلش‌کارت‌ها ('+faNum(cItems.length)+')</button>'
+      + '<button class="btn btn-green btn-sm" onclick="go(\'games\',{subj:\''+sObj.id+'\'})">🎮 بازی‌های این کتاب</button>'
+      + '</div>' + body;
+    $('btTabF').onclick = function(){ tab = 'formulas'; draw(); };
+    $('btTabC').onclick = function(){ tab = 'cards'; draw(); };
+    if($('btCard')){
+      $('btCard').onclick = function(){ bf = !bf; draw(); };
+      $('btPrev').onclick = function(){ bf = false; bi--; draw(); };
+      $('btNext').onclick = function(){ bf = false; bi++; draw(); };
+      $('btKnow').onclick = function(){ addCoins(3); playTone('ok'); toast('عالی! (+۳ سکه)'); bf = false; bi++; draw(); };
+    }
+  }
+  draw();
+}
+
+/* ---------- High-Yield June Final Exam Questions (Per Book) ---------- */
+function renderFinalExam(){
+  var sId = activeParams.subj || 'math';
+  var sObj = getSubject(sId);
+  var bank = [];
+  sObj.chapters.forEach(function(ch, ci){
+    getExercisesFor(sId, ci).slice(0, 3).forEach(function(q, qi){
+      bank.push({ id:'fe_'+sId+'_'+ci+'_'+qi, q:q.q, opts:q.opts.slice(), ans:q.ans, sol:q.sol || q.explain || 'پاسخ مطابق متن کتاب درسی است.' });
+    });
+    if(bank.length < 10 && ch.lessons && ch.lessons[0]){
+      getLessonPractice(sId, ci, 0, ch.lessons[0]).slice(0, 2).forEach(function(q, qi){
+        bank.push({ id:'fel_'+sId+'_'+ci+'_'+qi, q:q.q, opts:q.opts.slice(), ans:q.ans, sol:q.sol || 'پاسخ مطابق درسنامه کتاب درسی است.' });
+      });
+    }
+  });
+  var qs = bank.slice(0, 12);
+  var lk = 'final_exam_' + sId;
+  var idx = 0, uAns = {};
+  function draw(){
+    var q = qs[idx];
+    if(!q){ $('appMain').innerHTML = '<div class="card">سوالی برای این کتاب ثبت نشده است.</div>'; return; }
+    var answered = Object.keys(uAns).length;
+    $('appMain').innerHTML = '<div class="breadcrumb"><button class="muted" onclick="go(\'home\')">خانه</button> ‹ <span>امتحان نهایی '+esc(sObj.name)+'</span></div>'
+      + '<div class="card"><div class="row-between" style="margin-bottom:8px">'
+      + '<h2 style="margin:0;font-size:17px;font-weight:900">🏆 سوالات پرتکرار امتحان نهایی خرداد — '+esc(sObj.name)+'</h2>'
+      + '<span class="pill-tag num">سوال '+faNum(idx+1)+' از '+faNum(qs.length)+'</span></div>'
+      + '<div class="q-stem">'+esc(q.q)+'</div>'
+      + '<div class="opts-grid">'
+      + q.opts.map(function(o, oi){
+          return '<button class="opt-btn fe-opt'+(uAns[q.id]===oi?' selected':'')+'" data-oi="'+oi+'"><span class="opt-idx">'+faNum(oi+1)+'</span><span>'+esc(o)+'</span></button>';
+        }).join('') + '</div>'
+      + '<div class="btn-row" style="justify-content:space-between;margin-top:12px">'
+      + '<button class="btn btn-soft btn-sm" id="fePrev" '+(idx===0?'disabled':'')+'>▶ قبلی</button>'
+      + '<button class="btn btn-green btn-sm" id="feDone">ثبت نهایی ('+faNum(answered)+'/'+faNum(qs.length)+')</button>'
+      + '<button class="btn btn-primary btn-sm" id="feNext" '+(idx===qs.length-1?'disabled':'')+'>بعدی ◀</button>'
+      + '</div><div id="feRes" style="margin-top:10px"></div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.fe-opt'), function(b){
+      b.onclick = function(){
+        var ch = Number(b.getAttribute('data-oi'));
+        uAns[q.id] = ch;
+        recordAttempt(lk, q.id, ch, qs);
+        draw();
+      };
+    });
+    $('fePrev').onclick = function(){ if(idx>0){ idx--; draw(); } };
+    $('feNext').onclick = function(){ if(idx<qs.length-1){ idx++; draw(); } };
+    $('feDone').onclick = function(){
+      var miss = [], ok = 0;
+      qs.forEach(function(it, i){
+        if(uAns[it.id] === undefined) miss.push(i+1);
+        else if(uAns[it.id] === it.ans) ok++;
+      });
+      var sc = Math.round((ok / Math.max(1, qs.length)) * 200) / 10;
+      var lock = checkKeyLock(lk, qs);
+      var out = '<div class="score-circle"><div class="big num">'+faNum(sc)+'</div><div class="tiny muted">از ۲۰</div></div>';
+      if(miss.length){
+        toast('ابتدا به سوال ' + miss.map(faNum).join('، ') + ' پاسخ بده!');
+        out += '<div class="trap-box">برای باز شدن پاسخ‌نامه تشریحی، ابتدا به سوال‌های بی‌پاسخ زیر جواب بده: <strong>'+miss.map(faNum).join('، ')+'</strong></div>';
+      } else {
+        state.examHistory.push({ title:'امتحان نهایی خرداد — ' + sObj.name, score:sc, date:todayStr() });
+        saveState();
+        if(lock.unlocked) out += renderDetailedKeyHtml(qs);
+        else out += '<div class="lock-card"><strong>🔒 پاسخ‌نامه تشریحی قفل است</strong><div class="small muted">پس از اتمام شمارش ۵ دقیقه ('+fmtMs(lock.msLeft)+') یا یک بار خروج و ورود مجدد باز می‌شود.</div></div>';
+      }
+      $('feRes').innerHTML = out;
+    };
+  }
+  draw();
 }
 
 /* ---------- Educational Mini-Games ---------- */
@@ -4734,213 +5027,292 @@ function mapAnimSvg(){
     + '<circle cx="130" cy="54" r="6" fill="#10B981"/><circle cx="202" cy="48" r="6" fill="#F59E0B"/><circle cx="250" cy="34" r="6" fill="#EF4444"/>'
     + '<text x="188" y="76" font-size="10.5" font-weight="800" fill="#92400E" text-anchor="middle">سفر در تاریخ و جغرافیا</text></svg>';
 }
-function renderGames(){
-  var gameDefs = [
-    { id:'math_sprint', icon:'📐', color:'#DBEAFE', title:'ریاضی نهم: سرعت و معادله', desc:'مسابقه محاسبات سریع + تطبیق فرمول و نمودار' },
-    { id:'science_lab', icon:'🔬', color:'#DCFCE7', title:'علوم تجربی: آزمایشگاه مجازی', desc:'شکار مفاهیم اتم، مدار الکتریکی و سلول' },
-    { id:'english_word', icon:'🇬🇧', color:'#E0E7FF', title:'زبان انگلیسی: لغت و تلفظ', desc:'جفت‌سازی لغات و املای سریع با صدای انگلیسی' },
-    { id:'persian_lit', icon:'📖', color:'#FCE7F3', title:'فارسی و نگارش: پازل آرایه‌ها', desc:'تشخیص آرایه‌های ادبی و واژگان مهم' },
-    { id:'arabic_verb', icon:'🕌', color:'#D1FAE5', title:'عربی نهم: شکار فعل‌ها', desc:'ترجمه سریع فعل‌های ماضی، مضارع و امر' },
-    { id:'social_map', icon:'🗺️', color:'#FEF3C7', title:'مطالعات اجتماعی: نقشه و تاریخ', desc:'چالش جذاب جغرافیا، تاریخ معاصر و مدنی' },
-    { id:'payam_quiz', icon:'🌟', color:'#EDE9FE', title:'پیام‌های آسمان: مفاهیم قرآنی', desc:'مسابقه شاد احکام، اخلاق و پیام آیات' },
-    { id:'defense_tech', icon:'🛡️', color:'#E0F2FE', title:'دفاعی و کاروفناوری: مهارت‌ها', desc:'چالش عملی ایمنی، امداد و فناوری' }
-  ];
+function buildBookGamePool(subjId){
+  var sObj = getSubject(subjId);
+  var pool = [];
+  var fList = FORMULAS.filter(function(f){ return f.subj === subjId; });
+  var cList = FLASHCARDS.filter(function(c){ return c.subjId === subjId; });
+  fList.forEach(function(f){
+    pool.push({ kind:'match', left:f.name, right:f.f, tip:f.note || f.cat });
+  });
+  cList.forEach(function(c){
+    pool.push({ kind:'match', left:c.q, right:c.a, tip:sObj.name });
+  });
+  sObj.chapters.forEach(function(ch, ci){
+    getExercisesFor(subjId, ci).slice(0, 4).forEach(function(ex){
+      if(ex && ex.opts && ex.opts.length >= 2){
+        pool.push({ kind:'quiz', q:ex.q, opts:ex.opts.slice(), ans:ex.ans, tip:ex.sol || ex.explain || 'مطابق کتاب درسی' });
+      }
+    });
+  });
+  while(pool.length < 12){
+    var anyF = FORMULAS[pool.length % FORMULAS.length];
+    pool.push({ kind:'match', left:anyF.name, right:anyF.f, tip:anyF.note });
+  }
+  return pool;
+}
 
-  var cards = gameDefs.map(function(g){
-    return '<button class="game-card" data-gid="'+g.id+'">'
-      + '<div style="display:flex;align-items:center;gap:10px">'
-      + '<span class="hq-ico" style="background:'+g.color+'">'+g.icon+'</span>'
-      + '<strong style="font-size:13.5px">'+g.title+'</strong></div>'
-      + '<span class="tiny muted">'+g.desc+'</span></button>';
-  }).join('');
+function openBookGameModal(subjId, initialMode){
+  var sObj = getSubject(subjId);
+  var mode = initialMode || 'drop';
+  var colMap = {math:'#DBEAFE',science:'#DCFCE7',persian:'#FCE7F3',writing:'#FFEDD5',english:'#E0E7FF',arabic:'#D1FAE5',social:'#FEF3C7',payam:'#EDE9FE',defense:'#E2E8F0',tech:'#E0F2FE'};
+  var gColor = colMap[sObj.id] || '#DBEAFE';
+  var pool = buildBookGamePool(subjId);
+  var quizItems = pool.filter(function(x){ return x.kind === 'quiz'; });
+  var pairItems = pool.filter(function(x){ return x.kind === 'match'; });
+  while(pairItems.length < 10){
+    var ff = FORMULAS[pairItems.length % FORMULAS.length];
+    pairItems.push({ left:ff.name, right:ff.f, tip:ff.note });
+  }
+  while(quizItems.length < 10){
+    var pp = pairItems[quizItems.length % pairItems.length];
+    var w1 = pairItems[(quizItems.length + 1) % pairItems.length].right;
+    var w2 = pairItems[(quizItems.length + 2) % pairItems.length].right;
+    var w3 = pairItems[(quizItems.length + 3) % pairItems.length].right;
+    var uq = uniqOpts(pp.right, w1, w2, w3, 'سایر موارد');
+    quizItems.push({ q:'کدام گزینه پاسخ درست «' + pp.left + '» است؟', opts:uq.opts, ans:uq.ans, tip:pp.tip });
+  }
 
-  $('appMain').innerHTML = '<h2 style="margin:0 0 6px;font-size:19px;font-weight:900">🎮 بازی‌های آموزشی پایه نهم</h2>'
-    + '<p class="small muted" style="margin:0 0 10px">برای هر کتاب درسی یک بازی کارتونی پرانرژی با جایزه سکه! یکی را انتخاب کن:</p>'
-    + '<div class="game-grid">'+cards+'</div>'
-    + '<div id="gameStage"></div>';
+  $('gameModalTitle').textContent = sObj.icon + ' بازی‌های آموزشی ' + sObj.name;
+  openModal('gameModal');
 
-  function runQuizGame(cfg){
-    var idx = 0, score = 0, mood = 'idle', bubble = cfg.intro;
-    function draw(){
-      var it = cfg.items[idx];
-      var svgHtml = it.svg ? it.svg : (cfg.svgFn ? cfg.svgFn(idx) : '');
-      $('gameStage').innerHTML = '<div class="card" style="animation:popIn .22s ease">'
-        + '<div class="row-between" style="margin-bottom:8px"><strong>'+cfg.icon+' '+cfg.title+'</strong>'
-        + '<span class="pill-tag num">امتیاز: '+faNum(score)+' • سوال '+faNum(idx+1)+'/'+faNum(cfg.items.length)+'</span></div>'
-        + '<div class="mascot-stage">'+mascotSvg(mood, cfg.color, cfg.icon)+'<div class="mascot-bubble">'+esc(bubble)+'</div></div>'
-        + svgHtml
-        + '<div class="row-between" style="margin:8px 0">'
-        + '<div style="font-size:16px;font-weight:900;line-height:1.8">'+esc(it.q)+'</div>'
-        + (it.en ? '<button class="spk-btn" id="gmSpkBtn" title="تلفظ انگلیسی">🔊</button>' : '')
-        + '</div>'
-        + '<div class="opts-grid">'
-        + it.opts.map(function(o, oi){ return '<button class="opt-btn gm-opt" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')
-        + '</div>'
-        + '<div class="btn-row" style="margin-top:10px">'
-        + (cfg.extraBtn ? '<button class="btn btn-green btn-sm" id="gmExtraBtn">'+cfg.extraBtn+'</button>' : '')
-        + '<button class="btn btn-soft btn-sm" id="gmNextBtn">'+(idx < cfg.items.length - 1 ? 'سوال بعدی ◀' : 'شروع دوباره ↻')+'</button>'
-        + '</div></div>';
-      if($('gmSpkBtn') && it.en) $('gmSpkBtn').onclick = function(){ speakEn(it.en, 0.9); };
-      if($('gmExtraBtn') && cfg.onExtra) $('gmExtraBtn').onclick = cfg.onExtra;
-      $('gmNextBtn').onclick = function(){
-        idx = (idx + 1) % cfg.items.length;
-        mood = 'idle'; bubble = cfg.intro; draw();
+  function clearGameTimer(){
+    if(window._gameTimer){ clearInterval(window._gameTimer); window._gameTimer = null; }
+  }
+
+  function renderShell(stageHtml){
+    var modesHtml = '<div class="game-modes">'
+      + '<button class="game-mode-btn'+(mode==='drop'?' active':'')+'" data-gm="drop"><span>🧩</span><span>بازی جایگذاری</span></button>'
+      + '<button class="game-mode-btn'+(mode==='memory'?' active':'')+'" data-gm="memory"><span>🃏</span><span>جفت‌سازی کارت‌ها</span></button>'
+      + '<button class="game-mode-btn'+(mode==='speed'?' active':'')+'" data-gm="speed"><span>⚡</span><span>چالش سرعت با تایمر</span></button>'
+      + '<button class="game-mode-btn'+(mode==='tf'?' active':'')+'" data-gm="tf"><span>✅</span><span>درست یا نادرست صاعقه‌ای</span></button>'
+      + '</div>';
+    $('gameModalBody').innerHTML = modesHtml + stageHtml;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-gm]'), function(b){
+      b.onclick = function(){
+        clearGameTimer();
+        mode = b.getAttribute('data-gm');
+        startMode();
       };
-      Array.prototype.forEach.call(document.querySelectorAll('.gm-opt'), function(b){
+    });
+  }
+
+  function startDropGame(){
+    var idx = 0, score = 0, mood = 'idle', msg = 'کارت مناسب را انتخاب کن و داخل جای خالی بگذار! (۱۲ مرحله)';
+    var total = Math.min(12, pairItems.length);
+    function draw(){
+      var it = pairItems[idx % pairItems.length];
+      var w1 = pairItems[(idx + 1) % pairItems.length].right;
+      var w2 = pairItems[(idx + 2) % pairItems.length].right;
+      var w3 = pairItems[(idx + 3) % pairItems.length].right;
+      var u = uniqOpts(it.right, w1, w2, w3, 'هیچ‌کدام');
+      var html = '<div class="card" style="animation:popIn .2s ease">'
+        + '<div class="row-between" style="margin-bottom:8px"><strong>🧩 بازی جایگذاری ('+esc(sObj.name)+')</strong>'
+        + '<span class="pill-tag num">مرحله '+faNum(idx+1)+'/'+faNum(total)+' • امتیاز: '+faNum(score)+'</span></div>'
+        + '<div class="mascot-stage">'+mascotSvg(mood, gColor, sObj.icon)+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
+        + '<div class="rule-box" style="text-align:center;font-size:15.5px;line-height:2">'
+        + '<strong>'+esc(it.left)+'</strong> ← <span class="drop-zone" id="gmDropZone">؟</span></div>'
+        + '<div class="opts-grid">'
+        + u.opts.map(function(o, oi){ return '<button class="opt-btn gd-opt" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')
+        + '</div></div>';
+      renderShell(html);
+      Array.prototype.forEach.call(document.querySelectorAll('.gd-opt'), function(b){
         b.onclick = function(){
           var picked = Number(b.getAttribute('data-oi'));
-          if(picked === it.ans){
-            score += 5; mood = 'happy'; bubble = randPraise() + ' ' + (it.tip || '');
-            addCoins(5); playTone('ok'); if(score % 15 === 0) celebrate();
+          if(picked === u.ans){
+            score += 10; mood = 'happy'; msg = randPraise() + ' ' + (it.tip || '');
+            addCoins(5); playTone('ok'); if(idx === total - 1) celebrate();
           } else {
-            mood = 'sad'; bubble = 'عیبی نداره! گزینه درست «' + it.opts[it.ans] + '» بود. ' + (it.tip || '');
+            mood = 'sad'; msg = 'پاسخ درست «' + it.right + '» بود! ' + (it.tip || '');
             playTone('err');
           }
-          draw();
+          idx++;
+          if(idx >= total){
+            renderShell('<div class="card" style="text-align:center"><div class="mascot-stage">'+mascotSvg('happy',gColor,'🏆')+'<div class="mascot-bubble">آفرین! تمام '+faNum(total)+' مرحله را با امتیاز '+faNum(score)+' تمام کردی!</div></div>'
+              + '<button class="btn btn-primary" id="gdReplay">شروع دوباره ↻</button></div>');
+            $('gdReplay').onclick = function(){ startDropGame(); };
+          } else draw();
         };
       });
-      try{ $('gameStage').scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
     }
     draw();
   }
 
-  function runMathMatch(){
-    var pairs = [
-      ['حجم استوانه','πr²h'], ['اتحاد مزدوج','a²−b²'],
-      ['مساحت کره','4πr²'], ['تعداد زیرمجموعه‌ها','2ⁿ'],
-      ['فشار جامدات','F / A']
-    ];
-    var selL = null, matched = 0, mood = 'idle', msg = 'اول یک نام فرمول و بعد عبارت درستش را لمس کن!';
-    var rights = pairs.map(function(p,i){ return {t:p[1], i:i}; }).sort(function(){ return Math.random()-0.5; });
-    $('gameStage').innerHTML = '<div class="card">'
-      + '<div class="mascot-stage" id="mmMascot">'+mascotSvg(mood,'#DBEAFE','🔗')+'<div class="mascot-bubble" id="mmBubble">'+msg+'</div></div>'
-      + '<div class="match-grid" style="margin-top:8px">'
-      + pairs.map(function(p,i){ return '<button class="match-btn ml" data-i="'+i+'">'+p[0]+'</button>'; }).join('')
-      + '</div><div class="divider"></div><div class="match-grid">'
-      + rights.map(function(r){ return '<button class="match-btn mr" data-i="'+r.i+'">'+r.t+'</button>'; }).join('')
-      + '</div></div>';
-    Array.prototype.forEach.call(document.querySelectorAll('.ml'), function(b){
-      b.onclick = function(){
-        Array.prototype.forEach.call(document.querySelectorAll('.ml'), function(x){ x.classList.remove('sel'); });
-        b.classList.add('sel'); selL = Number(b.getAttribute('data-i'));
-      };
+  function startMemoryGame(){
+    var deckPairs = pairItems.slice(0, 6);
+    var cards = [];
+    deckPairs.forEach(function(p, pi){
+      cards.push({ pid:pi, txt:p.left, matched:false });
+      cards.push({ pid:pi, txt:p.right, matched:false });
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.mr'), function(b){
-      b.onclick = function(){
-        if(selL === null) return;
-        var ri = Number(b.getAttribute('data-i'));
-        if(ri === selL){
-          document.querySelector('.ml[data-i="'+selL+'"]').classList.add('done');
-          b.classList.add('done'); selL = null; matched++; playTone('ok');
-          $('mmBubble').textContent = randPraise();
-          $('mmMascot').innerHTML = mascotSvg('happy','#DBEAFE','🏆')+'<div class="mascot-bubble" id="mmBubble">'+randPraise()+'</div>';
-          if(matched === pairs.length){ addCoins(15); celebrate(); toast('آفرین! همه فرمول‌ها را درست وصل کردی (+۱۵ سکه)'); }
-        } else {
-          playTone('err');
-          $('mmMascot').innerHTML = mascotSvg('sad','#DBEAFE','💡')+'<div class="mascot-bubble" id="mmBubble">یه بار دیگه دقت کن، حتماً درستش رو پیدا می‌کنی!</div>';
-        }
-      };
-    });
-  }
-
-  function runMathSprint(){
-    var score = 0, mood = 'idle', msg = 'معادله و محاسبه سریع رو حل کن و سکه بگیر!';
-    function next(){
-      var a = Math.floor(Math.random()*11)+2, b = Math.floor(Math.random()*9)+2;
-      var qType = Math.random() > 0.45 ? 'eq' : 'calc';
-      var qTxt, ans;
-      if(qType === 'eq'){ ans = b; qTxt = a + 'x + 3 = ' + (a*b + 3) + '  →  x = ?'; }
-      else { var op = ['+','−','×'][Math.floor(Math.random()*3)]; ans = op==='+'?a+b:(op==='−'?a-b:a*b); qTxt = a+' '+op+' '+b+' = ?'; }
-      var u = uniqOpts(faNum(ans), faNum(ans+2), faNum(ans-1), faNum(ans+4), a*b+score);
-      $('gameStage').innerHTML = '<div class="card"><div class="row-between"><strong>📐 مسابقه سرعت و معادله</strong><span class="pill-tag num">امتیاز: '+faNum(score)+'</span></div>'
-        + '<div class="mascot-stage" style="margin-top:8px">'+mascotSvg(mood,'#DBEAFE','⚡')+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
-        + '<div style="font-size:24px;font-weight:900;text-align:center;margin:14px 0" class="ltr">'+esc(qTxt)+'</div>'
-        + '<div class="opts-grid">'+u.opts.map(function(o,oi){ return '<button class="opt-btn sp-o" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')+'</div>'
-        + '<div class="btn-row" style="margin-top:10px"><button class="btn btn-green btn-sm" id="gmToMatch">🔗 بازی تطبیق فرمول‌ها</button></div></div>';
-      $('gmToMatch').onclick = runMathMatch;
-      Array.prototype.forEach.call(document.querySelectorAll('.sp-o'), function(btn){
-        btn.onclick = function(){
-          if(Number(btn.getAttribute('data-oi')) === u.ans){
-            score += 5; mood = 'happy'; msg = randPraise(); addCoins(3); playTone('ok'); if(score%15===0) celebrate();
-          } else {
-            mood = 'sad'; msg = 'جواب درست '+faNum(ans)+' بود؛ سوال بعدی رو می‌ترکونی!'; playTone('err');
-          }
-          next();
+    cards.sort(function(){ return Math.random() - 0.5; });
+    var openIdx = [], locked = false, matched = 0, moves = 0, mood = 'idle', msg = 'دو کارت هم‌معنی را پیدا کن و جفت بساز!';
+    function draw(){
+      var gridHtml = '<div class="mem-grid">' + cards.map(function(c, ci){
+        var show = c.matched || openIdx.indexOf(ci) !== -1;
+        return '<button class="mem-card'+(show?' revealed':'')+(c.matched?' matched':'')+'" data-mc="'+ci+'">'+(show?esc(c.txt):'؟')+'</button>';
+      }).join('') + '</div>';
+      var html = '<div class="card"><div class="row-between" style="margin-bottom:8px"><strong>🃏 جفت‌سازی کارت‌ها</strong>'
+        + '<span class="pill-tag num">جفت: '+faNum(matched)+'/'+faNum(deckPairs.length)+' • حرکت: '+faNum(moves)+'</span></div>'
+        + '<div class="mascot-stage">'+mascotSvg(mood, gColor, '🃏')+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
+        + gridHtml
+        + (matched === deckPairs.length ? '<div style="text-align:center;margin-top:12px"><button class="btn btn-green" id="memReplay">دور جدید (+۱۵ سکه) ↻</button></div>' : '')
+        + '</div>';
+      renderShell(html);
+      if($('memReplay')) $('memReplay').onclick = startMemoryGame;
+      Array.prototype.forEach.call(document.querySelectorAll('.mem-card'), function(b){
+        b.onclick = function(){
+          if(locked) return;
+          var ci = Number(b.getAttribute('data-mc'));
+          if(cards[ci].matched || openIdx.indexOf(ci) !== -1) return;
+          openIdx.push(ci);
+          if(openIdx.length === 2){
+            moves++;
+            var a = openIdx[0], bb = openIdx[1];
+            if(cards[a].pid === cards[bb].pid){
+              cards[a].matched = true; cards[bb].matched = true;
+              matched++; openIdx = []; mood = 'happy'; msg = randPraise();
+              playTone('ok'); addCoins(4);
+              if(matched === deckPairs.length){ addCoins(15); celebrate(); msg = 'فوق‌العاده! همه جفت‌ها پیدا شدند! 🏆'; }
+              draw();
+            } else {
+              locked = true; mood = 'sad'; msg = 'شبیه نبودند! جایشان را به خاطر بسپار و دوباره امتحان کن.';
+              playTone('err'); draw();
+              setTimeout(function(){ openIdx = []; locked = false; draw(); }, 780);
+            }
+          } else draw();
         };
       });
     }
-    next();
+    draw();
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('.game-card'), function(card){
-    card.onclick = function(){
-      var gid = card.getAttribute('data-gid');
-      if(gid === 'math_sprint') runMathSprint();
-      else if(gid === 'science_lab') runQuizGame({
-        icon:'🔬', color:'#DCFCE7', title:'آزمایشگاه مجازی علوم نهم', intro:'روی مفاهیم علمی کلیک کن تا امتیاز بگیری!',
-        items:[
-          { svg:sciAnimSvg('atom'), q:'در مدل اتمی، کدام ذره بار الکتریکی منفی دارد؟', opts:['الکترون','پروتون','نوترون','هسته'], ans:0, tip:'الکترون‌ها با بار منفی به دور هسته می‌چرخند.' },
-          { svg:sciAnimSvg('circuit'), q:'در قانون اهم (V = I × R) واحد مقاومت الکتریکی چیست؟', opts:['ولت','آمپر','اهم (Ω)','وات'], ans:2, tip:'مقاومت بر حسب اهم اندازه‌گیری می‌شود.' },
-          { svg:sciAnimSvg('cell'), q:'بخش کنترل‌کننده فعالیت‌های سلول کدام است؟', opts:['هسته','دیواره سلولی','واکوئل','سیتوپلاسم'], ans:0, tip:'هسته مثل مرکز فرماندهی سلول عمل می‌کند.' },
-          { svg:sciAnimSvg('atom'), q:'سال نوری واحد اندازه‌گیری چیست؟', opts:['زمان','مسافت','سرعت','جرم'], ans:1, tip:'مسافتی که نور در یک سال می‌پیماید.' }
-        ]
+  function startSpeedGame(){
+    var idx = 0, score = 0, total = 10, sec = 12, mood = 'idle', msg = 'قبل از تمام شدن تایمر جواب درست را بزن!';
+    function nextQ(){
+      clearGameTimer();
+      sec = 12;
+      draw();
+      window._gameTimer = setInterval(function(){
+        sec--;
+        var bar = $('spdFill'), lbl = $('spdSec');
+        if(bar) bar.style.width = Math.max(0, Math.round((sec / 12) * 100)) + '%';
+        if(lbl) lbl.textContent = faNum(Math.max(0, sec)) + ' ثانیه';
+        if(sec <= 0){
+          clearGameTimer();
+          var cur = quizItems[idx % quizItems.length];
+          mood = 'sad'; msg = 'زمان تمام شد! پاسخ درست: ' + cur.opts[cur.ans];
+          playTone('err'); idx++;
+          if(idx >= total) finish(); else nextQ();
+        }
+      }, 1000);
+    }
+    function finish(){
+      clearGameTimer();
+      celebrate();
+      renderShell('<div class="card" style="text-align:center"><div class="mascot-stage">'+mascotSvg('happy',gColor,'⚡')+'<div class="mascot-bubble">چالش سرعت تمام شد! امتیاز نهایی تو: '+faNum(score)+' از '+faNum(total*10)+'</div></div>'
+        + '<button class="btn btn-primary" id="spdReplay">چالش دوباره ↻</button></div>');
+      $('spdReplay').onclick = startSpeedGame;
+    }
+    function draw(){
+      var it = quizItems[idx % quizItems.length];
+      var html = '<div class="card"><div class="row-between"><strong>⚡ چالش سرعت با تایمر</strong>'
+        + '<span class="pill-tag num" id="spdSec">'+faNum(sec)+' ثانیه</span></div>'
+        + '<div class="speed-timer-bar"><div class="speed-timer-fill" id="spdFill" style="width:'+Math.round((sec/12)*100)+'%"></div></div>'
+        + '<div class="tiny muted" style="margin-bottom:6px">مرحله '+faNum(idx+1)+' از '+faNum(total)+' • امتیاز: '+faNum(score)+'</div>'
+        + '<div class="mascot-stage">'+mascotSvg(mood, gColor, '⚡')+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
+        + '<div class="q-stem" style="margin:10px 0">'+esc(it.q)+'</div>'
+        + '<div class="opts-grid">'+it.opts.map(function(o, oi){ return '<button class="opt-btn spq-opt" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')+'</div></div>';
+      renderShell(html);
+      Array.prototype.forEach.call(document.querySelectorAll('.spq-opt'), function(b){
+        b.onclick = function(){
+          clearGameTimer();
+          var picked = Number(b.getAttribute('data-oi'));
+          if(picked === it.ans){
+            score += 10; mood = 'happy'; msg = randPraise(); addCoins(5); playTone('ok');
+          } else {
+            mood = 'sad'; msg = 'پاسخ درست «' + it.opts[it.ans] + '» بود. ' + (it.tip || ''); playTone('err');
+          }
+          idx++;
+          if(idx >= total) finish(); else nextQ();
+        };
       });
-      else if(gid === 'english_word') runQuizGame({
-        icon:'🇬🇧', color:'#E0E7FF', title:'چالش واژگان و تلفظ Prospect 3', intro:'دکمه بلندگو 🔊 را بزن و معنی یا املای درست را پیدا کن!',
-        items:[
-          { en:'confident', q:'معنی کلمه «confident» چیست؟', opts:['مطمئن و بااعتمادبه‌نفس','خجالتی','نگران','عصبانی'], ans:0, tip:'تلفظ: کانفیدنت.' },
-          { en:'schedule', q:'معنی «schedule» کدام است؟', opts:['برنامه زمانی','بلیت','نقشه','سفر'], ans:0, tip:'در سفرها به جدول زمان‌بندی می‌گویند.' },
-          { en:'passenger', q:'املای درست «مسافر» در انگلیسی کدام است؟', opts:['pasenger','passenger','pessenger','passanger'], ans:1, tip:'دو حرف s در وسط دارد.' },
-          { en:'generous', q:'معنی صفت «generous» چیست؟', opts:['بخشنده','حریص','سرد','تند'], ans:0, tip:'از صفات شخصیت در درس ۱ کتاب نهم.' }
-        ]
-      });
-      else if(gid === 'persian_lit') runQuizGame({
-        icon:'📖', color:'#FCE7F3', title:'پازل آرایه‌ها و واژگان فارسی', intro:'آرایه ادبی یا معنی دقیق واژه را پیدا کن!',
-        items:[
-          { q:'در جمله «دلش مثل دریا بزرگ است» چه آرایه‌ای به‌کار رفته؟', opts:['تشبیه','تضاد','جناس','مبالغه'], ans:0, tip:'وجود ادات تشبیه «مثل» نشانه تشبیه است.' },
-          { q:'در بیت «شب و روز در پیِ هم می‌آیند» کدام آرایه وجود دارد؟', opts:['تضاد','کنایه','استعاره','تشخیص'], ans:0, tip:'«شب» و «روز» دو واژه متضادند.' },
-          { q:'معنی واژه «پشتکار» چیست؟', opts:['پایداری و کوشش پیوسته','خستگی','فراموشی','سرعت زیاد'], ans:0, tip:'کلید موفقیت در امتحانات!' },
-          { q:'در نگارش، «مقدمه، بدنه، نتیجه‌گیری» اجزای چیست؟', opts:['انشا و مقاله','فعل','قافیه','نشانه‌گذاری'], ans:0, tip:'هر نوشته استاندارد همین سه بخش را دارد.' }
-        ]
-      });
-      else if(gid === 'arabic_verb') runQuizGame({
-        icon:'🕌', color:'#D1FAE5', title:'شکار فعل‌های عربی نهم', intro:'زمان یا ترجمه درست فعل را شکار کن!',
-        items:[
-          { q:'فعل «یَکْتُبُونَ» چه نوع فعلی است؟', opts:['مضارع (می‌نویسند)','ماضی (نوشتند)','امر (بنویسید)','نهی'], ans:0, tip:'حرف «یَ» در آغاز و «ونَ» در پایان نشانه مضارع است.' },
-          { q:'فعل امر «اِجْلِسْ» یعنی چه؟', opts:['بنشین','برو','بنویس','بخور'], ans:0, tip:'فعل امر با صدای کسره/همزه دستور می‌دهد.' },
-          { q:'ترجمه درست «ذَهَبْنا» چیست؟', opts:['رفتیم','رفتند','رفتی','می‌رویم'], ans:0, tip:'شناسه «نا» یعنی «ما» در فعل ماضی.' },
-          { q:'فعل «لا تَکْذِبْ» چه صیغه‌ای است؟', opts:['نهی (دروغ نگو)','امر','ماضی','مستقبل'], ans:0, tip:'«لا» بر سر مضارع مجزوم = نهی.' }
-        ]
-      });
-      else if(gid === 'social_map') runQuizGame({
-        icon:'🗺️', color:'#FEF3C7', title:'چالش نقشه، تاریخ و جغرافیا', intro:'سفر تاریخی و جغرافیایی ما شروع شد!', svgFn: function(){ return mapAnimSvg(); },
-        items:[
-          { q:'کدام قاره بیشترین جمعیت جهان را دارد؟', opts:['آسیا','آفریقا','اروپا','آمریکا'], ans:0, tip:'چین و هند هر دو در قاره آسیا هستند.' },
-          { q:'آغازگر نهضت مشروطه و قانون‌خواهی در ایران مربوط به کدام دوره است؟', opts:['قاجار','صفویه','هخامنشی','ساسانی'], ans:0, tip:'فرمان مشروطه در زمان مظفرالدین‌شاه صادر شد.' },
-          { q:'در نقشه، جهت «شمال» معمولاً در کدام سمت است؟', opts:['بالای نقشه','پایین نقشه','چپ نقشه','راست نقشه'], ans:0, tip:'علامت پیکان شمال همیشه راهنماست.' },
-          { q:'رشته‌کوه زاگرس در کدام بخش ایران کشیده شده؟', opts:['غرب و جنوب غربی','شمال شرقی','مرکز کویر','شرق'], ans:0, tip:'البرز در شمال و زاگرس در غرب ایران است.' }
-        ]
-      });
-      else if(gid === 'payam_quiz') runQuizGame({
-        icon:'🌟', color:'#EDE9FE', title:'مسابقه پیام‌های آسمان', intro:'آیا مفاهیم قرآنی و احکام نهم را خوب یادت هست؟',
-        items:[
-          { q:'آخرین کتاب آسمانی و معجزه جاویدان پیامبر اکرم (ص) چیست؟', opts:['قرآن کریم','انجیل','تورات','زبور'], ans:0, tip:'قرآن همه‌زمان هدایت‌گر و معجزه پیامبر است.' },
-          { q:'کدام کار باعث از بین رفتن و ضعیف شدن نماز می‌شود؟', opts:['بی‌توجهی و غفلت از نماز','وضوی کامل','حضور قلب','خواندن با آرامش'], ans:0, tip:'حضور قلب روح نماز است.' },
-          { q:'امانت‌داری و راست‌گویی چه اثری در جامعه دارد؟', opts:['افزایش اعتماد و آرامش','بی‌اعتمادی','جدایی','نگرانی'], ans:0, tip:'جامعه سالم بر پایه اعتماد شکل می‌گیرد.' },
-          { q:'نماز آیات هنگام چه پدیده‌هایی واجب می‌شود؟', opts:['خسوف، کسوف و زلزله','عید فطر','مسافرت','بارش باران معمولی'], ans:0, tip:'نشانه توجه به قدرت خداوند در طبیعت است.' }
-        ]
-      });
-      else if(gid === 'defense_tech') runQuizGame({
-        icon:'🛡️', color:'#E0F2FE', title:'چالش عملی دفاعی و کاروفناوری', intro:'آمادگی بحران و مهارت‌های کاربردی را بسنج!',
-        items:[
-          { q:'در هنگام وقوع زلزله در داخل خانه، بهترین کار فوری چیست؟', opts:['پناه‌گیری زیر میز محکم یا کنار دیوار داخلی','دویدن روی پله‌ها','استفاده از آسانسور','ایستادن کنار پنجره'], ans:0, tip:'پناه‌گیری امن، قانون اول نجات است.' },
-          { q:'در کار با ابزارهای برقی و کارگاهی، اولین اصل چیست؟', opts:['رعایت ایمنی و قطع برق هنگام تنظیم','عجله در کار','نادیده گرفتن عینک ایمنی','کار با دست خیس'], ans:0, tip:'ایمنی همیشه مقدم بر سرعت است.' },
-          { q:'اولین اقدام هنگام سوختگی سطحی با آب داغ چیست؟', opts:['سرد کردن با آب خنک روان','زدن خمیردندان','کندن پوست','گذاشتن یخ مستقیم'], ans:0, tip:'آب خنک جریان گرما را متوقف می‌کند.' },
-          { q:'در برنامه‌ریزی یک پروژه کاروفناوری، کدام مرحله اول انجام می‌شود؟', opts:['شناسایی نیاز و طراحی','فروش نهایی','بسته‌بندی','رنگ‌آمیزی'], ans:0, tip:'هر پروژه موفق با تعریف درست نیاز شروع می‌شود.' }
-        ]
-      });
-    };
-  });
+    }
+    nextQ();
+  }
+
+  function startTfGame(){
+    var idx = 0, score = 0, total = 12, mood = 'idle', msg = 'سریع تصمیم بگیر: این جمله درست است یا نادرست؟';
+    function draw(){
+      var p = pairItems[idx % pairItems.length];
+      var isTrue = (idx % 2 === 0);
+      var shownAns = isTrue ? p.right : pairItems[(idx + 1) % pairItems.length].right;
+      var stmt = '«' + p.left + '» برابر است با: ' + shownAns;
+      var html = '<div class="card"><div class="row-between" style="margin-bottom:8px"><strong>✅ درست یا نادرست صاعقه‌ای</strong>'
+        + '<span class="pill-tag num">مرحله '+faNum(idx+1)+'/'+faNum(total)+' • امتیاز: '+faNum(score)+'</span></div>'
+        + '<div class="mascot-stage">'+mascotSvg(mood, gColor, '⚡')+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
+        + '<div class="rule-box" style="text-align:center;font-size:16px;font-weight:800;padding:18px">'+esc(stmt)+'</div>'
+        + '<div class="btn-row" style="justify-content:center;gap:12px">'
+        + '<button class="btn btn-green" style="flex:1;padding:14px" id="tfYes">✅ درست است</button>'
+        + '<button class="btn btn-coral" style="flex:1;padding:14px" id="tfNo">❌ نادرست است</button></div></div>';
+      renderShell(html);
+      function answer(val){
+        if(val === isTrue){
+          score += 8; mood = 'happy'; msg = randPraise(); addCoins(4); playTone('ok');
+        } else {
+          mood = 'sad'; msg = 'پاسخ دقیق «' + p.right + '» بود! ' + (p.tip || ''); playTone('err');
+        }
+        idx++;
+        if(idx >= total){
+          celebrate();
+          renderShell('<div class="card" style="text-align:center"><div class="mascot-stage">'+mascotSvg('happy',gColor,'🏆')+'<div class="mascot-bubble">عالی بود! امتیاز نهایی تو: '+faNum(score)+'</div></div>'
+            + '<button class="btn btn-primary" id="tfReplay">شروع دوباره ↻</button></div>');
+          $('tfReplay').onclick = startTfGame;
+        } else draw();
+      }
+      $('tfYes').onclick = function(){ answer(true); };
+      $('tfNo').onclick = function(){ answer(false); };
+    }
+    draw();
+  }
+
+  function startMode(){
+    if(mode === 'drop') startDropGame();
+    else if(mode === 'memory') startMemoryGame();
+    else if(mode === 'speed') startSpeedGame();
+    else startTfGame();
+  }
+  startMode();
+}
+window.openBookGameModal = openBookGameModal;
+
+function renderGames(){
+  var filterSubj = activeParams.subj || 'all';
+  var colMap = {math:'#DBEAFE',science:'#DCFCE7',persian:'#FCE7F3',writing:'#FFEDD5',english:'#E0E7FF',arabic:'#D1FAE5',social:'#FEF3C7',payam:'#EDE9FE',defense:'#E2E8F0',tech:'#E0F2FE'};
+  function drawHub(){
+    var list = filterSubj === 'all' ? CURRICULUM : CURRICULUM.filter(function(s){ return s.id === filterSubj; });
+    var cards = list.map(function(s){
+      return '<button class="game-card" data-gsubj="'+s.id+'">'
+        + '<div style="display:flex;align-items:center;gap:10px">'
+        + '<span class="hq-ico" style="background:'+(colMap[s.id]||'#DBEAFE')+'">'+s.icon+'</span>'
+        + '<strong style="font-size:14px">'+esc(s.name)+'</strong></div>'
+        + '<span class="tiny muted">۴ بازی کارتونی تمام‌صفحه: جایگذاری • جفت‌سازی • تایمر • صاعقه‌ای</span></button>';
+    }).join('');
+    $('appMain').innerHTML = '<h2 style="margin:0 0 6px;font-size:19px;font-weight:900">🎮 بازی‌های آموزشی پایه نهم (تمام ۱۰ کتاب)</h2>'
+      + '<p class="small muted" style="margin:0 0 8px">هر کتاب ۴ بازی چندمرحله‌ای با کاراکتر کارتونی و جایزه سکه دارد! روی کتاب موردنظر بزن:</p>'
+      + buildSubjFilterBar(filterSubj, 'gamesubj')
+      + '<div class="game-grid">'+cards+'</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-gamesubj]'), function(b){
+      b.onclick = function(){ filterSubj = b.getAttribute('data-gamesubj'); drawHub(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.game-card[data-gsubj]'), function(card){
+      card.onclick = function(){ openBookGameModal(card.getAttribute('data-gsubj'), 'drop'); };
+    });
+  }
+  drawHub();
+  if(activeParams.subj && activeParams.autoOpen){
+    openBookGameModal(activeParams.subj, 'drop');
+  }
 }
 
 /* ---------- Pomodoro Study Timer ---------- */
@@ -5172,7 +5544,6 @@ function renderSettings(){
     + '<div class="btn-row">'
     + '<button class="btn btn-outline btn-sm" id="exportBtn">دانلود فایل پشتیبان (JSON)</button>'
     + '<label class="btn btn-soft btn-sm" style="cursor:pointer">بازیابی از فایل (Import)<input type="file" accept="application/json" id="importInput" class="hidden"></label>'
-    + '<button class="btn btn-indigo btn-sm" id="saveHtmlBtn">ذخیره فایل آفلاین HTML</button>'
     + '</div></div>'
     + '<div class="card"><h3 class="card-title" style="color:var(--coral)">شروع دوباره</h3>'
     + '<button class="btn btn-coral btn-sm" id="resetBtn">پاک کردن پیشرفت و شروع از صفر</button></div>';
@@ -5358,17 +5729,6 @@ function renderSettings(){
     };
     rd.readAsText(f);
   };
-  $('saveHtmlBtn').onclick = function(){
-    var doc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    var blob = new Blob([doc], {type:'text/html;charset=utf-8'});
-    var objUrl = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = objUrl;
-    a.download = 'index.html';
-    a.click();
-    setTimeout(function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} }, 1500);
-    toast('فایل آفلاین index.html آماده ذخیره شد ✓');
-  };
   var resetArmed = false, resetArmT = null;
   $('resetBtn').onclick = function(){
     if(!resetArmed){
@@ -5406,7 +5766,7 @@ function setupSecretTrigger(){
     }
   };
   $('secretPinSubmit').onclick = function(){
-    if($('secretPinInput').value === (state.pin || '1234')){
+    if($('secretPinInput').value === (state.pin || '1744')){
       closeModal('secretPinModal');
       openSecretStudio();
     } else {
@@ -5497,7 +5857,7 @@ function openSecretStudio(){
         + '<div class="field"><label>لینک گیت‌هاب پیجز</label>'
         + '<input class="input ltr" id="secPagesUrl" value="'+esc(oc.pagesUrl||'')+'"></div>'
         + '<div class="field"><label>تغییر رمز چهار رقمی</label>'
-        + '<input class="input ltr" id="secNewPin" value="'+esc(state.pin||'1234')+'"></div>'
+        + '<input class="input ltr" id="secNewPin" value="'+esc(state.pin||'1744')+'"></div>'
         + '<button class="btn btn-primary btn-block" id="secSaveCfg">ذخیره تنظیمات انتشار</button>'
         + '<button class="btn btn-green btn-block" style="margin-top:8px" id="secRunOtaBtn">🔄 بررسی و اعمال فوری به‌روزرسانی</button>'
         + '<div class="divider"></div>'
@@ -5608,8 +5968,52 @@ function openSecretStudio(){
         });
         bindSwipe($('secPdfSwipe'), function(){ if(pdfBookIdx>0){ pdfBookIdx--; drawPdfBookPager(); } }, function(){ if(pdfBookIdx<CURRICULUM.length-1){ pdfBookIdx++; drawPdfBookPager(); } });
       }
+      function buildAutoVideoTranscript(sObj, chObj, lsObj, vTitle){
+        var lines = [];
+        lines.push('خلاصه و متن آموزشی ویدیو: ' + (vTitle || lsObj.t));
+        lines.push('کتاب: ' + sObj.name + ' | ' + chObj.title + ' | درس: ' + lsObj.t);
+        if(lsObj.intro) lines.push('مقدمه معلم: ' + lsObj.intro);
+        (lsObj.sections || []).forEach(function(sc, si){
+          lines.push('بخش ' + faNum(si+1) + ' (' + (sc.h || 'مبحث اصلی') + '): ' + (sc.body || ''));
+          if(sc.rule) lines.push('نکته کلیدی: ' + sc.rule);
+          if(sc.simple) lines.push('به زبان ساده: ' + sc.simple);
+        });
+        return lines.join('\n');
+      }
+      function drawAllPdfsContinuous(){
+        var rows = CURRICULUM.map(function(bk, i){
+          return '<div class="res-row"><div class="row-between"><strong>'+bk.icon+' '+faNum(i+1)+'. کتاب کامل '+esc(bk.name)+'</strong>'
+            + '<span id="secAllPdfSt_'+bk.id+'" class="tiny muted">در حال بررسی...</span></div>'
+            + '<div class="btn-row" style="margin-top:8px">'
+            + '<label class="btn btn-green btn-sm" style="cursor:pointer">📥 آپلود PDF<input type="file" accept="application/pdf" class="hidden sec-pdf-inp" data-bid="'+bk.id+'"></label>'
+            + '<button class="btn btn-primary btn-sm sec-pdf-view" data-bid="'+bk.id+'" data-bname="'+esc(bk.name)+'">👁 مشاهده</button>'
+            + '<a class="btn btn-outline btn-sm" href="'+CHAP_SCH_URL+'" target="_blank" rel="noopener noreferrer">🌐 پایگاه رسمی</a>'
+            + '<button class="btn btn-coral btn-sm sec-pdf-del" data-bid="'+bk.id+'">حذف</button>'
+            + '</div></div>';
+        }).join('');
+        $('secResBody').innerHTML = '<div class="small muted" style="margin-bottom:8px">فهرست پیوسته تمام ۱۰ کتاب درسی پایه نهم (ذخیره آفلاین در IndexedDB):</div><div class="res-list-scroll">'+rows+'</div>';
+        CURRICULUM.forEach(function(bk){
+          getMedia('pdfs', 'book_' + bk.id, function(b){
+            var el = $('secAllPdfSt_' + bk.id);
+            if(el) el.innerHTML = b ? '<span class="status-ok">✅ ذخیره‌شده</span>' : 'خالی';
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.sec-pdf-inp'), function(inp){
+          inp.onchange = function(e){
+            var bid = inp.getAttribute('data-bid');
+            var f = e.target.files && e.target.files[0]; if(!f) return;
+            saveMedia('pdfs', 'book_' + bid, f, function(ok){ toast(ok ? 'PDF کتاب ذخیره شد ✓' : 'خطا در ذخیره PDF.'); drawAllPdfsContinuous(); });
+          };
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.sec-pdf-view'), function(btn){
+          btn.onclick = function(){ openPdfViewer('book_' + btn.getAttribute('data-bid'), 'کتاب کامل ' + btn.getAttribute('data-bname'), true, 1); };
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.sec-pdf-del'), function(btn){
+          btn.onclick = function(){ deleteMedia('pdfs', 'book_' + btn.getAttribute('data-bid'), function(){ toast('PDF کتاب حذف شد.'); drawAllPdfsContinuous(); }); };
+        });
+      }
       if(resSub === 'pdfs'){
-        drawPdfBookPager();
+        drawAllPdfsContinuous();
       } else {
       function fillMedCh(){
         var s = getSubject($('secMedSubj').value);
@@ -5647,6 +6051,15 @@ function openSecretStudio(){
         if(resSub === 'pptx'){
           if(!state.customContent.customSlides) state.customContent.customSlides = {};
           var cs = state.customContent.customSlides[lk] || { title:'', body:'' };
+          var allPptxRows = '';
+          CURRICULUM.forEach(function(sIt){
+            sIt.chapters.forEach(function(cIt, cii){
+              cIt.lessons.forEach(function(lIt, lii){
+                allPptxRows += '<div class="res-row"><div class="row-between"><span class="small"><strong>'+sIt.icon+' '+esc(sIt.name)+'</strong> — '+esc(cIt.title)+': '+esc(lIt.t)+'</span>'
+                  + '<button class="btn btn-indigo btn-sm sec-pptx-jump" data-ps="'+sIt.id+'" data-pc="'+cii+'" data-pl="'+lii+'">👁 مشاهده</button></div></div>';
+              });
+            });
+          });
           $('secResBody').innerHTML = '<div class="vslot-card">'
             + '<div class="row-between"><strong>📊 '+esc(lsObj.t)+'</strong>'
             + '<button class="btn btn-indigo btn-sm" id="secPreviewPptx">👁 پیش‌نمایش اسلاید</button></div>'
@@ -5656,7 +6069,9 @@ function openSecretStudio(){
             + '<div class="btn-row" style="margin-top:6px">'
             + '<button class="btn btn-primary btn-sm" id="secSaveCsBtn">ذخیره اسلاید تکمیلی</button>'
             + '<button class="btn btn-coral btn-sm" id="secDelCsBtn">حذف اسلاید تکمیلی</button>'
-            + '</div></div>';
+            + '</div></div>'
+            + '<div class="small muted" style="margin:10px 0 6px;font-weight:800">فهرست پیوسته تمام پاورپوینت‌های پایه نهم:</div>'
+            + '<div class="res-list-scroll">'+allPptxRows+'</div>';
           $('secPreviewPptx').onclick = function(){ openLessonPptx(resSubjMem, resChMem, resLMem); };
           $('secSaveCsBtn').onclick = function(){
             state.customContent.customSlides[lk] = { title: $('secCsTitle').value.trim(), body: $('secCsBody').value.trim() };
@@ -5666,6 +6081,9 @@ function openSecretStudio(){
             delete state.customContent.customSlides[lk];
             saveState(); drawResBody(); toast('اسلاید تکمیلی حذف شد.');
           };
+          Array.prototype.forEach.call(document.querySelectorAll('.sec-pptx-jump'), function(jb){
+            jb.onclick = function(){ openLessonPptx(jb.getAttribute('data-ps'), Number(jb.getAttribute('data-pc')), Number(jb.getAttribute('data-pl'))); };
+          });
         } else if(resSub === 'videos'){
           if(!state.customContent.videoSlots) state.customContent.videoSlots = {};
           var arr = state.customContent.videoSlots[lk] || [];
@@ -5711,13 +6129,53 @@ function openSecretStudio(){
             d.onclick = function(){ medSlotIdx = Number(d.getAttribute('data-msd')); drawResBody(); };
           });
           bindSwipe($('secVidSwipe'), function(){ if(medSlotIdx>0){ medSlotIdx--; drawResBody(); } }, function(){ if(medSlotIdx<5){ medSlotIdx++; drawResBody(); } });
+          var allVidRows = '';
+          CURRICULUM.forEach(function(sIt){
+            var tList = (APARAT_TEACHERS[sIt.id] || ['دبیران برتر پایه نهم']).join('، ');
+            sIt.chapters.forEach(function(cIt, cii){
+              cIt.lessons.forEach(function(lIt, lii){
+                var apUrl = 'https://www.aparat.com/result/' + encodeURIComponent(sIt.name + ' نهم ' + lIt.t);
+                allVidRows += '<div class="res-row"><div class="small"><strong>'+sIt.icon+' '+esc(sIt.name)+'</strong> — '+esc(cIt.title)+': '+esc(lIt.t)+'</div>'
+                  + '<div class="tiny muted" style="margin:3px 0">دبیران: '+esc(tList)+'</div>'
+                  + '<div class="btn-row"><a class="btn btn-coral btn-sm" href="'+apUrl+'" target="_blank" rel="noopener noreferrer">▶ آپارات</a>'
+                  + '<button class="btn btn-soft btn-sm sec-vid-tr" data-vs="'+sIt.id+'" data-vc="'+cii+'" data-vl="'+lii+'">📜 متن کامل این ویدیو</button>'
+                  + '<button class="btn btn-green btn-sm sec-vid-dl" data-vs="'+sIt.id+'" data-vc="'+cii+'" data-vl="'+lii+'">📥 دانلود و ذخیره برای آفلاین</button></div></div>';
+              });
+            });
+          });
+          var extraVidWrap = document.createElement('div');
+          extraVidWrap.innerHTML = '<div class="small muted" style="margin:10px 0 6px;font-weight:800">فهرست پیوسته تمام ویدیوهای پیشنهادی پایه نهم (با متن آفلاین خودکار):</div><div class="res-list-scroll">'+allVidRows+'</div>';
+          $('secResBody').appendChild(extraVidWrap);
+          Array.prototype.forEach.call(document.querySelectorAll('.sec-vid-tr'), function(tb){
+            tb.onclick = function(){
+              var sI = getSubject(tb.getAttribute('data-vs'));
+              var cI = sI.chapters[Number(tb.getAttribute('data-vc'))] || sI.chapters[0];
+              var lI = cI.lessons[Number(tb.getAttribute('data-vl'))] || cI.lessons[0];
+              var txt = buildAutoVideoTranscript(sI, cI, lI, lI.t);
+              openTranscriptModal('متن کامل ویدیو: ' + lI.t, txt.split('\n'), txt);
+            };
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('.sec-vid-dl'), function(db){
+            db.onclick = function(){
+              resSubjMem = db.getAttribute('data-vs');
+              resChMem = Number(db.getAttribute('data-vc')) || 0;
+              resLMem = Number(db.getAttribute('data-vl')) || 0;
+              medSlotIdx = 0;
+              $('secMedSubj').value = resSubjMem;
+              fillMedCh();
+              toast('درس انتخاب شد؛ می‌توانید لینک MP4 یا فایل را در اسلات ۱ ذخیره کنید ✓');
+              if($('secVidSwipe')) try{ $('secVidSwipe').scrollIntoView({ behavior:'smooth', block:'start' }); }catch(e){}
+            };
+          });
           $('vsSaveBtn').onclick = function(){
             if(!state.customContent.videoSlots[lk]) state.customContent.videoSlots[lk] = [];
             var prev = state.customContent.videoSlots[lk][medSlotIdx] || {};
             var u = $('vsU').value.trim();
             if(u && !safeUrl(u)){ toast('لینک باید با https:// یا http:// شروع شود.'); return; }
-            state.customContent.videoSlots[lk][medSlotIdx] = { title:$('vsT').value.trim(), url:u, transcript:$('vsTr').value.trim(), hasFile:!!prev.hasFile };
-            saveState(); drawResBody(); toast('اسلات '+faNum(medSlotIdx+1)+' ذخیره شد ✓');
+            var ttl = $('vsT').value.trim();
+            var trTxt = $('vsTr').value.trim() || buildAutoVideoTranscript(sObj, chObj, lsObj, ttl || lsObj.t);
+            state.customContent.videoSlots[lk][medSlotIdx] = { title:ttl, url:u, transcript:trTxt, hasFile:!!prev.hasFile };
+            saveState(); drawResBody(); toast('اسلات '+faNum(medSlotIdx+1)+' با متن آفلاین خودکار ذخیره شد ✓');
           };
           $('vsFileInp').onchange = function(e){
             var f = e.target.files && e.target.files[0]; if(!f) return;
@@ -5727,7 +6185,7 @@ function openSecretStudio(){
               state.customContent.videoSlots[lk][medSlotIdx] = {
                 title: ($('vsT').value.trim() || f.name || ('ویدیوی آفلاین '+faNum(medSlotIdx+1))),
                 url: $('vsU').value.trim(),
-                transcript: $('vsTr').value.trim(),
+                transcript: ($('vsTr').value.trim() || buildAutoVideoTranscript(sObj, chObj, lsObj, $('vsT').value.trim() || f.name || lsObj.t)),
                 hasFile: true
               };
               saveState(); drawResBody(); toast('ویدیوی MP4 در اسلات '+faNum(medSlotIdx+1)+' به صورت آفلاین ذخیره شد ✓');
