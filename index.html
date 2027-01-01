@@ -748,6 +748,23 @@ body.dark .transcript-box summary{color:#93C5FD}
   padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);
   margin-bottom:7px;
 }
+.voice-pill-wrap{
+  width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;
+}
+.voice-pill-lbl{font-size:12px;font-weight:800;color:var(--muted)}
+.voice-pill{
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+}
+.voice-pill.active{
+  background:var(--indigo);border-color:var(--indigo);color:#fff;
+  box-shadow:0 2px 6px rgba(79,70,229,.25);
+}
+.voice-cache-badge{
+  font-size:11px;font-weight:800;color:var(--green);
+  padding:2px 7px;border-radius:999px;background:rgba(16,185,129,.12);
+}
 </style>
 </head>
 <body>
@@ -1249,6 +1266,7 @@ function defaultState(){
     highlights: {},
     sessionState: null,
     dailyGoal: { date: todayStr(), lesson: false, practice: false, flash: false },
+    ttsVoice: 'fa-IR-DilaraNeural',
     pin: '1744',
     otaConfig: {
       manifestUrl: DEFAULT_OTA_CONFIG.manifestUrl,
@@ -1306,6 +1324,9 @@ function loadState(){
     if(parsed.sessionState !== null && typeof parsed.sessionState !== 'object') parsed.sessionState = null;
     if(!parsed.dailyGoal || typeof parsed.dailyGoal !== 'object' || parsed.dailyGoal.date !== todayStr()){
       parsed.dailyGoal = { date: todayStr(), lesson: false, practice: false, flash: false };
+    }
+    if(parsed.ttsVoice !== 'fa-IR-DilaraNeural' && parsed.ttsVoice !== 'fa-IR-FaridNeural'){
+      parsed.ttsVoice = 'fa-IR-DilaraNeural';
     }
     if(parsed.fontSize !== 'sm' && parsed.fontSize !== 'md' && parsed.fontSize !== 'lg') parsed.fontSize = 'md';
     return parsed;
@@ -3784,6 +3805,7 @@ var APARAT_TEACHERS = {
 var activeAudioEl = null;
 var activeAudioUrl = null;
 var activeTtsSeqId = 0;
+var activeTtsWs = null;
 var keyTimer = null;
 var karaokeTimer = null;
 function clearKaraokeHighlight(){
@@ -3794,6 +3816,7 @@ function clearKaraokeHighlight(){
 function stopAllSpeech(){
   activeTtsSeqId++;
   clearKaraokeHighlight();
+  if(activeTtsWs){ try{ activeTtsWs.onclose = null; activeTtsWs.onerror = null; activeTtsWs.onmessage = null; activeTtsWs.close(); }catch(e){} activeTtsWs = null; }
   try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
   if(activeAudioEl){ try{ activeAudioEl.pause(); activeAudioEl.src = ''; activeAudioEl = null; }catch(e){} }
   var savedAud = $('savedAudEl');
@@ -3833,15 +3856,33 @@ function splitTtsChunks(text, maxLen){
   pushBuf();
   return chunks;
 }
-function findPersianOrArabicVoice(){
+function findPersianOrArabicVoice(preferredVoice){
   try{
     if(!window.speechSynthesis) return null;
     var vs = window.speechSynthesis.getVoices() || [];
+    var wantFemale = (preferredVoice || getSelectedMsVoice()) === 'fa-IR-DilaraNeural';
+    var nameHint = wantFemale ? /dilara|female|woman|girl|sara|zahra|mina/i : /farid|male|man|boy|ali|reza|amir/i;
+    var faList = [];
     for(var i=0;i<vs.length;i++){
-      if(/^fa/i.test(vs[i].lang || '')) return vs[i];
+      if(/^fa/i.test(vs[i].lang || '')) faList.push(vs[i]);
+    }
+    if(faList.length){
+      for(var f1=0;f1<faList.length;f1++){
+        if(/microsoft|neural|natural/i.test(faList[f1].name || '') && nameHint.test(faList[f1].name || '')) return faList[f1];
+      }
+      for(var f2=0;f2<faList.length;f2++){
+        if(/microsoft|neural|natural/i.test(faList[f2].name || '')) return faList[f2];
+      }
+      for(var f3=0;f3<faList.length;f3++){
+        if(nameHint.test(faList[f3].name || '')) return faList[f3];
+      }
+      return faList[0];
     }
     for(var j=0;j<vs.length;j++){
-      if(/^ar/i.test(vs[j].lang || '')) return vs[j];
+      if(/^ar/i.test(vs[j].lang || '') && /microsoft|neural|natural/i.test(vs[j].name || '')) return vs[j];
+    }
+    for(var k=0;k<vs.length;k++){
+      if(/^ar/i.test(vs[k].lang || '')) return vs[k];
     }
   }catch(e){}
   return null;
@@ -3873,7 +3914,68 @@ function runKaraokeFallback(count, speed, mySeq, onStatus, onDone, onError, msg)
     highlightKaraokeParagraph(idx);
   }, ms);
 }
-/* ---------- 3-Step Audible Persian Audio Engine (IndexedDB Cache -> Gemini Aoede WAV -> Guaranteed WebAudio + Speech) ---------- */
+/* ---------- 3-Step Audible Persian Audio Engine (IndexedDB Cache -> Microsoft Neural Dilara/Farid + Auto-Cache -> Guaranteed Speech + WebAudio Karaoke) ---------- */
+var MS_TRUSTED_CLIENT_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+var MS_VOICES = [
+  { id:'fa-IR-DilaraNeural', label:'صدای خانم (دلارا)', short:'دلارا', icon:'👩‍🏫' },
+  { id:'fa-IR-FaridNeural', label:'صدای آقای معلم (فرید)', short:'فرید', icon:'👨‍🏫' }
+];
+function getSelectedMsVoice(){
+  var v = (typeof state !== 'undefined' && state && state.ttsVoice) || 'fa-IR-DilaraNeural';
+  return v === 'fa-IR-FaridNeural' ? 'fa-IR-FaridNeural' : 'fa-IR-DilaraNeural';
+}
+function getMsVoiceLabel(voiceId){
+  return voiceId === 'fa-IR-FaridNeural' ? 'آقای معلم (فرید)' : 'خانم (دلارا)';
+}
+function getMsCacheKey(audioKey, voiceId){
+  return String(audioKey || 'lesson') + '__ms_' + (voiceId || getSelectedMsVoice());
+}
+function setSelectedMsVoice(voiceId){
+  var safeV = voiceId === 'fa-IR-FaridNeural' ? 'fa-IR-FaridNeural' : 'fa-IR-DilaraNeural';
+  if(typeof state !== 'undefined' && state){
+    state.ttsVoice = safeV;
+    saveState();
+  }
+  var pills = document.querySelectorAll('.voice-pill[data-msv]');
+  for(var i=0;i<pills.length;i++){
+    pills[i].classList.toggle('active', pills[i].getAttribute('data-msv') === safeV);
+  }
+}
+function buildVoiceSelectorHtml(badgeId){
+  var cur = getSelectedMsVoice();
+  var html = '<div class="voice-pill-wrap">'
+    + '<span class="voice-pill-lbl">🗣️ صدای معلم:</span>';
+  for(var i=0;i<MS_VOICES.length;i++){
+    var v = MS_VOICES[i];
+    html += '<button type="button" class="voice-pill'+(cur===v.id?' active':'')+'" data-msv="'+v.id+'">'+v.icon+' '+v.label+'</button>';
+  }
+  html += '<span class="voice-cache-badge hidden" id="'+badgeId+'">آفلاین ✓</span></div>';
+  return html;
+}
+function wireVoiceSelector(badgeId, audioKey){
+  function refreshBadge(){
+    var b = $(badgeId);
+    if(!b || !audioKey) return;
+    b.classList.add('hidden');
+    var v = getSelectedMsVoice();
+    getCachedLessonAudio(getMsCacheKey(audioKey, v), function(blob){
+      if(blob && $(badgeId) && getSelectedMsVoice() === v){
+        $(badgeId).textContent = 'آفلاین ذخیره شده ✓';
+        $(badgeId).classList.remove('hidden');
+      }
+    });
+  }
+  var pills = document.querySelectorAll('.voice-pill[data-msv]');
+  for(var i=0;i<pills.length;i++){
+    pills[i].onclick = function(){
+      var nv = this.getAttribute('data-msv');
+      setSelectedMsVoice(nv);
+      toast('گوینده انتخاب شد: ' + getMsVoiceLabel(nv));
+      refreshBadge();
+    };
+  }
+  refreshBadge();
+}
 function openLessonAudioDb(cb){
   if(!window.indexedDB){ cb(null); return; }
   try{
@@ -3909,6 +4011,187 @@ function saveCachedLessonAudio(key, blob, cb){
       tx.onerror = function(){ cb && cb(false); };
     }catch(e){ cb && cb(false); }
   });
+}
+function deleteCachedLessonAudio(key, cb){
+  if(!key){ cb && cb(false); return; }
+  openLessonAudioDb(function(db){
+    if(!db){ cb && cb(false); return; }
+    try{
+      var tx = db.transaction('audios', 'readwrite');
+      tx.objectStore('audios').delete(key);
+      tx.oncomplete = function(){ cb && cb(true); };
+      tx.onerror = function(){ cb && cb(false); };
+    }catch(e){ cb && cb(false); }
+  });
+}
+function escapeXmlTts(str){
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function genTtsRequestId(){
+  var hex = '0123456789abcdef', out = '';
+  for(var i=0;i<32;i++) out += hex.charAt(Math.floor(Math.random() * 16));
+  return out;
+}
+function buildSecMsGec(cb){
+  try{
+    if(!window.crypto || !window.crypto.subtle || typeof window.TextEncoder === 'undefined'){
+      cb('');
+      return;
+    }
+    var ticks = Math.floor(Date.now() / 1000) + 11644473600;
+    ticks = ticks - (ticks % 300);
+    var fileTime = String(ticks) + '0000000';
+    var raw = new window.TextEncoder().encode(fileTime + MS_TRUSTED_CLIENT_TOKEN);
+    window.crypto.subtle.digest('SHA-256', raw).then(function(buf){
+      var bytes = new Uint8Array(buf);
+      var out = '';
+      for(var i=0;i<bytes.length;i++){
+        var h = bytes[i].toString(16).toUpperCase();
+        out += (h.length < 2 ? '0' : '') + h;
+      }
+      cb(out);
+    }).catch(function(){ cb(''); });
+  }catch(e){ cb(''); }
+}
+function concatUint8Arrays(arrays){
+  var total = 0;
+  for(var i=0;i<arrays.length;i++) total += arrays[i].length;
+  var out = new Uint8Array(total);
+  var offset = 0;
+  for(var j=0;j<arrays.length;j++){
+    out.set(arrays[j], offset);
+    offset += arrays[j].length;
+  }
+  return out;
+}
+function synthesizeMsEdgeNeuralChunk(text, voiceName, ratePct, mySeq, cb){
+  if(typeof window.WebSocket === 'undefined'){ cb(null); return; }
+  var done = false;
+  var timer = null;
+  var chunks = [];
+  var ws = null;
+  function finish(blob){
+    if(done) return;
+    done = true;
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(ws){
+      try{ ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null; ws.close(); }catch(e){}
+      if(activeTtsWs === ws) activeTtsWs = null;
+      ws = null;
+    }
+    cb(blob || null);
+  }
+  buildSecMsGec(function(gec){
+    if(mySeq !== activeTtsSeqId){ finish(null); return; }
+    try{
+      var connId = genTtsRequestId();
+      var wsUrl = 'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=' + MS_TRUSTED_CLIENT_TOKEN
+        + '&ConnectionId=' + connId
+        + (gec ? ('&Sec-MS-GEC=' + gec + '&Sec-MS-GEC-Version=1-130.0.2849.68') : '');
+      ws = new window.WebSocket(wsUrl);
+      ws.binaryType = 'arraybuffer';
+      activeTtsWs = ws;
+      timer = setTimeout(function(){ finish(null); }, 5500);
+      ws.onopen = function(){
+        if(mySeq !== activeTtsSeqId){ finish(null); return; }
+        var nowStr = new Date().toUTCString();
+        var cfgMsg = 'X-Timestamp:' + nowStr + '\r\n'
+          + 'Content-Type:application/json; charset=utf-8\r\n'
+          + 'Path:speech.config\r\n\r\n'
+          + '{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}';
+        var reqId = genTtsRequestId();
+        var ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='fa-IR'>"
+          + "<voice name='" + voiceName + "'>"
+          + "<prosody pitch='+0Hz' rate='" + ratePct + "' volume='+0%'>"
+          + escapeXmlTts(text)
+          + "</prosody></voice></speak>";
+        var ssmlMsg = 'X-RequestId:' + reqId + '\r\n'
+          + 'Content-Type:application/ssml+xml\r\n'
+          + 'X-Timestamp:' + nowStr + 'Z\r\n'
+          + 'Path:ssml\r\n\r\n' + ssml;
+        ws.send(cfgMsg);
+        ws.send(ssmlMsg);
+      };
+      ws.onmessage = function(ev){
+        if(mySeq !== activeTtsSeqId){ finish(null); return; }
+        if(typeof ev.data === 'string'){
+          if(ev.data.indexOf('Path:turn.end') !== -1){
+            if(chunks.length){
+              finish(new Blob([concatUint8Arrays(chunks)], { type:'audio/mpeg' }));
+            } else {
+              finish(null);
+            }
+          }
+          return;
+        }
+        if(ev.data && ev.data.byteLength > 2){
+          var dv = new DataView(ev.data);
+          var hdrLen = dv.getUint16(0, false);
+          var start = 2 + hdrLen;
+          if(start < ev.data.byteLength){
+            chunks.push(new Uint8Array(ev.data, start));
+          }
+        }
+      };
+      ws.onerror = function(){ finish(null); };
+      ws.onclose = function(){
+        if(!done){
+          if(chunks.length) finish(new Blob([concatUint8Arrays(chunks)], { type:'audio/mpeg' }));
+          else finish(null);
+        }
+      };
+    }catch(e){ finish(null); }
+  });
+}
+function generateMicrosoftNeuralAudio(text, voiceName, speed, mySeq, cb){
+  var safeText = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 2400);
+  if(!safeText){ cb(null); return; }
+  var rateDelta = Math.round(((speed || 1) - 1) * 100);
+  var ratePct = (rateDelta >= 0 ? '+' : '') + rateDelta + '%';
+  var parts = splitTtsChunks(safeText, 900);
+  if(!parts.length){ cb(null); return; }
+
+  /* Optional custom CORS-free Neural proxy if configured locally */
+  var proxyBase = '';
+  try{ proxyBase = (localStorage.getItem('ninth_grade_ms_tts_proxy') || '').trim(); }catch(e){}
+  function tryProxy(onFail){
+    if(!proxyBase){ onFail(); return; }
+    var sep = proxyBase.indexOf('?') === -1 ? '?' : '&';
+    var url = proxyBase + sep + 'voice=' + encodeURIComponent(voiceName) + '&text=' + encodeURIComponent(safeText.slice(0, 1400));
+    fetch(url)
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+      .then(function(blob){
+        if(mySeq !== activeTtsSeqId) return;
+        if(blob && blob.size > 400) cb(blob);
+        else onFail();
+      })
+      .catch(function(){ onFail(); });
+  }
+
+  /* Synthesize sequentially over Microsoft Edge Neural WS and merge MP3 parts */
+  var outParts = [];
+  var pIdx = 0;
+  function nextPart(){
+    if(mySeq !== activeTtsSeqId){ cb(null); return; }
+    if(pIdx >= parts.length){
+      if(!outParts.length){ tryProxy(function(){ cb(null); }); return; }
+      cb(new Blob(outParts, { type:'audio/mpeg' }));
+      return;
+    }
+    synthesizeMsEdgeNeuralChunk(parts[pIdx], voiceName, ratePct, mySeq, function(blob){
+      if(mySeq !== activeTtsSeqId){ cb(null); return; }
+      if(blob && blob.size > 200){
+        outParts.push(blob);
+        pIdx++;
+        nextPart();
+      } else if(outParts.length){
+        cb(new Blob(outParts, { type:'audio/mpeg' }));
+      } else {
+        tryProxy(function(){ cb(null); });
+      }
+    });
+  }
+  nextPart();
 }
 function pcmBase64ToWavBlob(b64, sampleRate){
   var bin = atob(b64);
@@ -3975,9 +4258,20 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
   var mySeq = activeTtsSeqId;
   var chunks = splitTtsChunks(text, 160);
   if(!chunks.length){ onError && onError(); return; }
-  var localV = findPersianOrArabicVoice();
+  var voiceName = getSelectedMsVoice();
+  var voiceLbl = getMsVoiceLabel(voiceName);
+  var localV = findPersianOrArabicVoice(voiceName);
   var isOnline = (typeof navigator === 'undefined' || navigator.onLine !== false);
-  var audioKey = cacheKey || ('tts_' + String(text || '').slice(0, 28));
+  var baseKey = cacheKey || ('tts_' + String(text || '').slice(0, 28));
+  var msCacheKey = getMsCacheKey(baseKey, voiceName);
+
+  function markCacheBadges(){
+    var ids = ['audCacheBadge', 'trCacheBadge'];
+    for(var i=0;i<ids.length;i++){
+      var el = $(ids[i]);
+      if(el){ el.textContent = 'آفلاین ذخیره شده ✓'; el.classList.remove('hidden'); }
+    }
+  }
 
   function playBlobAud(blob, label){
     try{
@@ -3995,6 +4289,20 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
         onProgress && onProgress(k, chunks.length);
         highlightKaraokeParagraph(k);
       }, Math.max(1800, Math.round(3500 / (speed || 1))));
+      a.onloadedmetadata = function(){
+        if(mySeq !== activeTtsSeqId) return;
+        if(a.duration && isFinite(a.duration) && chunks.length > 0){
+          clearInterval(karaokeTimer);
+          var perChunk = Math.max(900, Math.round((a.duration * 1000) / ((speed || 1) * chunks.length)));
+          karaokeTimer = setInterval(function(){
+            if(mySeq !== activeTtsSeqId){ clearKaraokeHighlight(); return; }
+            var ratio = a.duration ? (a.currentTime / a.duration) : 0;
+            var curIdx = Math.min(chunks.length - 1, Math.max(0, Math.floor(ratio * chunks.length)));
+            onProgress && onProgress(curIdx, chunks.length);
+            highlightKaraokeParagraph(curIdx);
+          }, Math.min(700, perChunk));
+        }
+      };
       a.onended = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onDone && onDone(); } };
       a.onerror = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); runAudibleCueKaraoke(); } };
       onStatus && onStatus(label || 'در حال پخش صدای ذخیره‌شده آفلاین ✓');
@@ -4033,6 +4341,7 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
       var kIdx = startIdx || 0;
       onProgress && onProgress(kIdx, chunks.length);
       highlightKaraokeParagraph(kIdx);
+      playMelodicCue(0);
       karaokeTimer = setInterval(function(){
         if(mySeq !== activeTtsSeqId){ clearKaraokeHighlight(); return; }
         kIdx = Math.min(chunks.length - 1, kIdx + 1);
@@ -4042,12 +4351,12 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
       u.onend = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onDone && onDone(); } };
       u.onerror = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); runAudibleCueKaraoke(); } };
       window.speechSynthesis.speak(u);
-      onStatus && onStatus('در حال پخش صوتی آفلاین دستگاه...');
+      onStatus && onStatus('در حال پخش آفلاین با صدای دستگاه (' + (localV.name || 'فارسی') + ')...');
       return true;
     }catch(e){ return false; }
   }
 
-  function proceedFallback(){
+  function proceedOnlineOrFallback(){
     if(mySeq !== activeTtsSeqId) return;
     if(!isOnline){
       if(speakNative(0)) return;
@@ -4055,24 +4364,20 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
       return;
     }
     var idx = 0;
-    var altTried = false;
     function playNext(){
       if(mySeq !== activeTtsSeqId) return;
       if(idx >= chunks.length){ clearKaraokeHighlight(); onDone && onDone(); return; }
       var q = encodeURIComponent(chunks[idx]);
-      var url = altTried
-        ? ('https://api.streamelements.com/kappa/v2/speech?voice=Brian&text=' + q)
-        : ('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q=' + q);
+      var url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q=' + q;
       var a = new Audio();
       a.preload = 'auto'; a.src = url; a.playbackRate = speed || 1;
       activeAudioEl = a;
       onProgress && onProgress(idx, chunks.length);
       highlightKaraokeParagraph(idx);
       onStatus && onStatus('در حال پخش صوتی معلم (بخش '+faNum(idx+1)+' از '+faNum(chunks.length)+')...');
-      a.onended = function(){ if(mySeq !== activeTtsSeqId) return; altTried = false; idx++; playNext(); };
+      a.onended = function(){ if(mySeq !== activeTtsSeqId) return; idx++; playNext(); };
       a.onerror = function(){
         if(mySeq !== activeTtsSeqId) return;
-        if(!altTried){ altTried = true; playNext(); return; }
         if(speakNative(idx)) return;
         runAudibleCueKaraoke();
       };
@@ -4082,28 +4387,59 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
     playNext();
   }
 
-  /* Step 1: Offline IndexedDB cache first (lesson_audio_db) */
-  getCachedLessonAudio(audioKey, function(cachedBlob){
+  function runStep2NeuralSynthesis(){
+    if(!isOnline){ proceedOnlineOrFallback(); return; }
+    onStatus && onStatus('در حال ساخت صدای طبیعی ' + voiceLbl + ' و ذخیره آفلاین...');
+    generateMicrosoftNeuralAudio(text, voiceName, speed, mySeq, function(msBlob){
+      if(mySeq !== activeTtsSeqId) return;
+      if(msBlob){
+        saveCachedLessonAudio(msCacheKey, msBlob, function(ok){ if(ok) markCacheBadges(); });
+        playBlobAud(msBlob, 'صدای طبیعی ' + voiceLbl + ' پخش و برای همیشه آفلاین ذخیره شد ✓');
+        return;
+      }
+      /* Optional backup: user-provided Gemini key if set locally */
+      var gemKey = '';
+      try{ gemKey = (localStorage.getItem('ninth_grade_gemini_key') || '').trim(); }catch(e){}
+      if(gemKey){
+        generateGeminiPersianAudio(text, gemKey, function(gBlob){
+          if(mySeq !== activeTtsSeqId) return;
+          if(gBlob){
+            saveCachedLessonAudio(msCacheKey, gBlob, function(ok){ if(ok) markCacheBadges(); });
+            playBlobAud(gBlob, 'صدای طبیعی فارسی پخش و آفلاین ذخیره شد ✓');
+          } else {
+            proceedOnlineOrFallback();
+          }
+        });
+        return;
+      }
+      proceedOnlineOrFallback();
+    });
+  }
+
+  /* Step 1: 100% Offline Cache First (uploaded MP3/OGG in lesson_audio_db or photoDB, then cached MS Neural voice) */
+  getCachedLessonAudio(baseKey, function(uploadedBlob){
     if(mySeq !== activeTtsSeqId) return;
-    if(cachedBlob){ playBlobAud(cachedBlob, 'در حال پخش صدای طبیعی ذخیره‌شده آفلاین ✓'); return; }
-    /* Step 2: Gemini natural Persian voice if key set & online */
-    var gemKey = '';
-    try{ gemKey = (localStorage.getItem('ninth_grade_gemini_key') || '').trim(); }catch(e){}
-    if(gemKey && isOnline){
-      onStatus && onStatus('در حال ساخت صدای طبیعی فارسی و ذخیره آفلاین...');
-      generateGeminiPersianAudio(text, gemKey, function(blob){
-        if(mySeq !== activeTtsSeqId) return;
-        if(blob){
-          saveCachedLessonAudio(audioKey, blob);
-          playBlobAud(blob, 'صدای طبیعی ساخته و برای همیشه آفلاین ذخیره شد ✓');
-        } else {
-          proceedFallback();
-        }
-      });
+    if(uploadedBlob){
+      playBlobAud(uploadedBlob, 'در حال پخش فایل صوتی آفلاین ذخیره‌شده ✓');
       return;
     }
-    /* Step 3: Guaranteed audible offline fallback */
-    proceedFallback();
+    getMedia('audios', baseKey, function(studioBlob){
+      if(mySeq !== activeTtsSeqId) return;
+      if(studioBlob){
+        playBlobAud(studioBlob, 'در حال پخش فایل صوتی آفلاین درس ✓');
+        return;
+      }
+      getCachedLessonAudio(msCacheKey, function(msCachedBlob){
+        if(mySeq !== activeTtsSeqId) return;
+        if(msCachedBlob){
+          markCacheBadges();
+          playBlobAud(msCachedBlob, 'در حال پخش صدای آفلاین ' + voiceLbl + ' ✓');
+          return;
+        }
+        /* Step 2: Microsoft Neural TTS online + auto-cache forever */
+        runStep2NeuralSynthesis();
+      });
+    });
   });
 }
 function copyTextSafe(txt, okMsg){
@@ -4141,7 +4477,8 @@ function openTranscriptModal(title, paragraphs, fullText, cacheKey){
   var paras = Array.isArray(paragraphs) && paragraphs.length ? paragraphs : splitTtsChunks(fullText || '', 190);
   var joined = fullText || paras.join(' ');
   $('transcriptModalTitle').textContent = '📜 ' + (title || 'متن گفتگوی صوتی معلم');
-  $('transcriptModalBody').innerHTML = '<div class="btn-row" style="margin-bottom:8px;align-items:center">'
+  $('transcriptModalBody').innerHTML = buildVoiceSelectorHtml('trCacheBadge')
+    + '<div class="btn-row" style="margin-bottom:8px;align-items:center">'
     + '<button class="btn btn-indigo btn-sm" id="trPlayBtn">🎧 پخش با هایلایت هم‌زمان</button>'
     + '<button class="btn btn-green btn-sm" id="trCopyBtn">📋 کپی کامل متن تدریس این درس</button>'
     + '<button class="btn btn-soft btn-sm hidden" id="trStopBtn">⏹ توقف</button>'
@@ -4153,6 +4490,7 @@ function openTranscriptModal(title, paragraphs, fullText, cacheKey){
         return '<p class="tr-para" data-tri="'+i+'">'+esc(p)+'</p>';
       }).join('');
   openModal('transcriptModal');
+  wireVoiceSelector('trCacheBadge', cacheKey || ('tts_' + String(joined || '').slice(0, 28)));
   if($('trCopyBtn')){
     $('trCopyBtn').onclick = function(){ copyTextSafe(joined, 'متن کامل تدریس این درس کپی شد 📋'); };
   }
@@ -4932,6 +5270,7 @@ function renderLesson(){
         + (svgMarkup ? '<div class="svg-wrap svg-zoomable" id="lessonOverviewSvg" title="برای بزرگ‌نمایی لمس کنید">'+svgMarkup+(svgCap?'<div class="svg-caption">'+esc(svgCap)+' (برای بزرگ‌نمایی لمس کن)</div>':'')+'</div>' : '')
         + '<div class="tutor-box" style="margin-top:10px"><strong>🗣️ معلم خصوصی تو:</strong> '+esc(lsObj.intro || 'سلام! بیا این درس رو قدم‌به‌قدم و خیلی ساده با هم یاد بگیریم.')+'</div>'
         + '<div class="audio-bar">'
+        + buildVoiceSelectorHtml('audCacheBadge')
         + '<button class="btn btn-indigo btn-sm" id="audPlayBtn">گوش دادن به تدریس صوتی درس 🎧</button>'
         + '<button class="btn btn-soft btn-sm hidden" id="audStopBtn">⏹ توقف</button>'
         + '<select id="audSpeedSel" class="input" style="width:auto;padding:5px 8px;font-size:12.5px">'
@@ -5112,28 +5451,36 @@ function renderLesson(){
     };
 
     if(p.kind === 'overview'){
+      wireVoiceSelector('audCacheBadge', lkey);
       function loadSavedAudio(){
-        getMedia('audios', lkey, function(blob){
-          var slot = $('audSavedSlot'); if(!slot) return;
-          if(activeAudioUrl){ try{ URL.revokeObjectURL(activeAudioUrl); }catch(e){} activeAudioUrl = null; }
-          if(!blob){ slot.innerHTML = ''; return; }
-          activeAudioUrl = URL.createObjectURL(blob);
-          slot.innerHTML = '<div style="margin-top:6px"><audio controls style="width:100%" id="savedAudEl" src="'+activeAudioUrl+'"></audio>'
-            + '<button class="btn btn-soft btn-sm" style="margin-top:4px" id="delAudBtn">حذف فایل صوتی آفلاین</button></div>';
-          $('delAudBtn').onclick = function(){
-            deleteMedia('audios', lkey, function(){
-              if(activeAudioUrl){ try{ URL.revokeObjectURL(activeAudioUrl); }catch(e){} activeAudioUrl = null; }
-              loadSavedAudio(); toast('فایل صوتی حذف شد.');
-            });
-          };
+        getCachedLessonAudio(lkey, function(cachedUp){
+          if(cachedUp){ renderSavedBlob(cachedUp); return; }
+          getMedia('audios', lkey, function(blob){ renderSavedBlob(blob); });
         });
+      }
+      function renderSavedBlob(blob){
+        var slot = $('audSavedSlot'); if(!slot) return;
+        if(activeAudioUrl){ try{ URL.revokeObjectURL(activeAudioUrl); }catch(e){} activeAudioUrl = null; }
+        if(!blob){ slot.innerHTML = ''; return; }
+        activeAudioUrl = URL.createObjectURL(blob);
+        slot.innerHTML = '<div style="margin-top:6px"><audio controls style="width:100%" id="savedAudEl" src="'+activeAudioUrl+'"></audio>'
+          + '<button class="btn btn-soft btn-sm" style="margin-top:4px" id="delAudBtn">حذف فایل صوتی آفلاین</button></div>';
+        $('delAudBtn').onclick = function(){
+          deleteCachedLessonAudio(lkey);
+          deleteMedia('audios', lkey, function(){
+            if(activeAudioUrl){ try{ URL.revokeObjectURL(activeAudioUrl); }catch(e){} activeAudioUrl = null; }
+            loadSavedAudio(); toast('فایل صوتی حذف شد.');
+          });
+        };
       }
       loadSavedAudio();
       $('audUploadInput').onchange = function(e){
         var f = e.target.files && e.target.files[0]; if(!f) return;
-        saveMedia('audios', lkey, f, function(ok){
-          if(ok){ loadSavedAudio(); toast('فایل صوتی آفلاین ذخیره شد ✓'); }
-          else toast('فضای IndexedDB در دسترس نیست.');
+        saveCachedLessonAudio(lkey, f, function(ok1){
+          saveMedia('audios', lkey, f, function(ok2){
+            if(ok1 || ok2){ loadSavedAudio(); toast('فایل صوتی آفلاین ذخیره شد ✓'); }
+            else toast('فضای IndexedDB در دسترس نیست.');
+          });
         });
       };
       $('audPlayBtn').onclick = function(){
