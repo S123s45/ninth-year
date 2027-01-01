@@ -12,7 +12,7 @@
 <script>
 (function(){
   'use strict';
-  var BASE_VER = '2.3.0';
+  var BASE_VER = '2.4.0';
   var VER_KEY = 'ninth_grade_ota_ver';
   var DB_NAME = 'ninth_grade_ota_db';
   var STORE_NAME = 'cached_app_html';
@@ -643,6 +643,23 @@ body.dark .pager-ind{color:#93C5FD}
   box-shadow:0 2px 10px rgba(245,158,11,.22);
 }
 .sec-infogfx{margin-bottom:10px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#fff}
+.active-open{box-shadow:0 0 0 3px rgba(37,99,235,.45)!important;filter:brightness(1.06)}
+.aud-prog-bar{width:100%;height:7px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:6px}
+.aud-prog-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--indigo),var(--blue));transition:width .25s ease}
+.vid-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+@media(max-width:460px){.game-grid{grid-template-columns:1fr}}
+.game-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow);text-align:right;transition:transform .16s}
+.game-card:active{transform:scale(.97)}
+.mascot-stage{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:10px 12px;margin-bottom:10px;animation:popIn .25s ease}
+.mascot-svg{width:62px;height:62px;flex-shrink:0}
+.mascot-svg.happy{animation:mascotBounce .5s ease}
+.mascot-svg.sad{animation:mascotShake .4s ease}
+.mascot-bubble{flex:1;font-size:13.5px;font-weight:800;line-height:1.7}
+.anon-counter-card{background:linear-gradient(135deg,#0F766E,#14B8A6);color:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;box-shadow:var(--shadow-lg)}
+@keyframes mascotBounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-10px) scale(1.08)}70%{transform:translateY(-2px) scale(.98)}}
+@keyframes mascotShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-3deg)}50%{transform:translateX(6px) rotate(3deg)}75%{transform:translateX(-4px)}}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
 
 /* Library Shelf & 6-Slot Videos */
 .lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -822,7 +839,7 @@ body.dark .transcript-box summary{color:#93C5FD}
 (function(){
 'use strict';
 
-var APP_VERSION = '2.3.0';
+var APP_VERSION = '2.4.0';
 var STORAGE_KEY = 'smart_academy_9_state_v1';
 var OTA_HTML_KEY = 'ninth_grade_ota_html';
 var OTA_VER_KEY = 'ninth_grade_ota_ver';
@@ -2840,18 +2857,24 @@ function buildSectionGraphicSvg(subjId, chIdx, sec, si){
   var badge = icons[(si || 0) % icons.length];
   var bg2 = (subjId === 'science' ? '#0D9488' : subjId === 'persian' ? '#DB2777' : subjId === 'writing' ? '#EA580C' : subjId === 'english' ? '#4F46E5' : subjId === 'arabic' ? '#059669' : subjId === 'social' ? '#D97706' : subjId === 'payam' ? '#7C3AED' : subjId === 'defense' ? '#475569' : subjId === 'tech' ? '#0284C7' : '#1D4ED8');
   return '<div class="sec-infogfx">'
-    + '<svg viewBox="0 0 380 86" width="100%" style="display:block;height:auto" role="img" aria-label="'+esc(title)+'">'
+    + '<svg viewBox="0 0 380 90" width="100%" style="display:block;height:auto" role="img" aria-label="'+esc(title)+'">'
     + '<defs><linearGradient id="sg_'+subjId+'_'+(si||0)+'" x1="0" y1="0" x2="1" y2="1">'
     + '<stop offset="0%" stop-color="'+col+'"/><stop offset="100%" stop-color="'+bg2+'"/></linearGradient></defs>'
-    + '<rect width="380" height="86" fill="url(#sg_'+subjId+'_'+(si||0)+')"/>'
-    + '<circle cx="34" cy="22" r="34" fill="rgba(255,255,255,0.12)"/>'
-    + '<circle cx="350" cy="78" r="42" fill="rgba(255,255,255,0.10)"/>'
-    + '<rect x="14" y="16" width="54" height="54" rx="16" fill="rgba(255,255,255,0.22)"/>'
-    + '<text x="41" y="51" font-size="26" text-anchor="middle">'+badge+'</text>'
+    + '<rect width="380" height="90" fill="url(#sg_'+subjId+'_'+(si||0)+')"/>'
+    + '<circle cx="34" cy="22" r="36" fill="rgba(255,255,255,0.12)"/>'
+    + '<circle cx="350" cy="80" r="44" fill="rgba(255,255,255,0.10)"/>'
+    + '<g transform="translate(14,14)">'
+    + '<circle cx="31" cy="31" r="28" fill="#FEF3C7" stroke="#fff" stroke-width="2.5"/>'
+    + '<circle cx="22" cy="27" r="3.2" fill="#0F172A"/><circle cx="40" cy="27" r="3.2" fill="#0F172A"/>'
+    + '<circle cx="23" cy="26" r="1" fill="#fff"/><circle cx="41" cy="26" r="1" fill="#fff"/>'
+    + '<path d="M21,38 Q31,47 41,38" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<circle cx="15" cy="34" r="3.5" fill="rgba(244,63,94,0.35)"/><circle cx="47" cy="34" r="3.5" fill="rgba(244,63,94,0.35)"/>'
+    + '<rect x="44" y="4" width="22" height="22" rx="8" fill="#fff"/><text x="55" y="19" font-size="12" text-anchor="middle">'+badge+'</text>'
+    + '</g>'
     + '<rect x="296" y="12" width="70" height="22" rx="11" fill="rgba(0,0,0,0.24)"/>'
     + '<text x="331" y="27" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">بخش '+faNum((si||0)+1)+'</text>'
-    + '<text x="364" y="50" font-size="14" font-weight="900" fill="#fff" text-anchor="end">'+esc(title)+'</text>'
-    + '<text x="364" y="70" font-size="10.5" font-weight="600" fill="rgba(255,255,255,0.9)" text-anchor="end">'+esc(sub)+'</text>'
+    + '<text x="364" y="51" font-size="14" font-weight="900" fill="#fff" text-anchor="end">'+esc(title)+'</text>'
+    + '<text x="364" y="72" font-size="10.5" font-weight="600" fill="rgba(255,255,255,0.92)" text-anchor="end">'+esc(sub)+'</text>'
     + '</svg></div>';
 }
 
@@ -2992,40 +3015,57 @@ function openLessonPptx(subjId, chIdx, lIdx){
 window.openLessonPptx = openLessonPptx;
 
 /* ---------- Offline PDF Reader Modal (IndexedDB) ---------- */
-function openPdfViewer(pdfKey, title){
+function openPdfViewer(pdfKey, title, isCreatorMode){
+  var creator = !!isCreatorMode;
   $('pdfModalTitle').textContent = '📄 ' + (title || 'فایل PDF آفلاین');
   $('pdfModalBody').innerHTML = '<p class="small muted">در حال بارگذاری فایل PDF...</p>';
   openModal('pdfModal');
   getMedia('pdfs', pdfKey, function(blob){
     if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
     if(!blob){
-      $('pdfModalBody').innerHTML = '<div class="trap-box">هنوز فایل PDF آفلاینی برای این بخش ذخیره نشده است.</div>'
-        + '<label class="btn btn-primary btn-block" style="cursor:pointer;margin-top:10px">📎 افزودن فایل PDF از گوشی (ذخیره آفلاین)<input type="file" accept="application/pdf" id="pdfQuickAdd" class="hidden"></label>';
-      $('pdfQuickAdd').onchange = function(e){
-        var f = e.target.files && e.target.files[0]; if(!f) return;
-        saveMedia('pdfs', pdfKey, f, function(ok){
-          if(ok){ toast('فایل PDF آفلاین ذخیره شد ✓'); openPdfViewer(pdfKey, title); }
-          else toast('ذخیره در IndexedDB ممکن نشد.');
-        });
-      };
+      var emptyHtml = '<div class="card" style="text-align:center;padding:26px 16px">'
+        + '<div style="font-size:44px;margin-bottom:8px">📘</div>'
+        + '<h3 style="margin:0 0 8px">این کتاب PDF هنوز بارگذاری نشده است</h3>'
+        + '<p class="small muted">برای مطالعه نسخه کامل آفلاین، ابتدا فایل PDF این کتاب درسی را تهیه کنید یا از پایگاه رسمی کتاب‌های درسی دانلود کنید.</p>'
+        + '<a class="btn btn-outline btn-sm" style="margin-top:8px" href="'+CHAP_SCH_URL+'" target="_blank" rel="noopener noreferrer">🌐 دانلود از پایگاه رسمی کتاب‌های درسی</a></div>';
+      if(creator){
+        emptyHtml += '<label class="btn btn-primary btn-block" style="cursor:pointer;margin-top:10px">📎 افزودن فایل PDF از گوشی (ذخیره آفلاین)<input type="file" accept="application/pdf" id="pdfQuickAdd" class="hidden"></label>';
+      }
+      $('pdfModalBody').innerHTML = emptyHtml;
+      if(creator && $('pdfQuickAdd')){
+        $('pdfQuickAdd').onchange = function(e){
+          var f = e.target.files && e.target.files[0]; if(!f) return;
+          saveMedia('pdfs', pdfKey, f, function(ok){
+            if(ok){ toast('فایل PDF آفلاین ذخیره شد ✓'); openPdfViewer(pdfKey, title, true); }
+            else toast('ذخیره در IndexedDB ممکن نشد.');
+          });
+        };
+      }
       return;
     }
     activePdfUrl = URL.createObjectURL(blob);
-    $('pdfModalBody').innerHTML = '<iframe class="pdf-frame" src="'+activePdfUrl+'"></iframe>'
-      + '<div class="btn-row" style="margin-top:10px">'
-      + '<a class="btn btn-primary btn-sm" href="'+activePdfUrl+'" download="'+esc((title||'file')+'.pdf')+'">دانلود / باز کردن در نمایشگر گوشی</a>'
-      + '<label class="btn btn-soft btn-sm" style="cursor:pointer">جایگزینی PDF<input type="file" accept="application/pdf" id="pdfRepAdd" class="hidden"></label>'
-      + '<button class="btn btn-coral btn-sm" id="pdfDelBtn">حذف PDF</button></div>';
-    $('pdfRepAdd').onchange = function(e){
-      var f = e.target.files && e.target.files[0]; if(!f) return;
-      saveMedia('pdfs', pdfKey, f, function(ok){ if(ok){ toast('فایل PDF جدید ذخیره شد ✓'); openPdfViewer(pdfKey, title); } });
-    };
-    $('pdfDelBtn').onclick = function(){
-      deleteMedia('pdfs', pdfKey, function(){
-        if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
-        toast('فایل PDF حذف شد.'); openPdfViewer(pdfKey, title);
-      });
-    };
+    var controls = '<div class="btn-row" style="margin-top:10px">'
+      + '<a class="btn btn-primary btn-sm" href="'+activePdfUrl+'" download="'+esc((title||'file')+'.pdf')+'">دانلود / باز کردن در نمایشگر گوشی</a>';
+    if(creator){
+      controls += '<label class="btn btn-soft btn-sm" style="cursor:pointer">جایگزینی PDF<input type="file" accept="application/pdf" id="pdfRepAdd" class="hidden"></label>'
+        + '<button class="btn btn-coral btn-sm" id="pdfDelBtn">حذف PDF</button>';
+    }
+    controls += '</div>';
+    $('pdfModalBody').innerHTML = '<iframe class="pdf-frame" style="height:calc(100dvh - 140px)" src="'+activePdfUrl+'"></iframe>' + controls;
+    if(creator && $('pdfRepAdd')){
+      $('pdfRepAdd').onchange = function(e){
+        var f = e.target.files && e.target.files[0]; if(!f) return;
+        saveMedia('pdfs', pdfKey, f, function(ok){ if(ok){ toast('فایل PDF جدید ذخیره شد ✓'); openPdfViewer(pdfKey, title, true); } });
+      };
+    }
+    if(creator && $('pdfDelBtn')){
+      $('pdfDelBtn').onclick = function(){
+        deleteMedia('pdfs', pdfKey, function(){
+          if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
+          toast('فایل PDF حذف شد.'); openPdfViewer(pdfKey, title, true);
+        });
+      };
+    }
   });
 }
 window.openPdfViewer = openPdfViewer;
@@ -3228,21 +3268,31 @@ function openTranscriptModal(title, paragraphs, fullText){
   var paras = Array.isArray(paragraphs) && paragraphs.length ? paragraphs : splitTtsChunks(fullText || '', 190);
   var joined = fullText || paras.join(' ');
   $('transcriptModalTitle').textContent = '📜 ' + (title || 'متن گفتگوی صوتی معلم');
-  $('transcriptModalBody').innerHTML = '<div class="btn-row" style="margin-bottom:10px">'
+  $('transcriptModalBody').innerHTML = '<div class="btn-row" style="margin-bottom:8px;align-items:center">'
     + '<button class="btn btn-indigo btn-sm" id="trPlayBtn">🎧 پخش با هایلایت هم‌زمان</button>'
     + '<button class="btn btn-soft btn-sm hidden" id="trStopBtn">⏹ توقف</button>'
+    + '<select id="trSpeedSel" class="input" style="width:auto;padding:5px 8px;font-size:12.5px">'
+    + '<option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select>'
     + '<span class="aud-status" id="trStatus">آماده مطالعه و پخش</span></div>'
+    + '<div class="aud-prog-bar" style="margin-bottom:10px"><div class="aud-prog-fill" id="trProgFill"></div></div>'
     + paras.map(function(p, i){
         return '<p class="tr-para" data-tri="'+i+'">'+esc(p)+'</p>';
       }).join('');
   openModal('transcriptModal');
+  function setTrProg(pct){
+    var f = $('trProgFill');
+    if(f) f.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
   $('trPlayBtn').onclick = function(){
+    var sp = parseFloat($('trSpeedSel').value) || 1;
     $('trStopBtn').classList.remove('hidden');
+    setTrProg(4);
     playPersianTtsChunks(
       joined,
-      1,
+      sp,
       function(msg){ if($('trStatus')) $('trStatus').textContent = msg; },
       function(){
+        setTrProg(100);
         if($('trStatus')) $('trStatus').textContent = 'پخش تمام شد ✓';
         if($('trStopBtn')) $('trStopBtn').classList.add('hidden');
       },
@@ -3251,13 +3301,20 @@ function openTranscriptModal(title, paragraphs, fullText){
         if($('trStopBtn')) $('trStopBtn').classList.add('hidden');
       },
       function(curIdx, tot){
+        var pct = Math.round(((curIdx + 1) / Math.max(1, tot)) * 100);
+        setTrProg(pct);
         var mapped = Math.min(paras.length - 1, Math.floor((curIdx / Math.max(1, tot)) * paras.length));
         highlightKaraokeParagraph(mapped);
       }
     );
   };
+  $('trSpeedSel').onchange = function(){
+    var sp = parseFloat(this.value) || 1;
+    if(activeAudioEl) activeAudioEl.playbackRate = sp;
+  };
   $('trStopBtn').onclick = function(){
     stopAllSpeech();
+    setTrProg(0);
     if($('trStopBtn')) $('trStopBtn').classList.add('hidden');
     if($('trStatus')) $('trStatus').textContent = 'متوقف شد';
   };
@@ -3424,7 +3481,6 @@ function renderDrawer(){
   html += '<div class="drawer-sec-lbl">ابزارهای مطالعه و مرور</div>'
     + '<button class="drawer-link" onclick="go(\'home\')"><span class="dl-main">🏠 صفحه اصلی</span></button>'
     + '<button class="drawer-link" onclick="go(\'library\')"><span class="dl-main">📚 کتابخانه پایه نهم</span></button>'
-    + '<button class="drawer-link" onclick="go(\'pdf_hub\')"><span class="dl-main">📄 بخش کتاب‌ها و جزوه‌های PDF</span></button>'
     + '<button class="drawer-link" onclick="go(\'pptx_hub\')"><span class="dl-main">📊 ارائه‌های پاورپوینت درسی</span></button>'
     + '<button class="drawer-link" onclick="go(\'answerkeys\')"><span class="dl-main">🔑 کلید سوالات و پاسخ‌نامه</span></button>'
     + '<button class="drawer-link" onclick="go(\'mistakes\')"><span class="dl-main">🔁 بانک اشتباهات من (تکرار تمرین)</span>'+(wc?'<span class="badge-count num">'+faNum(wc)+'</span>':'')+'</button>'
@@ -3626,7 +3682,6 @@ function renderLesson(){
       + '<span class="pill-tag num">صفحه '+faNum(pg+1)+' از '+faNum(pages.length)+'</span></div>'
       + '<div class="btn-row" style="margin-top:8px">'
       + '<button class="btn btn-indigo btn-sm" id="openPptxBtn">📊 پاورپوینت درس</button>'
-      + '<button class="btn btn-outline btn-sm" id="openPdfBtn">📄 PDF کتاب درسی</button>'
       + '<button class="btn btn-soft btn-sm" id="bmBtn">'+(isBook?'★ نشان‌شده':'☆ نشان کردن')+'</button>'
       + '<button class="btn '+(isDone?'btn-green':'btn-soft')+' btn-sm" id="completeLessonBtn">'+(isDone?'✓ تکمیل شده':'تکمیل (+۱۵ سکه)')+'</button>'
       + '</div></div>';
@@ -3635,7 +3690,7 @@ function renderLesson(){
     if(p.kind === 'overview'){
       body = '<div class="card page-card">'
         + (svgMarkup ? '<div class="svg-wrap">'+svgMarkup+(svgCap?'<div class="svg-caption">'+esc(svgCap)+'</div>':'')+'</div>' : '')
-        + '<div class="tutor-box" style="margin-top:10px"><strong>🗣️ معلم خصوصی تو:</strong> '+esc(lsObj.intro || 'سلام! بیا این درس رو قدم‌به‌گام و خیلی ساده با هم یاد بگیریم.')+'</div>'
+        + '<div class="tutor-box" style="margin-top:10px"><strong>🗣️ معلم خصوصی تو:</strong> '+esc(lsObj.intro || 'سلام! بیا این درس رو قدم‌به‌قدم و خیلی ساده با هم یاد بگیریم.')+'</div>'
         + '<div class="audio-bar">'
         + '<button class="btn btn-indigo btn-sm" id="audPlayBtn">گوش دادن به تدریس صوتی درس 🎧</button>'
         + '<button class="btn btn-soft btn-sm hidden" id="audStopBtn">⏹ توقف</button>'
@@ -3643,6 +3698,7 @@ function renderLesson(){
         + '<option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select>'
         + '<label class="btn btn-outline btn-sm" style="cursor:pointer">📎 صوت آفلاین (MP3/OGG)<input type="file" accept="audio/*" id="audUploadInput" class="hidden"></label>'
         + '<span class="aud-status" id="audStatus">آماده پخش صوتی</span>'
+        + '<div class="aud-prog-bar"><div class="aud-prog-fill" id="audProgFill"></div></div>'
         + '<div id="audSavedSlot" style="width:100%"></div></div>'
         + '<button class="btn btn-soft btn-block" id="openTranscriptBtn" style="margin-top:10px">📜 متن گفتگوی صوتی معلم</button>'
         + '</div>';
@@ -3726,7 +3782,11 @@ function renderLesson(){
         + (hasThis ? '<button class="btn btn-soft btn-sm sv-bm-btn" data-svk="'+svKey+'">'+(isSv?'⭐ ذخیره‌شده':'☆ ذخیره برای بعد')+'</button>' : '')
         + '</div>'
         + '<div id="vslotMedia_'+vidIdx+'" style="margin-top:8px">'
-        + (vUrl ? '<a class="btn btn-primary btn-sm" href="'+esc(vUrl)+'" target="_blank" rel="noopener noreferrer">مشاهده ویدیو</a>' : (!hasThis ? '<div class="tiny muted">هنوز ویدیویی در جایگاه '+faNum(vidIdx+1)+' این درس بارگذاری نشده است.</div>' : ''))
+        + (vUrl ? '<a class="btn btn-primary btn-sm" href="'+esc(vUrl)+'" target="_blank" rel="noopener noreferrer">▶ مشاهده ویدیو</a>' : (!hasThis ? '<div class="tiny muted">هنوز ویدیویی در جایگاه '+faNum(vidIdx+1)+' این درس بارگذاری نشده است.</div>' : ''))
+        + '</div>'
+        + '<div class="btn-row" style="margin-top:8px">'
+        + '<button class="btn btn-soft btn-sm" id="vsTranscriptBtn">📜 مشاهده متن کامل این ویدیو</button>'
+        + '<button class="btn btn-green btn-sm" id="vsSaveOfflineBtn">📥 دانلود و ذخیره برای آفلاین</button>'
         + '</div></div>'
         + '<div class="pager-bar" style="margin:8px 0">'
         + '<button class="btn btn-soft btn-sm" id="vsPrevBtn" '+(vidIdx===0?'disabled':'')+'>▶ قبلی</button>'
@@ -3769,7 +3829,6 @@ function renderLesson(){
       function(){ if(pg < pages.length-1){ stopAllSpeech(); pg++; drawPage(); window.scrollTo(0,0); } }
     );
     $('openPptxBtn').onclick = function(){ openLessonPptx(sObj.id, ci, li); };
-    $('openPdfBtn').onclick = function(){ openPdfViewer('book_' + sObj.id, 'کتاب کامل ' + sObj.name); };
     $('bmBtn').onclick = function(){
       if(state.bookmarks[lkey]) delete state.bookmarks[lkey];
       else state.bookmarks[lkey] = {subj:sObj.id, ch:ci, t:lsObj.t};
@@ -3825,6 +3884,7 @@ function renderLesson(){
           speed,
           function(msg){ if($('audStatus')) $('audStatus').textContent = msg; },
           function(){
+            var pf = $('audProgFill'); if(pf) pf.style.width = '100%';
             if($('audStatus')) $('audStatus').textContent = 'پخش تمام شد ✓';
             if($('audStopBtn')) $('audStopBtn').classList.add('hidden');
           },
@@ -3833,13 +3893,14 @@ function renderLesson(){
             if($('audStopBtn')) $('audStopBtn').classList.add('hidden');
           },
           function(curIdx, tot){
+            var pf = $('audProgFill'); if(pf) pf.style.width = Math.round(((curIdx + 1) / Math.max(1, tot)) * 100) + '%';
             var mapped = Math.min(transcriptParas.length - 1, Math.floor((curIdx / Math.max(1, tot)) * transcriptParas.length));
             highlightKaraokeParagraph(mapped);
           }
         );
       };
       $('openTranscriptBtn').onclick = function(){ openTranscriptModal(lsObj.t, transcriptParas, fullReadText); };
-      $('audStopBtn').onclick = function(){ stopAllSpeech(); $('audStopBtn').classList.add('hidden'); $('audStatus').textContent = 'متوقف شد'; };
+      $('audStopBtn').onclick = function(){ stopAllSpeech(); var pf=$('audProgFill'); if(pf) pf.style.width='0%'; $('audStopBtn').classList.add('hidden'); $('audStatus').textContent = 'متوقف شد'; };
       $('audSpeedSel').onchange = function(){
         var sp = parseFloat(this.value) || 1;
         if(activeAudioEl) activeAudioEl.playbackRate = sp;
@@ -3951,28 +4012,85 @@ function renderLesson(){
           saveState(); drawPage();
         };
       });
+      $('vsTranscriptBtn').onclick = function(){
+        var curSlots = (state.customContent.videoSlots && state.customContent.videoSlots[lkey]) || [];
+        var curItem = curSlots[vidIdx] || null;
+        var customTr = curItem && curItem.transcript ? String(curItem.transcript).trim() : '';
+        var trParas = customTr ? customTr.split(/\n+/).filter(Boolean) : transcriptParas;
+        var trTitle = (curItem && curItem.title ? curItem.title : ('متن ویدیوی ' + lsObj.t));
+        openTranscriptModal(trTitle, trParas, customTr || fullReadText);
+      };
+      $('vsSaveOfflineBtn').onclick = function(){
+        var curSlots = (state.customContent.videoSlots && state.customContent.videoSlots[lkey]) || [];
+        var curItem = curSlots[vidIdx] || null;
+        var directUrl = curItem ? safeUrl(curItem.url) : '';
+        if(directUrl && /\.(mp4|webm|ogg)(\?|$)/i.test(directUrl)){
+          toast('در حال دانلود و ذخیره ویدیو برای استفاده آفلاین...');
+          fetch(directUrl).then(function(r){
+            if(!r.ok) throw new Error('HTTP ' + r.status);
+            return r.blob();
+          }).then(function(blob){
+            saveMedia('videos', lkey + '_slot_' + vidIdx, blob, function(ok){
+              if(ok){
+                if(!state.customContent.videoSlots[lkey]) state.customContent.videoSlots[lkey] = [];
+                state.customContent.videoSlots[lkey][vidIdx] = { title: curItem.title || '', url: curItem.url || '', transcript: curItem.transcript || '', hasFile: true };
+                saveState(); toast('ویدیو با موفقیت در حافظه آفلاین ذخیره شد ✓'); drawPage();
+              } else toast('ذخیره آفلاین در این دستگاه ممکن نشد.');
+            });
+          }).catch(function(){
+            toast('لینک مستقیم قابل دانلود نبود؛ می‌توانید فایل MP4 را در بخش کتابخانه جامع ذخیره کنید.');
+          });
+        } else if(curItem && curItem.hasFile){
+          toast('این ویدیو هم‌اکنون به صورت آفلاین در حافظه برنامه ذخیره شده است ✓');
+        } else {
+          toast('برای ذخیره آفلاین، متن کامل ویدیو همیشه در دسترس است یا فایل MP4 را از بخش منابع پیوست کنید.');
+        }
+      };
+      var activeVidTab = '';
+      function closeVideoPanel(){
+        var slot = $('videoPlayerSlot');
+        if(slot){
+          var mv = slot.querySelectorAll('video,audio,iframe');
+          for(var m=0;m<mv.length;m++){ try{ if(mv[m].pause) mv[m].pause(); }catch(e){} }
+          slot.innerHTML = '';
+        }
+        activeVidTab = '';
+        if($('openShadBtn')) $('openShadBtn').classList.remove('active-open');
+        if($('openAparatBtn')) $('openAparatBtn').classList.remove('active-open');
+      }
+      function openVideoPanelHtml(kind, innerHtml){
+        var head = '<div class="vid-panel-head"><strong class="small">'+(kind==='shad'?'📺 ویدیوی شاد این درس':'▶ ویدیوهای پایه نهم آپارات')+'</strong>'
+          + '<button class="btn btn-coral btn-sm" id="closeVidPanelBtn">✕ بستن ویدیو</button></div>';
+        $('videoPlayerSlot').innerHTML = '<div class="rule-box">'+head+innerHtml+'</div>';
+        $('closeVidPanelBtn').onclick = closeVideoPanel;
+        activeVidTab = kind;
+        if($('openShadBtn')) $('openShadBtn').classList.toggle('active-open', kind === 'shad');
+        if($('openAparatBtn')) $('openAparatBtn').classList.toggle('active-open', kind === 'aparat');
+      }
       $('openShadBtn').onclick = function(){
+        if(activeVidTab === 'shad'){ closeVideoPanel(); return; }
         var url = safeUrl(savedLinks.shad || lsObj.shadUrl);
         if(!url){
-          $('videoPlayerSlot').innerHTML = '<div class="trap-box">هنوز ویدیویی از شاد برای این درس بارگذاری نشده است.</div>';
+          openVideoPanelHtml('shad', '<div class="small muted">هنوز ویدیویی از شاد برای این درس بارگذاری نشده است.</div>');
         } else {
-          $('videoPlayerSlot').innerHTML = '<div class="rule-box">لینک ویدیوی شاد آماده است:<br><a class="btn btn-primary btn-sm" style="margin-top:8px" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">باز کردن ویدیو در شاد</a></div>';
+          openVideoPanelHtml('shad', '<div class="small">لینک ویدیوی شاد آماده است:</div><a class="btn btn-primary btn-sm" style="margin-top:8px" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">باز کردن ویدیو در شاد</a>');
         }
       };
       $('openAparatBtn').onclick = function(){
+        if(activeVidTab === 'aparat'){ closeVideoPanel(); return; }
         var ap = safeUrl(savedLinks.aparat || lsObj.aparatUrl);
         var out = '';
         if(ap && /aparat\.com\/v\//i.test(ap)){
           var vidId = ap.split('/v/')[1].split(/[/?#]/)[0];
           out += '<iframe style="width:100%;height:240px;border:0;border-radius:12px;margin-bottom:8px" allowfullscreen src="https://www.aparat.com/video/video/embed/videohash/'+encodeURIComponent(vidId)+'/vt/frame"></iframe>';
         }
-        out += '<div class="rule-box"><strong>جستجوی فقط پایه نهم در آپارات:</strong><div class="teacher-chips">';
+        out += '<div class="small" style="margin-bottom:6px"><strong>جستجوی فقط پایه نهم در آپارات:</strong></div><div class="teacher-chips">';
         teachers.forEach(function(tname){
           var query = encodeURIComponent(sObj.name + ' ' + lsObj.t + ' پایه نهم ' + tname);
           out += '<a class="btn btn-coral btn-sm" href="https://www.aparat.com/search/'+query+'" target="_blank" rel="noopener noreferrer">▶ '+esc(tname)+'</a>';
         });
-        out += '<a class="btn btn-outline btn-sm" href="https://www.aparat.com/search/'+encodeURIComponent(sObj.name + ' ' + lsObj.t + ' سال نهم')+'" target="_blank" rel="noopener noreferrer">همه ویدیوهای پایه نهم</a></div></div>';
-        $('videoPlayerSlot').innerHTML = out;
+        out += '<a class="btn btn-outline btn-sm" href="https://www.aparat.com/search/'+encodeURIComponent(sObj.name + ' ' + lsObj.t + ' سال نهم')+'" target="_blank" rel="noopener noreferrer">همه ویدیوهای پایه نهم</a></div>';
+        openVideoPanelHtml('aparat', out);
       };
     } else if(p.kind === 'wrap'){
       $('lessonNoteArea').oninput = function(){ state.notes[lkey] = this.value; saveState(); };
@@ -3990,22 +4108,21 @@ function renderLibrary(){
     return '<div class="lib-card">'
       + '<div class="lib-head"><div class="lib-ico" style="background:'+(s.color||'#2563EB')+'">'+s.icon+'</div>'
       + '<div><strong style="font-size:15px">'+esc(s.name)+'</strong>'
-      + '<div class="tiny muted">'+faNum(s.chapters.length)+' فصل • '+faNum(totalL)+' درس • <span id="lib_ps_'+s.id+'">در حال بررسی PDF...</span></div></div></div>'
+      + '<div class="tiny muted">'+faNum(s.chapters.length)+' فصل • '+faNum(totalL)+' درس • <span id="lib_ps_'+s.id+'">در حال بررسی...</span></div></div></div>'
       + '<div class="btn-row">'
-      + '<button class="btn btn-primary btn-sm" onclick="go(\'lesson\',{subj:\''+s.id+'\',ch:0,l:0})">باز کردن کتاب</button>'
-      + '<button class="btn btn-soft btn-sm" onclick="openPdfViewer(\'book_'+s.id+'\',\'کتاب کامل '+esc(s.name)+'\')">📄 PDF کامل</button>'
-      + '<a class="btn btn-outline btn-sm" href="'+CHAP_SCH_URL+'" target="_blank" rel="noopener noreferrer">🌐 دانلود رسمی</a>'
-      + '<button class="btn btn-soft btn-sm" onclick="go(\'summary\',{subj:\''+s.id+'\',ch:0})">📌 جمع‌بندی</button>'
+      + '<button class="btn btn-primary btn-sm" onclick="go(\'lesson\',{subj:\''+s.id+'\',ch:0,l:0})">باز کردن درس‌ها</button>'
+      + '<button class="btn btn-soft btn-sm" onclick="openPdfViewer(\'book_'+s.id+'\',\'کتاب کامل '+esc(s.name)+'\',false)">📄 مشاهده کتاب PDF</button>'
+      + '<button class="btn btn-outline btn-sm" onclick="go(\'summary\',{subj:\''+s.id+'\',ch:0})">📌 جمع‌بندی</button>'
       + '</div></div>';
   }).join('');
   $('appMain').innerHTML = '<h2 style="margin:0 0 10px;font-size:19px;font-weight:900">📚 کتابخانه پایه نهم</h2>'
-    + '<p class="small muted" style="margin-bottom:12px">هر ۱۰ کتاب درسی رسمی پایه نهم، همراه با یک جایگاه PDF کامل آفلاین (IndexedDB) و لینک دانلود مستقیم از پایگاه کتاب‌های درسی.</p>'
+    + '<p class="small muted" style="margin-bottom:12px">هر ۱۰ کتاب درسی رسمی پایه نهم به ترتیب؛ با لمس «مشاهده کتاب PDF»، فایل کتاب به‌صورت تمام‌صفحه باز می‌شود.</p>'
     + '<div class="lib-grid">'+cards+'</div>';
   CURRICULUM.forEach(function(s){
     getMedia('pdfs', 'book_' + s.id, function(blob){
       var el = $('lib_ps_' + s.id);
       if(!el) return;
-      el.innerHTML = blob ? '<span class="status-ok">✅ بارگذاری‌شده (آفلاین)</span>' : 'بدون PDF آفلاین';
+      el.innerHTML = blob ? '<span class="status-ok">✅ آماده مطالعه آفلاین</span>' : 'در حال آماده‌سازی';
     });
   });
 }
@@ -4566,50 +4683,138 @@ function renderFlashcards(){
 }
 
 /* ---------- Educational Mini-Games ---------- */
+/* ---------- 8 Subject-Specific Animated Cartoon Educational Games ---------- */
+function mascotSvg(mood, color, badge){
+  var mouth = mood === 'happy'
+    ? '<path d="M19,37 Q31,50 43,37" fill="#fff" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>'
+    : (mood === 'sad'
+      ? '<path d="M21,44 Q31,37 41,44" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>'
+      : '<path d="M21,39 Q31,45 41,39" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>');
+  var sparkle = mood === 'happy' ? '<text x="6" y="14" font-size="13">✨</text><text x="48" y="56" font-size="12">⭐</text>' : '';
+  return '<svg class="mascot-svg '+(mood||'')+'" viewBox="0 0 64 64" aria-hidden="true">'
+    + '<circle cx="32" cy="34" r="25" fill="'+(color||'#FEF3C7')+'" stroke="#0F172A" stroke-width="2"/>'
+    + '<circle cx="22" cy="28" r="3.4" fill="#0F172A"/><circle cx="42" cy="28" r="3.4" fill="#0F172A"/>'
+    + '<circle cx="23" cy="27" r="1.2" fill="#fff"/><circle cx="43" cy="27" r="1.2" fill="#fff"/>'
+    + '<circle cx="15" cy="35" r="3.6" fill="rgba(244,63,94,0.35)"/><circle cx="49" cy="35" r="3.6" fill="rgba(244,63,94,0.35)"/>'
+    + mouth + sparkle
+    + '<rect x="42" y="2" width="20" height="20" rx="7" fill="#fff" stroke="#CBD5E1" stroke-width="1"/>'
+    + '<text x="52" y="16" font-size="12" text-anchor="middle">'+(badge||'🎮')+'</text></svg>';
+}
+function sciAnimSvg(kind){
+  if(kind === 'circuit'){
+    return '<svg viewBox="0 0 280 96" width="100%" style="max-width:300px;display:block;margin:0 auto 8px;height:auto">'
+      + '<rect x="4" y="4" width="272" height="88" rx="14" fill="#ECFEFF" stroke="#06B6D4" stroke-width="2"/>'
+      + '<rect x="44" y="22" width="192" height="52" rx="10" fill="none" stroke="#0284C7" stroke-width="3" stroke-dasharray="6,4"/>'
+      + '<circle cx="140" cy="22" r="14" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>'
+      + '<text x="140" y="27" font-size="13" text-anchor="middle">💡</text>'
+      + '<rect x="112" y="64" width="56" height="20" rx="5" fill="#1E293B"/>'
+      + '<text x="140" y="78" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">V = I·R</text></svg>';
+  }
+  if(kind === 'cell'){
+    return '<svg viewBox="0 0 280 96" width="100%" style="max-width:300px;display:block;margin:0 auto 8px;height:auto">'
+      + '<rect x="4" y="4" width="272" height="88" rx="14" fill="#F0FDF4" stroke="#10B981" stroke-width="2"/>'
+      + '<ellipse cx="140" cy="48" rx="82" ry="34" fill="#BBF7D0" stroke="#059669" stroke-width="3"/>'
+      + '<circle cx="140" cy="48" r="16" fill="#34D399" stroke="#047857" stroke-width="2"/>'
+      + '<text x="140" y="52" font-size="9.5" font-weight="800" fill="#064E3B" text-anchor="middle">هسته</text>'
+      + '<ellipse cx="88" cy="42" rx="14" ry="7" fill="#FB923C"/><ellipse cx="192" cy="54" rx="12" ry="6" fill="#60A5FA"/></svg>';
+  }
+  return '<svg viewBox="0 0 280 96" width="100%" style="max-width:300px;display:block;margin:0 auto 8px;height:auto">'
+    + '<rect x="4" y="4" width="272" height="88" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>'
+    + '<ellipse cx="140" cy="48" rx="68" ry="22" fill="none" stroke="#60A5FA" stroke-width="2" transform="rotate(-22 140 48)"/>'
+    + '<ellipse cx="140" cy="48" rx="68" ry="22" fill="none" stroke="#34D399" stroke-width="2" transform="rotate(22 140 48)"/>'
+    + '<circle cx="140" cy="48" r="12" fill="#2563EB"/><circle cx="76" cy="48" r="5" fill="#F59E0B"/><circle cx="204" cy="48" r="5" fill="#F43F5E"/>'
+    + '<text x="140" y="52" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">اتم</text></svg>';
+}
+function mapAnimSvg(){
+  return '<svg viewBox="0 0 280 92" width="100%" style="max-width:300px;display:block;margin:0 auto 8px;height:auto">'
+    + '<rect x="4" y="4" width="272" height="84" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>'
+    + '<circle cx="64" cy="46" r="24" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>'
+    + '<polygon points="64,26 70,46 64,66 58,46" fill="#EF4444"/><text x="64" y="21" font-size="9" font-weight="900" fill="#92400E" text-anchor="middle">شمال</text>'
+    + '<path d="M126,56 Q165,20 202,48 T254,32" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="5,4"/>'
+    + '<circle cx="130" cy="54" r="6" fill="#10B981"/><circle cx="202" cy="48" r="6" fill="#F59E0B"/><circle cx="250" cy="34" r="6" fill="#EF4444"/>'
+    + '<text x="188" y="76" font-size="10.5" font-weight="800" fill="#92400E" text-anchor="middle">سفر در تاریخ و جغرافیا</text></svg>';
+}
 function renderGames(){
-  $('appMain').innerHTML = '<h2 style="margin:0 0 12px;font-size:19px;font-weight:900">🎮 بازی‌های آموزشی</h2>'
-    + '<div class="card"><h3 class="card-title">⚡ ۱. مسابقه سرعت ریاضی</h3>'
-    + '<p class="small muted">تا جایی که می‌تونی محاسبات سریع ریاضی رو درست بزن و سکه جمع کن!</p>'
-    + '<button class="btn btn-primary btn-sm" id="gSprintBtn">شروع مسابقه</button></div>'
-    + '<div class="card"><h3 class="card-title">🔗 ۲. تطبیق فرمول و مفهوم</h3>'
-    + '<p class="small muted">هر نام فرمول را به عبارت ریاضی درستش وصل کن.</p>'
-    + '<button class="btn btn-green btn-sm" id="gMatchBtn">شروع تطبیق</button></div>'
-    + '<div class="card"><h3 class="card-title">✅ ۳. درست یا نادرست صاعقه‌ای</h3>'
-    + '<p class="small muted">سنجش سریع مفاهیم کلیدی ریاضی و علوم نهم.</p>'
-    + '<button class="btn btn-amber btn-sm" id="gTfBtn">شروع بازی</button></div>'
+  var gameDefs = [
+    { id:'math_sprint', icon:'📐', color:'#DBEAFE', title:'ریاضی نهم: سرعت و معادله', desc:'مسابقه محاسبات سریع + تطبیق فرمول و نمودار' },
+    { id:'science_lab', icon:'🔬', color:'#DCFCE7', title:'علوم تجربی: آزمایشگاه مجازی', desc:'شکار مفاهیم اتم، مدار الکتریکی و سلول' },
+    { id:'english_word', icon:'🇬🇧', color:'#E0E7FF', title:'زبان انگلیسی: لغت و تلفظ', desc:'جفت‌سازی لغات و املای سریع با صدای انگلیسی' },
+    { id:'persian_lit', icon:'📖', color:'#FCE7F3', title:'فارسی و نگارش: پازل آرایه‌ها', desc:'تشخیص آرایه‌های ادبی و واژگان مهم' },
+    { id:'arabic_verb', icon:'🕌', color:'#D1FAE5', title:'عربی نهم: شکار فعل‌ها', desc:'ترجمه سریع فعل‌های ماضی، مضارع و امر' },
+    { id:'social_map', icon:'🗺️', color:'#FEF3C7', title:'مطالعات اجتماعی: نقشه و تاریخ', desc:'چالش جذاب جغرافیا، تاریخ معاصر و مدنی' },
+    { id:'payam_quiz', icon:'🌟', color:'#EDE9FE', title:'پیام‌های آسمان: مفاهیم قرآنی', desc:'مسابقه شاد احکام، اخلاق و پیام آیات' },
+    { id:'defense_tech', icon:'🛡️', color:'#E0F2FE', title:'دفاعی و کاروفناوری: مهارت‌ها', desc:'چالش عملی ایمنی، امداد و فناوری' }
+  ];
+
+  var cards = gameDefs.map(function(g){
+    return '<button class="game-card" data-gid="'+g.id+'">'
+      + '<div style="display:flex;align-items:center;gap:10px">'
+      + '<span class="hq-ico" style="background:'+g.color+'">'+g.icon+'</span>'
+      + '<strong style="font-size:13.5px">'+g.title+'</strong></div>'
+      + '<span class="tiny muted">'+g.desc+'</span></button>';
+  }).join('');
+
+  $('appMain').innerHTML = '<h2 style="margin:0 0 6px;font-size:19px;font-weight:900">🎮 بازی‌های آموزشی پایه نهم</h2>'
+    + '<p class="small muted" style="margin:0 0 10px">برای هر کتاب درسی یک بازی کارتونی پرانرژی با جایزه سکه! یکی را انتخاب کن:</p>'
+    + '<div class="game-grid">'+cards+'</div>'
     + '<div id="gameStage"></div>';
 
-  $('gSprintBtn').onclick = function(){
-    var score = 0;
-    function next(){
-      var a = Math.floor(Math.random()*12)+2, b = Math.floor(Math.random()*12)+2;
-      var ops = ['+','−','×']; var op = ops[Math.floor(Math.random()*3)];
-      var ans = op==='+'?a+b:(op==='−'?a-b:a*b);
-      var u = uniqOpts(faNum(ans), faNum(ans+2), faNum(ans-3), faNum(ans+5), a*b+score);
-      $('gameStage').innerHTML = '<div class="card"><div class="row-between"><strong>⚡ امتیاز: '+faNum(score)+'</strong><span class="pill-tag">سوال سریع</span></div>'
-        + '<div style="font-size:28px;font-weight:900;text-align:center;margin:16px 0" class="ltr">'+a+' '+op+' '+b+' = ?</div>'
-        + '<div class="opts-grid">'+u.opts.map(function(o,oi){ return '<button class="opt-btn sp-o" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')+'</div></div>';
-      Array.prototype.forEach.call(document.querySelectorAll('.sp-o'), function(btn){
-        btn.onclick = function(){
-          if(Number(btn.getAttribute('data-oi')) === u.ans){
-            score++; addCoins(2); playTone('ok'); if(score%5===0) celebrate(); next();
-          } else { playTone('err'); toast('اشتباه شد! جواب درست '+faNum(ans)+' بود.'); }
+  function runQuizGame(cfg){
+    var idx = 0, score = 0, mood = 'idle', bubble = cfg.intro;
+    function draw(){
+      var it = cfg.items[idx];
+      var svgHtml = it.svg ? it.svg : (cfg.svgFn ? cfg.svgFn(idx) : '');
+      $('gameStage').innerHTML = '<div class="card" style="animation:popIn .22s ease">'
+        + '<div class="row-between" style="margin-bottom:8px"><strong>'+cfg.icon+' '+cfg.title+'</strong>'
+        + '<span class="pill-tag num">امتیاز: '+faNum(score)+' • سوال '+faNum(idx+1)+'/'+faNum(cfg.items.length)+'</span></div>'
+        + '<div class="mascot-stage">'+mascotSvg(mood, cfg.color, cfg.icon)+'<div class="mascot-bubble">'+esc(bubble)+'</div></div>'
+        + svgHtml
+        + '<div class="row-between" style="margin:8px 0">'
+        + '<div style="font-size:16px;font-weight:900;line-height:1.8">'+esc(it.q)+'</div>'
+        + (it.en ? '<button class="spk-btn" id="gmSpkBtn" title="تلفظ انگلیسی">🔊</button>' : '')
+        + '</div>'
+        + '<div class="opts-grid">'
+        + it.opts.map(function(o, oi){ return '<button class="opt-btn gm-opt" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')
+        + '</div>'
+        + '<div class="btn-row" style="margin-top:10px">'
+        + (cfg.extraBtn ? '<button class="btn btn-green btn-sm" id="gmExtraBtn">'+cfg.extraBtn+'</button>' : '')
+        + '<button class="btn btn-soft btn-sm" id="gmNextBtn">'+(idx < cfg.items.length - 1 ? 'سوال بعدی ◀' : 'شروع دوباره ↻')+'</button>'
+        + '</div></div>';
+      if($('gmSpkBtn') && it.en) $('gmSpkBtn').onclick = function(){ speakEn(it.en, 0.9); };
+      if($('gmExtraBtn') && cfg.onExtra) $('gmExtraBtn').onclick = cfg.onExtra;
+      $('gmNextBtn').onclick = function(){
+        idx = (idx + 1) % cfg.items.length;
+        mood = 'idle'; bubble = cfg.intro; draw();
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('.gm-opt'), function(b){
+        b.onclick = function(){
+          var picked = Number(b.getAttribute('data-oi'));
+          if(picked === it.ans){
+            score += 5; mood = 'happy'; bubble = randPraise() + ' ' + (it.tip || '');
+            addCoins(5); playTone('ok'); if(score % 15 === 0) celebrate();
+          } else {
+            mood = 'sad'; bubble = 'عیبی نداره! گزینه درست «' + it.opts[it.ans] + '» بود. ' + (it.tip || '');
+            playTone('err');
+          }
+          draw();
         };
       });
+      try{ $('gameStage').scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){}
     }
-    next();
-  };
+    draw();
+  }
 
-  $('gMatchBtn').onclick = function(){
+  function runMathMatch(){
     var pairs = [
       ['حجم استوانه','πr²h'], ['اتحاد مزدوج','a²−b²'],
       ['مساحت کره','4πr²'], ['تعداد زیرمجموعه‌ها','2ⁿ'],
       ['فشار جامدات','F / A']
     ];
-    var selL = null, matched = 0;
+    var selL = null, matched = 0, mood = 'idle', msg = 'اول یک نام فرمول و بعد عبارت درستش را لمس کن!';
     var rights = pairs.map(function(p,i){ return {t:p[1], i:i}; }).sort(function(){ return Math.random()-0.5; });
-    $('gameStage').innerHTML = '<div class="card"><strong>🔗 هر مفهوم را به فرمول درستش وصل کن:</strong>'
-      + '<div class="match-grid" style="margin-top:10px" id="mGrid">'
+    $('gameStage').innerHTML = '<div class="card">'
+      + '<div class="mascot-stage" id="mmMascot">'+mascotSvg(mood,'#DBEAFE','🔗')+'<div class="mascot-bubble" id="mmBubble">'+msg+'</div></div>'
+      + '<div class="match-grid" style="margin-top:8px">'
       + pairs.map(function(p,i){ return '<button class="match-btn ml" data-i="'+i+'">'+p[0]+'</button>'; }).join('')
       + '</div><div class="divider"></div><div class="match-grid">'
       + rights.map(function(r){ return '<button class="match-btn mr" data-i="'+r.i+'">'+r.t+'</button>'; }).join('')
@@ -4627,41 +4832,115 @@ function renderGames(){
         if(ri === selL){
           document.querySelector('.ml[data-i="'+selL+'"]').classList.add('done');
           b.classList.add('done'); selL = null; matched++; playTone('ok');
-          if(matched === pairs.length){ addCoins(15); celebrate(); toast('آفرین! همه فرمول‌ها رو درست وصل کردی (+۱۵ سکه)'); }
-        } else { playTone('err'); toast('دوباره دقت کن!'); }
+          $('mmBubble').textContent = randPraise();
+          $('mmMascot').innerHTML = mascotSvg('happy','#DBEAFE','🏆')+'<div class="mascot-bubble" id="mmBubble">'+randPraise()+'</div>';
+          if(matched === pairs.length){ addCoins(15); celebrate(); toast('آفرین! همه فرمول‌ها را درست وصل کردی (+۱۵ سکه)'); }
+        } else {
+          playTone('err');
+          $('mmMascot').innerHTML = mascotSvg('sad','#DBEAFE','💡')+'<div class="mascot-bubble" id="mmBubble">یه بار دیگه دقت کن، حتماً درستش رو پیدا می‌کنی!</div>';
+        }
       };
     });
-  };
+  }
 
-  $('gTfBtn').onclick = function(){
-    var items = [
-      ['سال نوری واحد اندازه‌گیری زمان است.', false, 'خیر! سال نوری واحد مسافت است.'],
-      ['مجموعه تهی زیرمجموعه همه مجموعه‌ها است.', true, 'درست است: ∅ ⊆ A برای هر مجموعه A.'],
-      ['حاصل √(a + b) برابر √a + √b است.', false, 'غلط! رادیکال روی جمع پخش نمی‌شود.'],
-      ['حجم مخروط یک‌سوم حجم استوانه هم‌قاعده و هم‌ارتفاع است.', true, 'درست است! V = ⅓πr²h.'],
-      ['دو خط موازی شیب برابر دارند.', true, 'درست است: m₁ = m₂.'],
-      ['عدد √9 یک عدد گنگ است.', false, 'غلط! √9 = 3 یک عدد گویاست.']
-    ];
-    var idx = 0;
-    function show(){
-      var it = items[idx];
-      $('gameStage').innerHTML = '<div class="card" style="text-align:center">'
-        + '<div class="tiny muted">سوال '+faNum(idx+1)+' از '+faNum(items.length)+'</div>'
-        + '<div style="font-size:17px;font-weight:800;margin:14px 0">'+esc(it[0])+'</div>'
-        + '<div class="btn-row" style="justify-content:center">'
-        + '<button class="btn btn-green" id="tfT">درست ✓</button>'
-        + '<button class="btn btn-coral" id="tfF">نادرست ✕</button></div><div id="tfFb"></div></div>';
-      function pick(val){
-        var ok = val === it[1];
-        if(ok){ addCoins(3); playTone('ok'); } else playTone('err');
-        $('tfFb').innerHTML = '<div class="feedback-box '+(ok?'ok':'err')+'">'+(ok?'آفرین! ':'دقت کن! ')+esc(it[2])+'</div>';
-        setTimeout(function(){ idx = (idx+1)%items.length; show(); }, 1300);
-      }
-      $('tfT').onclick = function(){ pick(true); };
-      $('tfF').onclick = function(){ pick(false); };
+  function runMathSprint(){
+    var score = 0, mood = 'idle', msg = 'معادله و محاسبه سریع رو حل کن و سکه بگیر!';
+    function next(){
+      var a = Math.floor(Math.random()*11)+2, b = Math.floor(Math.random()*9)+2;
+      var qType = Math.random() > 0.45 ? 'eq' : 'calc';
+      var qTxt, ans;
+      if(qType === 'eq'){ ans = b; qTxt = a + 'x + 3 = ' + (a*b + 3) + '  →  x = ?'; }
+      else { var op = ['+','−','×'][Math.floor(Math.random()*3)]; ans = op==='+'?a+b:(op==='−'?a-b:a*b); qTxt = a+' '+op+' '+b+' = ?'; }
+      var u = uniqOpts(faNum(ans), faNum(ans+2), faNum(ans-1), faNum(ans+4), a*b+score);
+      $('gameStage').innerHTML = '<div class="card"><div class="row-between"><strong>📐 مسابقه سرعت و معادله</strong><span class="pill-tag num">امتیاز: '+faNum(score)+'</span></div>'
+        + '<div class="mascot-stage" style="margin-top:8px">'+mascotSvg(mood,'#DBEAFE','⚡')+'<div class="mascot-bubble">'+esc(msg)+'</div></div>'
+        + '<div style="font-size:24px;font-weight:900;text-align:center;margin:14px 0" class="ltr">'+esc(qTxt)+'</div>'
+        + '<div class="opts-grid">'+u.opts.map(function(o,oi){ return '<button class="opt-btn sp-o" data-oi="'+oi+'">'+esc(o)+'</button>'; }).join('')+'</div>'
+        + '<div class="btn-row" style="margin-top:10px"><button class="btn btn-green btn-sm" id="gmToMatch">🔗 بازی تطبیق فرمول‌ها</button></div></div>';
+      $('gmToMatch').onclick = runMathMatch;
+      Array.prototype.forEach.call(document.querySelectorAll('.sp-o'), function(btn){
+        btn.onclick = function(){
+          if(Number(btn.getAttribute('data-oi')) === u.ans){
+            score += 5; mood = 'happy'; msg = randPraise(); addCoins(3); playTone('ok'); if(score%15===0) celebrate();
+          } else {
+            mood = 'sad'; msg = 'جواب درست '+faNum(ans)+' بود؛ سوال بعدی رو می‌ترکونی!'; playTone('err');
+          }
+          next();
+        };
+      });
     }
-    show();
-  };
+    next();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.game-card'), function(card){
+    card.onclick = function(){
+      var gid = card.getAttribute('data-gid');
+      if(gid === 'math_sprint') runMathSprint();
+      else if(gid === 'science_lab') runQuizGame({
+        icon:'🔬', color:'#DCFCE7', title:'آزمایشگاه مجازی علوم نهم', intro:'روی مفاهیم علمی کلیک کن تا امتیاز بگیری!',
+        items:[
+          { svg:sciAnimSvg('atom'), q:'در مدل اتمی، کدام ذره بار الکتریکی منفی دارد؟', opts:['الکترون','پروتون','نوترون','هسته'], ans:0, tip:'الکترون‌ها با بار منفی به دور هسته می‌چرخند.' },
+          { svg:sciAnimSvg('circuit'), q:'در قانون اهم (V = I × R) واحد مقاومت الکتریکی چیست؟', opts:['ولت','آمپر','اهم (Ω)','وات'], ans:2, tip:'مقاومت بر حسب اهم اندازه‌گیری می‌شود.' },
+          { svg:sciAnimSvg('cell'), q:'بخش کنترل‌کننده فعالیت‌های سلول کدام است؟', opts:['هسته','دیواره سلولی','واکوئل','سیتوپلاسم'], ans:0, tip:'هسته مثل مرکز فرماندهی سلول عمل می‌کند.' },
+          { svg:sciAnimSvg('atom'), q:'سال نوری واحد اندازه‌گیری چیست؟', opts:['زمان','مسافت','سرعت','جرم'], ans:1, tip:'مسافتی که نور در یک سال می‌پیماید.' }
+        ]
+      });
+      else if(gid === 'english_word') runQuizGame({
+        icon:'🇬🇧', color:'#E0E7FF', title:'چالش واژگان و تلفظ Prospect 3', intro:'دکمه بلندگو 🔊 را بزن و معنی یا املای درست را پیدا کن!',
+        items:[
+          { en:'confident', q:'معنی کلمه «confident» چیست؟', opts:['مطمئن و بااعتمادبه‌نفس','خجالتی','نگران','عصبانی'], ans:0, tip:'تلفظ: کانفیدنت.' },
+          { en:'schedule', q:'معنی «schedule» کدام است؟', opts:['برنامه زمانی','بلیت','نقشه','سفر'], ans:0, tip:'در سفرها به جدول زمان‌بندی می‌گویند.' },
+          { en:'passenger', q:'املای درست «مسافر» در انگلیسی کدام است؟', opts:['pasenger','passenger','pessenger','passanger'], ans:1, tip:'دو حرف s در وسط دارد.' },
+          { en:'generous', q:'معنی صفت «generous» چیست؟', opts:['بخشنده','حریص','سرد','تند'], ans:0, tip:'از صفات شخصیت در درس ۱ کتاب نهم.' }
+        ]
+      });
+      else if(gid === 'persian_lit') runQuizGame({
+        icon:'📖', color:'#FCE7F3', title:'پازل آرایه‌ها و واژگان فارسی', intro:'آرایه ادبی یا معنی دقیق واژه را پیدا کن!',
+        items:[
+          { q:'در جمله «دلش مثل دریا بزرگ است» چه آرایه‌ای به‌کار رفته؟', opts:['تشبیه','تضاد','جناس','مبالغه'], ans:0, tip:'وجود ادات تشبیه «مثل» نشانه تشبیه است.' },
+          { q:'در بیت «شب و روز در پیِ هم می‌آیند» کدام آرایه وجود دارد؟', opts:['تضاد','کنایه','استعاره','تشخیص'], ans:0, tip:'«شب» و «روز» دو واژه متضادند.' },
+          { q:'معنی واژه «پشتکار» چیست؟', opts:['پایداری و کوشش پیوسته','خستگی','فراموشی','سرعت زیاد'], ans:0, tip:'کلید موفقیت در امتحانات!' },
+          { q:'در نگارش، «مقدمه، بدنه، نتیجه‌گیری» اجزای چیست؟', opts:['انشا و مقاله','فعل','قافیه','نشانه‌گذاری'], ans:0, tip:'هر نوشته استاندارد همین سه بخش را دارد.' }
+        ]
+      });
+      else if(gid === 'arabic_verb') runQuizGame({
+        icon:'🕌', color:'#D1FAE5', title:'شکار فعل‌های عربی نهم', intro:'زمان یا ترجمه درست فعل را شکار کن!',
+        items:[
+          { q:'فعل «یَکْتُبُونَ» چه نوع فعلی است؟', opts:['مضارع (می‌نویسند)','ماضی (نوشتند)','امر (بنویسید)','نهی'], ans:0, tip:'حرف «یَ» در آغاز و «ونَ» در پایان نشانه مضارع است.' },
+          { q:'فعل امر «اِجْلِسْ» یعنی چه؟', opts:['بنشین','برو','بنویس','بخور'], ans:0, tip:'فعل امر با صدای کسره/همزه دستور می‌دهد.' },
+          { q:'ترجمه درست «ذَهَبْنا» چیست؟', opts:['رفتیم','رفتند','رفتی','می‌رویم'], ans:0, tip:'شناسه «نا» یعنی «ما» در فعل ماضی.' },
+          { q:'فعل «لا تَکْذِبْ» چه صیغه‌ای است؟', opts:['نهی (دروغ نگو)','امر','ماضی','مستقبل'], ans:0, tip:'«لا» بر سر مضارع مجزوم = نهی.' }
+        ]
+      });
+      else if(gid === 'social_map') runQuizGame({
+        icon:'🗺️', color:'#FEF3C7', title:'چالش نقشه، تاریخ و جغرافیا', intro:'سفر تاریخی و جغرافیایی ما شروع شد!', svgFn: function(){ return mapAnimSvg(); },
+        items:[
+          { q:'کدام قاره بیشترین جمعیت جهان را دارد؟', opts:['آسیا','آفریقا','اروپا','آمریکا'], ans:0, tip:'چین و هند هر دو در قاره آسیا هستند.' },
+          { q:'آغازگر نهضت مشروطه و قانون‌خواهی در ایران مربوط به کدام دوره است؟', opts:['قاجار','صفویه','هخامنشی','ساسانی'], ans:0, tip:'فرمان مشروطه در زمان مظفرالدین‌شاه صادر شد.' },
+          { q:'در نقشه، جهت «شمال» معمولاً در کدام سمت است؟', opts:['بالای نقشه','پایین نقشه','چپ نقشه','راست نقشه'], ans:0, tip:'علامت پیکان شمال همیشه راهنماست.' },
+          { q:'رشته‌کوه زاگرس در کدام بخش ایران کشیده شده؟', opts:['غرب و جنوب غربی','شمال شرقی','مرکز کویر','شرق'], ans:0, tip:'البرز در شمال و زاگرس در غرب ایران است.' }
+        ]
+      });
+      else if(gid === 'payam_quiz') runQuizGame({
+        icon:'🌟', color:'#EDE9FE', title:'مسابقه پیام‌های آسمان', intro:'آیا مفاهیم قرآنی و احکام نهم را خوب یادت هست؟',
+        items:[
+          { q:'آخرین کتاب آسمانی و معجزه جاویدان پیامبر اکرم (ص) چیست؟', opts:['قرآن کریم','انجیل','تورات','زبور'], ans:0, tip:'قرآن همه‌زمان هدایت‌گر و معجزه پیامبر است.' },
+          { q:'کدام کار باعث از بین رفتن و ضعیف شدن نماز می‌شود؟', opts:['بی‌توجهی و غفلت از نماز','وضوی کامل','حضور قلب','خواندن با آرامش'], ans:0, tip:'حضور قلب روح نماز است.' },
+          { q:'امانت‌داری و راست‌گویی چه اثری در جامعه دارد؟', opts:['افزایش اعتماد و آرامش','بی‌اعتمادی','جدایی','نگرانی'], ans:0, tip:'جامعه سالم بر پایه اعتماد شکل می‌گیرد.' },
+          { q:'نماز آیات هنگام چه پدیده‌هایی واجب می‌شود؟', opts:['خسوف، کسوف و زلزله','عید فطر','مسافرت','بارش باران معمولی'], ans:0, tip:'نشانه توجه به قدرت خداوند در طبیعت است.' }
+        ]
+      });
+      else if(gid === 'defense_tech') runQuizGame({
+        icon:'🛡️', color:'#E0F2FE', title:'چالش عملی دفاعی و کاروفناوری', intro:'آمادگی بحران و مهارت‌های کاربردی را بسنج!',
+        items:[
+          { q:'در هنگام وقوع زلزله در داخل خانه، بهترین کار فوری چیست؟', opts:['پناه‌گیری زیر میز محکم یا کنار دیوار داخلی','دویدن روی پله‌ها','استفاده از آسانسور','ایستادن کنار پنجره'], ans:0, tip:'پناه‌گیری امن، قانون اول نجات است.' },
+          { q:'در کار با ابزارهای برقی و کارگاهی، اولین اصل چیست؟', opts:['رعایت ایمنی و قطع برق هنگام تنظیم','عجله در کار','نادیده گرفتن عینک ایمنی','کار با دست خیس'], ans:0, tip:'ایمنی همیشه مقدم بر سرعت است.' },
+          { q:'اولین اقدام هنگام سوختگی سطحی با آب داغ چیست؟', opts:['سرد کردن با آب خنک روان','زدن خمیردندان','کندن پوست','گذاشتن یخ مستقیم'], ans:0, tip:'آب خنک جریان گرما را متوقف می‌کند.' },
+          { q:'در برنامه‌ریزی یک پروژه کاروفناوری، کدام مرحله اول انجام می‌شود؟', opts:['شناسایی نیاز و طراحی','فروش نهایی','بسته‌بندی','رنگ‌آمیزی'], ans:0, tip:'هر پروژه موفق با تعریف درست نیاز شروع می‌شود.' }
+        ]
+      });
+    };
+  });
 }
 
 /* ---------- Pomodoro Study Timer ---------- */
@@ -4778,6 +5057,15 @@ function mergeOtaPayload(raw){
   if(data.links && typeof data.links === 'object'){
     Object.keys(data.links).forEach(function(k){ state.customContent.links[k] = data.links[k]; });
   }
+  if(data.videoSlots && typeof data.videoSlots === 'object'){
+    if(!state.customContent.videoSlots) state.customContent.videoSlots = {};
+    Object.keys(data.videoSlots).forEach(function(k){
+      if(Array.isArray(data.videoSlots[k])) state.customContent.videoSlots[k] = data.videoSlots[k];
+    });
+  }
+  if(typeof data.totalUsers === 'number' && data.totalUsers > 0){
+    try{ localStorage.setItem('ninth_grade_total_users', String(data.totalUsers)); }catch(e){}
+  }
   var remoteVer = data.version || data.latestVersion;
   if(remoteVer) state.otaConfig.latestVersion = String(remoteVer);
   var remoteNotes = data.releaseNotes || data.changelog;
@@ -4786,6 +5074,66 @@ function mergeOtaPayload(raw){
   if(remoteDl && safeUrl(remoteDl)) state.otaConfig.githubUrl = String(remoteDl);
   saveState();
   return { added: added, version: remoteVer ? String(remoteVer) : '', notes: remoteNotes ? String(remoteNotes) : '', announcement: (typeof data.announcement === 'string' ? data.announcement.trim() : ''), dlUrl: remoteDl ? safeUrl(remoteDl) : '' };
+}
+
+/* ---------- Anonymous Active User Install Counter (Zero Personal Data) ---------- */
+function getAnonInstallId(){
+  var k = 'ninth_grade_anon_id';
+  try{
+    var id = localStorage.getItem(k);
+    if(id) return id;
+    id = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(k, id);
+    return id;
+  }catch(e){ return 'u_local'; }
+}
+function syncAnonUserCount(forcePing, onDone){
+  var countKey = 'ninth_grade_total_users';
+  var cached = 1;
+  try{ cached = Math.max(1, parseInt(localStorage.getItem(countKey) || '1', 10) || 1); }catch(e){}
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){
+    onDone && onDone(cached, 'آفلاین — آخرین عدد ذخیره‌شده نمایش داده می‌شود');
+    return;
+  }
+  var oc = state.otaConfig || DEFAULT_OTA_CONFIG;
+  var readUrl = safeUrl(oc.jsonBinUrl || DEFAULT_OTA_CONFIG.jsonBinUrl);
+  var mk = oc.masterKey || DEFAULT_OTA_CONFIG.masterKey;
+  if(!readUrl){ onDone && onDone(cached, 'آدرس منبع آمار تنظیم نشده است'); return; }
+  var headers = {};
+  if(mk) headers['X-Master-Key'] = mk;
+  var myId = getAnonInstallId();
+  try{
+    fetch(readUrl, { headers: headers, cache: 'no-store' }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(raw){
+      var rec = (raw && raw.record) ? raw.record : (raw || {});
+      var list = Array.isArray(rec.activeInstalls) ? rec.activeInstalls.slice() : [];
+      var already = list.indexOf(myId) !== -1;
+      var cnt = Math.max(1, list.length || Number(rec.totalUsers) || cached);
+      if(!already && myId !== 'u_local'){
+        list.push(myId);
+        cnt = Math.max(list.length, (Number(rec.totalUsers) || 0) + 1);
+      }
+      try{ localStorage.setItem(countKey, String(cnt)); }catch(e){}
+      if((!already || forcePing) && mk && /\/latest\/?$/i.test(readUrl) && myId !== 'u_local'){
+        var putUrl = readUrl.replace(/\/latest\/?$/i, '');
+        var nextRec = {};
+        Object.keys(rec).forEach(function(k){ nextRec[k] = rec[k]; });
+        nextRec.activeInstalls = list.slice(-5000);
+        nextRec.totalUsers = cnt;
+        var ph = { 'Content-Type': 'application/json', 'X-Master-Key': mk };
+        try{
+          fetch(putUrl, { method:'PUT', headers: ph, body: JSON.stringify(nextRec) }).catch(function(){});
+        }catch(pe){}
+      }
+      onDone && onDone(cnt, 'بروزرسانی‌شده به صورت کاملاً ناشناس ✓');
+    }).catch(function(){
+      onDone && onDone(cached, 'ارتباط برقرار نشد — نمایش آخرین عدد ذخیره‌شده');
+    });
+  }catch(e){
+    onDone && onDone(cached, 'خطا در بررسی — نمایش آخرین عدد ذخیره‌شده');
+  }
 }
 
 function renderSettings(){
@@ -5104,7 +5452,14 @@ function openSecretStudio(){
         chCounts[lbl] = (chCounts[lbl] || 0) + 1;
       });
       var topWeak = Object.keys(chCounts).map(function(k){ return {k:k, v:chCounts[k]}; }).sort(function(a,b){ return b.v - a.v; });
-      body = '<div class="stats-strip">'
+      var cachedUsers = '1';
+      try{ cachedUsers = localStorage.getItem('ninth_grade_total_users') || '1'; }catch(e){}
+      body = '<div class="anon-counter-card">'
+        + '<div><div style="font-size:12.5px;font-weight:800;opacity:.92">👥 تعداد کل کاربران برنامه</div>'
+        + '<div class="num" id="secAnonUsersVal" style="font-size:28px;font-weight:900;line-height:1.2">'+faNum(cachedUsers)+'</div>'
+        + '<div style="font-size:11px;opacity:.85" id="secAnonUsersNote">شمارش کاملاً ناشناس (بدون جمع‌آوری اطلاعات شخصی)</div></div>'
+        + '<button class="btn btn-soft btn-sm" id="secRefreshUsersBtn">🔄 بروزرسانی</button></div>'
+        + '<div class="stats-strip">'
         + '<div class="stat-box"><div class="stat-val num" style="color:var(--green)">'+faNum(doneCnt)+'</div><div class="stat-lbl">درس تکمیل‌شده</div></div>'
         + '<div class="stat-box"><div class="stat-val num" style="color:var(--blue)">'+faNum(solvedCount())+'</div><div class="stat-lbl">تمرین حل‌شده</div></div>'
         + '<div class="stat-box"><div class="stat-val num" style="color:var(--coral)">'+faNum(wKeys.length)+'</div><div class="stat-lbl">اشتباه باقی‌مانده</div></div></div>'
@@ -5159,6 +5514,17 @@ function openSecretStudio(){
     Array.prototype.forEach.call(document.querySelectorAll('.sec-tab'), function(tb){
       tb.onclick = function(){ drawTab(tb.getAttribute('data-st')); };
     });
+
+    if(tab === 'report' && $('secRefreshUsersBtn')){
+      $('secRefreshUsersBtn').onclick = function(){
+        var note = $('secAnonUsersNote');
+        if(note) note.textContent = 'در حال بررسی شمارش ناشناس...';
+        syncAnonUserCount(true, function(cnt, msg){
+          if($('secAnonUsersVal')) $('secAnonUsersVal').textContent = faNum(cnt);
+          if($('secAnonUsersNote')) $('secAnonUsersNote').textContent = msg;
+        });
+      };
+    }
 
     if(tab === 'keys'){
       function fillCh(){
@@ -5233,7 +5599,7 @@ function openSecretStudio(){
           var f = e.target.files && e.target.files[0]; if(!f) return;
           saveMedia('pdfs', bookKey, f, function(ok){ toast(ok ? 'PDF کتاب ذخیره شد ✓' : 'خطا در ذخیره PDF.'); drawPdfBookPager(); });
         };
-        $('secBookPdfView').onclick = function(){ openPdfViewer(bookKey, 'کتاب کامل ' + bk.name); };
+        $('secBookPdfView').onclick = function(){ openPdfViewer(bookKey, 'کتاب کامل ' + bk.name, true); };
         $('secBookPdfDel').onclick = function(){ deleteMedia('pdfs', bookKey, function(){ toast('PDF کتاب حذف شد.'); drawPdfBookPager(); }); };
         $('pbPrevBtn').onclick = function(){ if(pdfBookIdx>0){ pdfBookIdx--; drawPdfBookPager(); } };
         $('pbNextBtn').onclick = function(){ if(pdfBookIdx<CURRICULUM.length-1){ pdfBookIdx++; drawPdfBookPager(); } };
@@ -5316,6 +5682,7 @@ function openSecretStudio(){
             + '<span id="secSlotStatus">'+(sl.hasFile?'<span class="status-ok">✅ بارگذاری‌شده (آفلاین)</span>':'<span class="tiny muted">آماده بارگذاری</span>')+'</span></div>'
             + '<input class="input" id="vsT" style="margin-top:6px" placeholder="عنوان ویدیو (مثلاً: تدریس کامل بخش اول)" value="'+esc(sl.title||'')+'">'
             + '<input class="input ltr" id="vsU" style="margin-top:6px" placeholder="لینک مستقیم ویدیو (آپارات / شاد / MP4)" value="'+esc(sl.url||'')+'">'
+            + '<textarea id="vsTr" style="margin-top:6px;min-height:68px" placeholder="متن کامل این ویدیو (اختیاری — ۱۰۰٪ آفلاین)...">'+esc(sl.transcript||'')+'</textarea>'
             + '<div class="btn-row" style="margin-top:8px">'
             + '<button class="btn btn-primary btn-sm" id="vsSaveBtn">ذخیره لینک/عنوان</button>'
             + '<label class="btn btn-green btn-sm" style="cursor:pointer">📥 بارگذاری به صورت آفلاین<input type="file" accept="video/*" class="hidden" id="vsFileInp"></label>'
@@ -5349,7 +5716,7 @@ function openSecretStudio(){
             var prev = state.customContent.videoSlots[lk][medSlotIdx] || {};
             var u = $('vsU').value.trim();
             if(u && !safeUrl(u)){ toast('لینک باید با https:// یا http:// شروع شود.'); return; }
-            state.customContent.videoSlots[lk][medSlotIdx] = { title:$('vsT').value.trim(), url:u, hasFile:!!prev.hasFile };
+            state.customContent.videoSlots[lk][medSlotIdx] = { title:$('vsT').value.trim(), url:u, transcript:$('vsTr').value.trim(), hasFile:!!prev.hasFile };
             saveState(); drawResBody(); toast('اسلات '+faNum(medSlotIdx+1)+' ذخیره شد ✓');
           };
           $('vsFileInp').onchange = function(e){
@@ -5360,6 +5727,7 @@ function openSecretStudio(){
               state.customContent.videoSlots[lk][medSlotIdx] = {
                 title: ($('vsT').value.trim() || f.name || ('ویدیوی آفلاین '+faNum(medSlotIdx+1))),
                 url: $('vsU').value.trim(),
+                transcript: $('vsTr').value.trim(),
                 hasFile: true
               };
               saveState(); drawResBody(); toast('ویدیوی MP4 در اسلات '+faNum(medSlotIdx+1)+' به صورت آفلاین ذخیره شد ✓');
@@ -5498,6 +5866,11 @@ initPhotoDB();
 setupSecretTrigger();
 initScratchpad();
 renderHome();
+try{
+  setTimeout(function(){
+    if(typeof navigator === 'undefined' || navigator.onLine !== false) syncAnonUserCount(false);
+  }, 3500);
+}catch(e){}
 
 try{
   if(window.history && window.history.replaceState){
