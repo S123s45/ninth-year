@@ -9,6 +9,78 @@
 <meta property="og:title" content="آموزش سال نهم">
 <meta property="og:description" content="همراه هوشمند و معلم خصوصی آفلاین برای دانش‌آموزان پایه نهم ایران">
 <meta property="og:type" content="website">
+<script>
+(function(){
+  'use strict';
+  var BASE_VER = '2.2.0';
+  var VER_KEY = 'ninth_grade_ota_ver';
+  var DB_NAME = 'ninth_grade_ota_db';
+  var STORE_NAME = 'cached_app_html';
+  var CACHE_KEY = 'html';
+  var STORAGE_KEY = 'smart_academy_9_state_v1';
+  function cmpVer(a, b){
+    var pa = String(a || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
+    var pb = String(b || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
+    for(var i=0;i<3;i++){
+      if((pa[i]||0) > (pb[i]||0)) return 1;
+      if((pa[i]||0) < (pb[i]||0)) return -1;
+    }
+    return 0;
+  }
+  try{
+    if(window.__OTA_BOOTED__ || window.__SA_OTA_BOOTED__) return;
+    var cachedVer = '';
+    try{ cachedVer = localStorage.getItem(VER_KEY) || ''; }catch(e){}
+    if(cachedVer && cmpVer(cachedVer, BASE_VER) <= 0){
+      try{ localStorage.removeItem('ninth_grade_ota_html'); localStorage.removeItem(VER_KEY); }catch(e){}
+      if(window.indexedDB){
+        try{
+          var clr = indexedDB.open(DB_NAME, 1);
+          clr.onupgradeneeded = function(ev){
+            var db = ev.target.result;
+            if(!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          clr.onsuccess = function(ev){
+            try{
+              var db = ev.target.result;
+              var tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).delete(CACHE_KEY);
+            }catch(e2){}
+          };
+        }catch(e3){}
+      }
+      return;
+    }
+    if(cachedVer && cmpVer(cachedVer, BASE_VER) > 0 && window.indexedDB){
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(ev){
+        var db = ev.target.result;
+        if(!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = function(ev){
+        try{
+          var db = ev.target.result;
+          var tx = db.transaction(STORE_NAME, 'readonly');
+          var getReq = tx.objectStore(STORE_NAME).get(CACHE_KEY);
+          getReq.onsuccess = function(){
+            var html = getReq.result;
+            if(typeof html === 'string' && html.indexOf('<!DOCTYPE html>') !== -1 && html.indexOf('</html>') !== -1 && html.indexOf(STORAGE_KEY) !== -1){
+              if(window.__OTA_BOOTED__ || window.__SA_OTA_BOOTED__) return;
+              window.__OTA_BOOTED__ = true;
+              window.__SA_OTA_BOOTED__ = true;
+              var flag = '<'+'script>window.__OTA_BOOTED__=true;window.__SA_OTA_BOOTED__=true;<'+'/script>';
+              var patched = html.replace(/<head([^>]*)>/i, '<head$1>' + flag);
+              document.open();
+              document.write(patched);
+              document.close();
+            }
+          };
+        }catch(e4){}
+      };
+    }
+  }catch(e){}
+})();
+</script>
 <style>
 :root{
   --bg:#F4F7FC;
@@ -92,15 +164,22 @@ a{color:var(--blue);text-decoration:none}
 .icon-btn:active{transform:scale(.94)}
 .icon-btn svg{width:20px;height:20px;display:block}
 .app-title{
-  font-size:16px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;user-select:none;padding:4px 2px;
-  cursor:pointer;color:var(--text);
+  font-size:15.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  overflow:visible;text-overflow:clip;user-select:none;padding:4px 2px;
+  cursor:pointer;color:var(--text);flex-shrink:0;
 }
 .app-title span{color:var(--blue)}
 .coin-pill{
   display:inline-flex;align-items:center;gap:4px;
   background:var(--amber-soft);color:#B45309;font-weight:800;
-  padding:5px 10px;border-radius:99px;font-size:13px;white-space:nowrap;
+  padding:5px 9px;border-radius:99px;font-size:12.5px;white-space:nowrap;flex-shrink:0;
+}
+@media(max-width:380px){
+  .app-header{padding:0 8px;gap:4px}
+  .hdr-right,.hdr-left{gap:4px}
+  .icon-btn{width:34px;height:34px}
+  .app-title{font-size:14px}
+  .coin-pill{padding:4px 7px;font-size:11.5px}
 }
 body.dark .coin-pill{color:#FCD34D}
 
@@ -534,8 +613,36 @@ body.dark .pager-ind{color:#93C5FD}
   padding:10px 12px;margin-bottom:8px;
 }
 .pdf-frame{width:100%;height:62vh;border:1px solid var(--border);border-radius:12px;background:#fff}
-.rec-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--coral);margin-left:5px;animation:recPulse 1s infinite}
-@keyframes recPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.transcript-box{
+  margin-top:10px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:12px;padding:8px 12px;
+}
+.transcript-box summary{
+  cursor:pointer;font-weight:800;font-size:13.5px;color:var(--blue-dark);
+  list-style:none;display:flex;align-items:center;justify-content:space-between;
+}
+body.dark .transcript-box summary{color:#93C5FD}
+.transcript-box .transcript-body{
+  margin-top:8px;padding-top:8px;border-top:1px solid var(--border);
+  font-size:14px;line-height:2;color:var(--text);max-height:220px;overflow-y:auto;
+}
+.res-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.res-subtab{
+  padding:6px 11px;border-radius:10px;font-size:12.5px;font-weight:800;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+}
+.res-subtab.active{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.status-ok{color:var(--green);font-weight:800;font-size:12px}
+.drawer-exit-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 12px;border-radius:12px;margin-top:12px;font-weight:800;font-size:13.5px;
+  background:var(--coral-soft);color:var(--coral);border:1px solid rgba(244,63,94,.28);
+}
+.pdf-hub-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);
+  margin-bottom:7px;
+}
 </style>
 </head>
 <body>
@@ -659,10 +766,13 @@ body.dark .pager-ind{color:#93C5FD}
 (function(){
 'use strict';
 
-var APP_VERSION = '2.1.0';
+var APP_VERSION = '2.2.0';
 var STORAGE_KEY = 'smart_academy_9_state_v1';
 var OTA_HTML_KEY = 'ninth_grade_ota_html';
 var OTA_VER_KEY = 'ninth_grade_ota_ver';
+var OTA_DB_NAME = 'ninth_grade_ota_db';
+var OTA_STORE_NAME = 'cached_app_html';
+var OTA_CACHE_KEY = 'html';
 
 function compareSemver(a, b){
   var pa = String(a || '0.0.0').replace(/^v/i,'').split('.').map(function(n){ return parseInt(n,10)||0; });
@@ -674,26 +784,91 @@ function compareSemver(a, b){
   return 0;
 }
 
-/* ---------- Offline Self-Update Cache Boot Check ---------- */
-try{
-  if(!window.__SA_OTA_BOOTED__){
-    var _otaHtml = localStorage.getItem(OTA_HTML_KEY);
-    var _otaVer = localStorage.getItem(OTA_VER_KEY);
-    if(_otaVer && compareSemver(_otaVer, APP_VERSION) <= 0){
-      /* Clear stale cached version so a newer base build is never hidden */
-      localStorage.removeItem(OTA_HTML_KEY);
-      localStorage.removeItem(OTA_VER_KEY);
-    } else if(_otaHtml && _otaVer && compareSemver(_otaVer, APP_VERSION) > 0 &&
-       _otaHtml.indexOf('<!DOCTYPE html>') !== -1 &&
-       _otaHtml.indexOf('</html>') !== -1 &&
-       _otaHtml.indexOf(STORAGE_KEY) !== -1){
-      window.__SA_OTA_BOOTED__ = true;
-      var _bootHtml = _otaHtml.replace('<'+'script>', '<'+'script>window.__SA_OTA_BOOTED__=true;');
-      document.open();
-      document.write(_bootHtml);
-      document.close();
-      return;
+/* ---------- Permanent IndexedDB OTA Storage Helpers ---------- */
+function openOtaDB(cb){
+  if(!window.indexedDB){ cb && cb(null); return; }
+  try{
+    var req = indexedDB.open(OTA_DB_NAME, 1);
+    req.onupgradeneeded = function(e){
+      var db = e.target.result;
+      if(!db.objectStoreNames.contains(OTA_STORE_NAME)) db.createObjectStore(OTA_STORE_NAME);
+    };
+    req.onsuccess = function(e){ cb && cb(e.target.result); };
+    req.onerror = function(){ cb && cb(null); };
+  }catch(e){ cb && cb(null); }
+}
+function saveOtaHtml(htmlText, ver, cb){
+  try{ localStorage.removeItem(OTA_HTML_KEY); }catch(e){}
+  openOtaDB(function(db){
+    if(db){
+      try{
+        var tx = db.transaction(OTA_STORE_NAME, 'readwrite');
+        tx.objectStore(OTA_STORE_NAME).put(htmlText, OTA_CACHE_KEY);
+        tx.oncomplete = function(){
+          try{ localStorage.setItem(OTA_VER_KEY, ver); }catch(e){}
+          cb && cb(true);
+        };
+        tx.onerror = function(){
+          try{ localStorage.setItem(OTA_HTML_KEY, htmlText); localStorage.setItem(OTA_VER_KEY, ver); cb && cb(true); }
+          catch(e2){ cb && cb(false); }
+        };
+        return;
+      }catch(e){}
     }
+    try{ localStorage.setItem(OTA_HTML_KEY, htmlText); localStorage.setItem(OTA_VER_KEY, ver); cb && cb(true); }
+    catch(e3){ cb && cb(false); }
+  });
+}
+function readOtaHtml(cb){
+  openOtaDB(function(db){
+    if(db){
+      try{
+        var tx = db.transaction(OTA_STORE_NAME, 'readonly');
+        var rq = tx.objectStore(OTA_STORE_NAME).get(OTA_CACHE_KEY);
+        rq.onsuccess = function(){
+          if(rq.result){ cb && cb(rq.result); return; }
+          var fb = ''; try{ fb = localStorage.getItem(OTA_HTML_KEY) || ''; }catch(e){}
+          cb && cb(fb || null);
+        };
+        rq.onerror = function(){
+          var fb2 = ''; try{ fb2 = localStorage.getItem(OTA_HTML_KEY) || ''; }catch(e){}
+          cb && cb(fb2 || null);
+        };
+        return;
+      }catch(e){}
+    }
+    var fb3 = ''; try{ fb3 = localStorage.getItem(OTA_HTML_KEY) || ''; }catch(e){}
+    cb && cb(fb3 || null);
+  });
+}
+function clearOtaHtml(cb){
+  try{ localStorage.removeItem(OTA_HTML_KEY); localStorage.removeItem(OTA_VER_KEY); }catch(e){}
+  openOtaDB(function(db){
+    if(!db){ cb && cb(); return; }
+    try{
+      var tx = db.transaction(OTA_STORE_NAME, 'readwrite');
+      tx.objectStore(OTA_STORE_NAME).delete(OTA_CACHE_KEY);
+      tx.oncomplete = function(){ cb && cb(); };
+      tx.onerror = function(){ cb && cb(); };
+    }catch(e){ cb && cb(); }
+  });
+}
+function applyBootHtml(htmlText){
+  window.__OTA_BOOTED__ = true;
+  window.__SA_OTA_BOOTED__ = true;
+  var flag = '<'+'script>window.__OTA_BOOTED__=true;window.__SA_OTA_BOOTED__=true;<'+'/script>';
+  var patched = htmlText.replace(/<head([^>]*)>/i, '<head$1>' + flag);
+  document.open();
+  document.write(patched);
+  document.close();
+}
+
+/* Fallback sync cleanup for stale localStorage OTA cache */
+try{
+  var _lsVer = localStorage.getItem(OTA_VER_KEY);
+  if(_lsVer && compareSemver(_lsVer, APP_VERSION) <= 0){
+    localStorage.removeItem(OTA_HTML_KEY);
+    localStorage.removeItem(OTA_VER_KEY);
   }
 }catch(e){}
 
@@ -917,6 +1092,7 @@ function defaultState(){
       exercises: [],
       links: {},
       videoSlots: {},
+      customSlides: {},
       announcements: []
     }
   };
@@ -943,6 +1119,7 @@ function loadState(){
     if(!Array.isArray(parsed.customContent.exercises)) parsed.customContent.exercises = [];
     if(!parsed.customContent.links || typeof parsed.customContent.links !== 'object') parsed.customContent.links = {};
     if(!parsed.customContent.videoSlots || typeof parsed.customContent.videoSlots !== 'object') parsed.customContent.videoSlots = {};
+    if(!parsed.customContent.customSlides || typeof parsed.customContent.customSlides !== 'object') parsed.customContent.customSlides = {};
     if(!Array.isArray(parsed.customContent.announcements)) parsed.customContent.announcements = [];
     if(!parsed.savedVideos || typeof parsed.savedVideos !== 'object') parsed.savedVideos = {};
     if(!Array.isArray(parsed.examHistory)) parsed.examHistory = [];
@@ -2596,7 +2773,7 @@ function buildLessonSlides(subjId, chIdx, lIdx){
   var trap = getTrapFor(subjId, chIdx, sec0);
   var lp = getLessonPractice(subjId, chIdx, lIdx, lsObj);
   var q0 = lp[0];
-  return [
+  var baseSlides = [
     { bg:'linear-gradient(135deg,#1D4ED8,#3B82F6)', kicker: sObj.name + ' • ' + chObj.title, title: lsObj.t, body: lsObj.intro || 'ارائه تصویری و گام‌به‌گام درسنامه سال نهم برای یادگیری سریع و ماندگار.' },
     { bg:'linear-gradient(135deg,#0F766E,#14B8A6)', kicker:'نقشه مفهومی درس', title:'در این درس چه یاد می‌گیریم؟', list:[ 'مفهوم اصلی و تعریف کتاب درسی', 'توضیح ساده و مثال‌های کاربردی', 'هشدارها و تله‌های پرتکرار امتحان', 'یک نمونه سوال کلیدی با پاسخ تشریحی' ] },
     { bg:'linear-gradient(135deg,#4338CA,#6366F1)', kicker:'تصویر کتاب درسی', title:'نمودار و تصویر آموزشی', svg: svgHtml, body:'به برچسب‌ها و ارتباط اجزای شکل بالا با دقت نگاه کن؛ بسیاری از سوالات امتحان مستقیماً از شکل کتاب طرح می‌شوند.' },
@@ -2605,6 +2782,12 @@ function buildLessonSlides(subjId, chIdx, lIdx){
     { bg:'linear-gradient(135deg,#B45309,#F59E0B)', kicker:'هشدار مهم امتحانی', title:'⚠️ تله امتحانی معلم', box: trap },
     { bg:'linear-gradient(135deg,#BE123C,#F43F5E)', kicker:'جمع‌بندی و نمونه سوال', title:'سوال کلیدی امتحان', box: q0 ? ('سوال: ' + q0.q + '\n\n✅ پاسخ صحیح: ' + q0.opts[q0.ans] + '\n📝 توضیح: ' + q0.sol) : 'تمام تمرین‌ها و آزمونک پایان درس را حل کن!' }
   ];
+  var cSlideKey = subjId + '_' + chIdx + '_' + lIdx;
+  var cs = state.customContent && state.customContent.customSlides && state.customContent.customSlides[cSlideKey];
+  if(cs && (cs.title || cs.body)){
+    baseSlides.push({ bg:'linear-gradient(135deg,#6D28D9,#8B5CF6)', kicker:'اسلاید تکمیلی معلم', title: cs.title || 'نکته اضافی ارائه', box: cs.body || '' });
+  }
+  return baseSlides;
 }
 function openLessonPptx(subjId, chIdx, lIdx){
   var slides = buildLessonSlides(subjId, chIdx, lIdx);
@@ -2700,23 +2883,139 @@ var APARAT_TEACHERS = {
 /* ---------- Audio Teaching & Offline English Pronunciation ---------- */
 var activeAudioEl = null;
 var activeAudioUrl = null;
+var activeTtsSeqId = 0;
 var keyTimer = null;
 function stopAllSpeech(){
+  activeTtsSeqId++;
   try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
-  if(activeAudioEl){ try{ activeAudioEl.pause(); activeAudioEl = null; }catch(e){} }
+  if(activeAudioEl){ try{ activeAudioEl.pause(); activeAudioEl.src = ''; activeAudioEl = null; }catch(e){} }
   var savedAud = $('savedAudEl');
   if(savedAud){ try{ savedAud.pause(); }catch(e){} }
   if(keyTimer){ clearInterval(keyTimer); keyTimer = null; }
 }
-function speakEn(text, rate){
+function splitTtsChunks(text, maxLen){
+  var limit = maxLen || 170;
+  var clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if(!clean) return [];
+  var sentences = clean.split(/([.!؟؛\n]+)/);
+  var chunks = [];
+  var buf = '';
+  function pushBuf(){
+    var t = buf.trim();
+    if(!t) return;
+    while(t.length > limit){
+      var cut = t.lastIndexOf(' ', limit);
+      if(cut < 40) cut = limit;
+      chunks.push(t.slice(0, cut).trim());
+      t = t.slice(cut).trim();
+    }
+    if(t) chunks.push(t);
+    buf = '';
+  }
+  for(var i=0;i<sentences.length;i++){
+    var part = sentences[i];
+    if(!part) continue;
+    if((buf + part).length <= limit){
+      buf += part;
+    } else {
+      pushBuf();
+      buf = part;
+      if(buf.length > limit) pushBuf();
+    }
+  }
+  pushBuf();
+  return chunks;
+}
+function playPersianTtsChunks(text, speed, onStatus, onDone, onError){
+  stopAllSpeech();
+  var mySeq = activeTtsSeqId;
+  var chunks = splitTtsChunks(text, 170);
+  if(!chunks.length){ onError && onError(); return; }
+  var idx = 0;
+  function playNext(){
+    if(mySeq !== activeTtsSeqId) return;
+    if(idx >= chunks.length){ onDone && onDone(); return; }
+    var q = encodeURIComponent(chunks[idx]);
+    var url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fa&q=' + q;
+    var a = new Audio();
+    a.preload = 'auto';
+    a.src = url;
+    a.playbackRate = speed || 1;
+    activeAudioEl = a;
+    onStatus && onStatus('در حال پخش صوتی فارسی (بخش '+faNum(idx+1)+' از '+faNum(chunks.length)+')...');
+    a.onended = function(){
+      if(mySeq !== activeTtsSeqId) return;
+      idx++;
+      playNext();
+    };
+    a.onerror = function(){
+      if(mySeq !== activeTtsSeqId) return;
+      var faV = findPersianVoice();
+      if(window.speechSynthesis && faV){
+        try{
+          var u = new SpeechSynthesisUtterance(chunks.slice(idx).join(' '));
+          u.voice = faV; u.lang = faV.lang || 'fa-IR'; u.rate = speed || 1;
+          u.onend = function(){ if(mySeq === activeTtsSeqId) onDone && onDone(); };
+          u.onerror = function(){ if(mySeq === activeTtsSeqId) onError && onError(); };
+          window.speechSynthesis.speak(u);
+          onStatus && onStatus('در حال پخش صوتی آفلاین دستگاه...');
+          return;
+        }catch(e){}
+      }
+      onError && onError();
+    };
+    var p = a.play();
+    if(p && typeof p.catch === 'function'){
+      p.catch(function(){
+        if(mySeq !== activeTtsSeqId) return;
+        a.onerror && a.onerror();
+      });
+    }
+  }
+  playNext();
+}
+function playAudioEnFallback(text, rate){
   try{
-    if(!window.speechSynthesis){ toast('پخش صوتی در این مرورگر پشتیبانی نمی‌شود.'); return; }
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(String(text || ''));
-    u.lang = 'en-US';
-    u.rate = rate || 0.95;
-    window.speechSynthesis.speak(u);
+    var q = encodeURIComponent(String(text || '').replace(/\s+/g, ' ').trim().slice(0, 175));
+    if(!q) return;
+    stopAllSpeech();
+    var a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q);
+    a.playbackRate = rate || 0.95;
+    activeAudioEl = a;
+    var p = a.play();
+    if(p && typeof p.catch === 'function'){
+      p.catch(function(){ toast('برای پخش تلفظ انگلیسی در این دستگاه، اتصال اینترنت لازم است.'); });
+    }
   }catch(e){ toast('خطا در پخش تلفظ انگلیسی.'); }
+}
+function speakEn(text, rate){
+  var txt = String(text || '').trim();
+  if(!txt) return;
+  try{
+    if(window.speechSynthesis){
+      var vs = [];
+      try{ vs = window.speechSynthesis.getVoices() || []; }catch(e){}
+      var hasEn = false;
+      for(var i=0;i<vs.length;i++){ if(/^en/i.test(vs[i].lang || '')){ hasEn = true; break; } }
+      if(hasEn || vs.length === 0){
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'en-US';
+        u.rate = rate || 0.95;
+        u.onerror = function(){ playAudioEnFallback(txt, rate); };
+        window.speechSynthesis.speak(u);
+        if(!hasEn){
+          setTimeout(function(){
+            try{
+              if(!window.speechSynthesis.speaking) playAudioEnFallback(txt, rate);
+            }catch(e2){}
+          }, 420);
+        }
+        return;
+      }
+    }
+  }catch(e){}
+  playAudioEnFallback(txt, rate);
 }
 window.speakEn = speakEn;
 
@@ -2804,9 +3103,8 @@ window.toggleDrawer = toggleDrawer;
 
 function renderDrawer(){
   var html = '<div class="drawer-sec-lbl">کتاب‌های درسی پایه نهم</div>';
-  CURRICULUM.forEach(function(s, si){
-    var isOpen = (activeParams.subj === s.id) || (currentView === 'home' && si === 0);
-    html += '<div class="acc-item'+(isOpen?' open':'')+'" data-acc="'+esc(s.id)+'">'
+  CURRICULUM.forEach(function(s){
+    html += '<div class="acc-item" data-acc="'+esc(s.id)+'">'
       + '<button class="acc-head" onclick="this.parentNode.classList.toggle(\'open\')">'
       + '<span>'+s.icon+' '+esc(s.name)+'</span><span class="arrow">▾</span></button>'
       + '<div class="acc-panel">';
@@ -2837,6 +3135,7 @@ function renderDrawer(){
   html += '<div class="drawer-sec-lbl">ابزارهای مطالعه و مرور</div>'
     + '<button class="drawer-link" onclick="go(\'home\')"><span class="dl-main">🏠 صفحه اصلی</span></button>'
     + '<button class="drawer-link" onclick="go(\'library\')"><span class="dl-main">📚 کتابخانه پایه نهم</span></button>'
+    + '<button class="drawer-link" onclick="go(\'pdf_hub\')"><span class="dl-main">📄 بخش کتاب‌ها و جزوه‌های PDF</span></button>'
     + '<button class="drawer-link" onclick="go(\'pptx_hub\')"><span class="dl-main">📊 ارائه‌های پاورپوینت درسی</span></button>'
     + '<button class="drawer-link" onclick="go(\'answerkeys\')"><span class="dl-main">🔑 کلید سوالات و پاسخ‌نامه</span></button>'
     + '<button class="drawer-link" onclick="go(\'mistakes\')"><span class="dl-main">🔁 بانک اشتباهات من (تکرار تمرین)</span>'+(wc?'<span class="badge-count num">'+faNum(wc)+'</span>':'')+'</button>'
@@ -2846,18 +3145,42 @@ function renderDrawer(){
     + '<button class="drawer-link" onclick="go(\'games\')"><span class="dl-main">🎮 بازی‌های آموزشی</span></button>'
     + '<button class="drawer-link" onclick="go(\'pomodoro\')"><span class="dl-main">⏱️ تایمر مطالعه پومودورو</span></button>'
     + '<button class="drawer-link" onclick="go(\'counseling\')"><span class="dl-main">🧭 مشاوره انتخاب رشته نهم</span></button>'
-    + '<button class="drawer-link" onclick="go(\'settings\')"><span class="dl-main">⚙️ تنظیمات</span></button>';
+    + '<button class="drawer-link" onclick="go(\'settings\')"><span class="dl-main">⚙️ تنظیمات</span></button>'
+    + '<button class="drawer-exit-btn" onclick="safeExitApp()">🚪 خروج و ذخیره پیشرفت</button>';
 
   $('drawerBody').innerHTML = html;
 }
 
+function safeExitApp(){
+  stopTimers();
+  toggleDrawer(false);
+  saveState();
+  try{
+    if(photoDB){
+      var tx = photoDB.transaction('photos', 'readwrite');
+      tx.objectStore('photos').put(JSON.stringify({ savedAt: Date.now(), state: state }), '__progress_backup__');
+    }
+  }catch(e){}
+  toast('پیشرفت شما با موفقیت ذخیره شد ✅');
+  setTimeout(function(){
+    try{ window.close(); }catch(e){}
+    currentView = 'exited';
+    $('scratchFab').classList.add('hidden');
+    $('appMain').innerHTML = '<div class="card" style="text-align:center;padding:28px 18px;margin-top:24px">'
+      + '<div style="font-size:44px;margin-bottom:8px">✅</div>'
+      + '<h2 style="margin:0 0 8px;font-size:19px;font-weight:900">پیشرفت شما با موفقیت ذخیره شد</h2>'
+      + '<p class="small muted">تمام درس‌های مطالعه‌شده، تمرین‌ها، سکه‌ها و یادداشت‌های شما در حافظه آفلاین ثبت شد. اکنون می‌توانید برنامه را با خیال راحت ببندید.</p>'
+      + '<button class="btn btn-primary" style="margin-top:14px" onclick="go(\'home\')">بازگشت به برنامه</button></div>';
+  }, 350);
+}
+window.safeExitApp = safeExitApp;
+
 function stopTimers(){
   if(examTimer){ clearInterval(examTimer); examTimer = null; }
-  if(activeRec){ try{ activeRec.stop(); }catch(e){} activeRec = null; }
   stopAllSpeech();
 }
 
-function go(view, params){
+function go(view, params, skipHist){
   var prevView = currentView;
   stopTimers();
   toggleDrawer(false);
@@ -2866,6 +3189,9 @@ function go(view, params){
   if(prevView === 'practice' || prevView === 'exam_run' || prevView === 'answerkeys' || prevView === 'lesson' || prevView === 'summary'){
     markCompletedSetsExited();
   }
+  if(!skipHist && view !== 'home'){
+    try{ if(window.history && window.history.pushState) window.history.pushState({ view: view }, ''); }catch(e){}
+  }
   var showFab = (view === 'lesson' || view === 'practice' || view === 'exams' || view === 'mistakes' || view === 'exam_run' || view === 'answerkeys' || view === 'summary');
   $('scratchFab').classList.toggle('hidden', !showFab);
   window.scrollTo(0, 0);
@@ -2873,6 +3199,7 @@ function go(view, params){
   else if(view === 'lesson') renderLesson();
   else if(view === 'practice') renderPractice();
   else if(view === 'library') renderLibrary();
+  else if(view === 'pdf_hub') renderPdfHub();
   else if(view === 'summary') renderChapterSummary();
   else if(view === 'pptx_hub') renderPptxHub();
   else if(view === 'answerkeys') renderAnswerKeys();
@@ -2987,7 +3314,7 @@ function renderLesson(){
   pages.push({ kind:'wrap', label:'یادداشت و جمع‌بندی' });
 
   var pg = Math.max(0, Math.min(pages.length - 1, activeParams.page || 0));
-  var pqIdx = 0, qzIdx = 0, qzAns = {};
+  var pqIdx = 0, qzIdx = 0, qzAns = {}, vidIdx = 0;
 
   function drawPage(){
     activeParams.page = pg;
@@ -3006,7 +3333,7 @@ function renderLesson(){
       + '<span class="pill-tag num">صفحه '+faNum(pg+1)+' از '+faNum(pages.length)+'</span></div>'
       + '<div class="btn-row" style="margin-top:8px">'
       + '<button class="btn btn-indigo btn-sm" id="openPptxBtn">📊 پاورپوینت درس</button>'
-      + '<button class="btn btn-outline btn-sm" id="openPdfBtn">📄 PDF درس</button>'
+      + '<button class="btn btn-outline btn-sm" id="openPdfBtn">رفتن به بخش PDF این درس ↗</button>'
       + '<button class="btn btn-soft btn-sm" id="bmBtn">'+(isBook?'★ نشان‌شده':'☆ نشان کردن')+'</button>'
       + '<button class="btn '+(isDone?'btn-green':'btn-soft')+' btn-sm" id="completeLessonBtn">'+(isDone?'✓ تکمیل شده':'تکمیل (+۱۵ سکه)')+'</button>'
       + '</div></div>';
@@ -3015,19 +3342,17 @@ function renderLesson(){
     if(p.kind === 'overview'){
       body = '<div class="card page-card">'
         + (svgMarkup ? '<div class="svg-wrap">'+svgMarkup+(svgCap?'<div class="svg-caption">'+esc(svgCap)+'</div>':'')+'</div>' : '')
-        + '<div style="text-align:center;margin:8px 0">'
-        + '<label class="btn btn-soft btn-sm" style="cursor:pointer;font-size:12px">📷 افزودن عکس دلخواه از کتاب درسی (گالری)<input type="file" accept="image/*" id="bookPhotoInput" class="hidden"></label>'
-        + '</div><div id="bookPhotoBox" style="text-align:center"></div>'
         + '<div class="tutor-box" style="margin-top:10px"><strong>🗣️ معلم خصوصی تو:</strong> '+esc(lsObj.intro || 'سلام! بیا این درس رو قدم‌به‌قدم و خیلی ساده با هم یاد بگیریم.')+'</div>'
         + '<div class="audio-bar">'
         + '<button class="btn btn-indigo btn-sm" id="audPlayBtn">گوش دادن به تدریس صوتی درس 🎧</button>'
         + '<button class="btn btn-soft btn-sm hidden" id="audStopBtn">⏹ توقف</button>'
         + '<select id="audSpeedSel" class="input" style="width:auto;padding:5px 8px;font-size:12.5px">'
         + '<option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select>'
-        + '<label class="btn btn-outline btn-sm" style="cursor:pointer">📎 صوت آفلاین<input type="file" accept="audio/*" id="audUploadInput" class="hidden"></label>'
-        + '<button class="btn btn-soft btn-sm" id="audRecBtn">🎙 ضبط صدا</button>'
+        + '<label class="btn btn-outline btn-sm" style="cursor:pointer">📎 صوت آفلاین (MP3/OGG)<input type="file" accept="audio/*" id="audUploadInput" class="hidden"></label>'
         + '<span class="aud-status" id="audStatus">آماده پخش صوتی</span>'
         + '<div id="audSavedSlot" style="width:100%"></div></div>'
+        + '<details class="transcript-box"><summary>📜 متن گفتگوی صوتی معلم <span>▾</span></summary>'
+        + '<div class="transcript-body">'+esc(fullReadText).replace(/\n/g,'<br>')+'</div></details>'
         + '</div>';
     } else if(p.kind === 'section'){
       var sec = p.sec;
@@ -3089,25 +3414,32 @@ function renderLesson(){
         + '<div id="qzResultSlot" style="margin-top:10px"></div></div>';
     } else if(p.kind === 'videos'){
       var slots = (state.customContent.videoSlots && state.customContent.videoSlots[lkey]) || [];
-      var slotCards = '';
-      var hasAnySlot = false;
-      for(var si=0; si<6; si++){
-        var sItem = slots[si];
-        var vUrl = sItem ? safeUrl(sItem.url) : '';
-        var svKey = lkey + '_slot_' + si;
-        var isSv = !!(state.savedVideos && state.savedVideos[svKey]);
-        if(sItem && (sItem.title || vUrl || sItem.hasFile)){
-          hasAnySlot = true;
-          slotCards += '<div class="vslot-card"><div class="row-between">'
-            + '<strong>🎬 '+esc(sItem.title || ('ویدیوی آموزشی '+faNum(si+1)))+'</strong>'
-            + '<button class="btn btn-soft btn-sm sv-bm-btn" data-svk="'+svKey+'">'+(isSv?'⭐ ذخیره‌شده':'☆ ذخیره برای بعد')+'</button></div>'
-            + '<div id="vslotMedia_'+si+'" style="margin-top:6px">'
-            + (vUrl ? '<a class="btn btn-primary btn-sm" href="'+esc(vUrl)+'" target="_blank" rel="noopener noreferrer">مشاهده ویدیو</a>' : '')
-            + '</div></div>';
-        }
+      var sItem = slots[vidIdx] || null;
+      var vUrl = sItem ? safeUrl(sItem.url) : '';
+      var svKey = lkey + '_slot_' + vidIdx;
+      var isSv = !!(state.savedVideos && state.savedVideos[svKey]);
+      var vDots = '';
+      for(var vd=0; vd<6; vd++){
+        var hasV = slots[vd] && (slots[vd].title || safeUrl(slots[vd].url) || slots[vd].hasFile);
+        vDots += '<button class="pager-dot'+(vd===vidIdx?' active':'')+'" data-vi="'+vd+'" style="'+(hasV && vd!==vidIdx?'background:var(--green)':'')+'"></button>';
       }
-      body = '<div class="card page-card"><h3 class="card-title">🎬 ویدیوهای آموزشی پایه نهم</h3>'
-        + (hasAnySlot ? slotCards : '<div class="tiny muted" style="margin-bottom:10px">هنوز ویدیوی اختصاصی در ۶ جایگاه این درس بارگذاری نشده است.</div>')
+      var hasThis = sItem && (sItem.title || vUrl || sItem.hasFile);
+      body = '<div class="card page-card">'
+        + '<div class="row-between" style="margin-bottom:8px"><h3 class="card-title" style="margin:0">🎬 ویدیوهای آموزشی پایه نهم</h3>'
+        + '<span class="pill-tag num">ویدیو '+faNum(vidIdx+1)+' از ۶</span></div>'
+        + '<div id="vidSlotSwipe" class="vslot-card">'
+        + '<div class="row-between">'
+        + '<strong>'+(hasThis ? ('🎬 '+esc(sItem.title || ('ویدیوی آموزشی '+faNum(vidIdx+1)))) : ('جایگاه ویدیو '+faNum(vidIdx+1)+' (خالی)'))+'</strong>'
+        + (hasThis ? '<button class="btn btn-soft btn-sm sv-bm-btn" data-svk="'+svKey+'">'+(isSv?'⭐ ذخیره‌شده':'☆ ذخیره برای بعد')+'</button>' : '')
+        + '</div>'
+        + '<div id="vslotMedia_'+vidIdx+'" style="margin-top:8px">'
+        + (vUrl ? '<a class="btn btn-primary btn-sm" href="'+esc(vUrl)+'" target="_blank" rel="noopener noreferrer">مشاهده ویدیو</a>' : (!hasThis ? '<div class="tiny muted">هنوز ویدیویی در جایگاه '+faNum(vidIdx+1)+' این درس بارگذاری نشده است.</div>' : ''))
+        + '</div></div>'
+        + '<div class="pager-bar" style="margin:8px 0">'
+        + '<button class="btn btn-soft btn-sm" id="vsPrevBtn" '+(vidIdx===0?'disabled':'')+'>▶ قبلی</button>'
+        + '<span class="pager-ind num">اسلات '+faNum(vidIdx+1)+' / ۶</span>'
+        + '<button class="btn btn-primary btn-sm" id="vsNextBtn" '+(vidIdx===5?'disabled':'')+'>بعدی ◀</button>'
+        + '</div><div class="pager-dots">'+vDots+'</div>'
         + '<div id="legacyOfflineVidSlot"></div>'
         + '<div class="btn-row" style="margin-top:8px">'
         + '<button class="btn btn-coral btn-sm" id="openAparatBtn">▶ دبیران برتر آپارات (پایه نهم)</button>'
@@ -3144,7 +3476,7 @@ function renderLesson(){
       function(){ if(pg < pages.length-1){ stopAllSpeech(); pg++; drawPage(); window.scrollTo(0,0); } }
     );
     $('openPptxBtn').onclick = function(){ openLessonPptx(sObj.id, ci, li); };
-    $('openPdfBtn').onclick = function(){ openPdfViewer('pdf_' + lkey, lsObj.t); };
+    $('openPdfBtn').onclick = function(){ go('pdf_hub', { subj: sObj.id, ch: ci, l: li, pdfKey: 'pdf_' + lkey, title: lsObj.t }); };
     $('bmBtn').onclick = function(){
       if(state.bookmarks[lkey]) delete state.bookmarks[lkey];
       else state.bookmarks[lkey] = {subj:sObj.id, ch:ci, t:lsObj.t};
@@ -3159,36 +3491,6 @@ function renderLesson(){
     };
 
     if(p.kind === 'overview'){
-      function showPhoto(dataUrl){
-        var box = $('bookPhotoBox'); if(!box) return;
-        if(!dataUrl){ box.innerHTML = ''; return; }
-        box.innerHTML = '<img class="photo-preview" style="margin:6px auto 0" src="'+dataUrl+'" alt="عکس کتاب" id="savedBookImg">'
-          + '<div><button class="btn btn-soft btn-sm" id="delPhotoBtn" style="margin-top:4px">حذف عکس گالری</button></div>';
-        $('savedBookImg').onclick = function(){ $('photoModalImg').src = dataUrl; openModal('photoModal'); };
-        $('delPhotoBtn').onclick = function(){ deleteLessonPhoto(lkey, function(){ showPhoto(null); toast('عکس حذف شد.'); }); };
-      }
-      getLessonPhoto(lkey, showPhoto);
-      $('bookPhotoInput').onchange = function(e){
-        var file = e.target.files && e.target.files[0]; if(!file) return;
-        var reader = new FileReader();
-        reader.onload = function(ev){
-          var img = new Image();
-          img.onload = function(){
-            var c = document.createElement('canvas');
-            var sc = img.width > 900 ? (900 / img.width) : 1;
-            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            var comp = c.toDataURL('image/jpeg', 0.72);
-            saveLessonPhoto(lkey, comp, function(ok){
-              if(ok){ showPhoto(comp); toast('عکس صفحه کتاب آفلاین ذخیره شد ✓'); }
-              else toast('فضای ذخیره‌سازی گوشی پر است.');
-            });
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      };
-
       function loadSavedAudio(){
         getMedia('audios', lkey, function(blob){
           var slot = $('audSavedSlot'); if(!slot) return;
@@ -3213,63 +3515,31 @@ function renderLesson(){
           else toast('فضای IndexedDB در دسترس نیست.');
         });
       };
-      $('audRecBtn').onclick = function(){
-        if(activeRec){ try{ activeRec.stop(); }catch(e){} return; }
-        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
-          toast('ضبط صوت در این مرورگر پشتیبانی نمی‌شود؛ از دکمه «صوت آفلاین» فایل اضافه کنید.');
-          return;
-        }
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
-          var chunks = [];
-          var mr = new MediaRecorder(stream);
-          activeRec = mr;
-          $('audRecBtn').innerHTML = '<span class="rec-dot"></span>توقف ضبط';
-          $('audStatus').textContent = 'در حال ضبط صدای درس...';
-          mr.ondataavailable = function(ev){ if(ev.data && ev.data.size > 0) chunks.push(ev.data); };
-          mr.onstop = function(){
-            activeRec = null;
-            stream.getTracks().forEach(function(tr){ tr.stop(); });
-            if($('audRecBtn')) $('audRecBtn').textContent = '🎙 ضبط صدا';
-            var blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
-            saveMedia('audios', lkey, blob, function(ok){
-              if(ok){ loadSavedAudio(); toast('صدای ضبط‌شده ذخیره شد ✓'); }
-              if($('audStatus')) $('audStatus').textContent = ok ? 'ذخیره شد ✓' : 'خطا در ذخیره';
-            });
-          };
-          mr.start();
-        }).catch(function(){ toast('مجوز میکروفون داده نشد.'); });
-      };
       $('audPlayBtn').onclick = function(){
         var savedAud = $('savedAudEl');
         var speed = parseFloat($('audSpeedSel').value) || 1;
         if(savedAud){
-          savedAud.playbackRate = speed; savedAud.play();
+          savedAud.playbackRate = speed;
+          var sp = savedAud.play();
+          if(sp && typeof sp.catch === 'function') sp.catch(function(){});
           $('audStopBtn').classList.remove('hidden');
-          $('audStatus').textContent = 'در حال پخش فایل صوتی آفلاین'; return;
+          $('audStatus').textContent = 'در حال پخش فایل صوتی آفلاین';
+          return;
         }
-        var faVoice = findPersianVoice();
-        if(window.speechSynthesis && faVoice){
-          window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(fullReadText.slice(0, 900));
-          u.voice = faVoice; u.lang = faVoice.lang || 'fa-IR'; u.rate = speed;
-          u.onend = function(){ if($('audStatus')) $('audStatus').textContent = 'پخش تمام شد'; if($('audStopBtn')) $('audStopBtn').classList.add('hidden'); };
-          window.speechSynthesis.speak(u);
-          $('audStopBtn').classList.remove('hidden');
-          $('audStatus').textContent = 'در حال تدریس صوتی آفلاین...';
-        } else {
-          var shortQ = encodeURIComponent(fullReadText.replace(/\s+/g,' ').slice(0, 180));
-          var ttsUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=fa&client=tw-ob&q=' + shortQ;
-          stopAllSpeech();
-          activeAudioEl = new Audio(ttsUrl);
-          activeAudioEl.playbackRate = speed;
-          $('audStatus').textContent = 'در حال پخش آنلاین (گوگل TTS)...';
-          $('audStopBtn').classList.remove('hidden');
-          activeAudioEl.play().catch(function(){
-            if($('audStatus')) $('audStatus').textContent = 'برای پخش کاملاً آفلاین، یک فایل صوتی بارگذاری یا ضبط کنید.';
+        $('audStopBtn').classList.remove('hidden');
+        playPersianTtsChunks(
+          fullReadText,
+          speed,
+          function(msg){ if($('audStatus')) $('audStatus').textContent = msg; },
+          function(){
+            if($('audStatus')) $('audStatus').textContent = 'پخش تمام شد ✓';
             if($('audStopBtn')) $('audStopBtn').classList.add('hidden');
-          });
-          activeAudioEl.onended = function(){ if($('audStatus')) $('audStatus').textContent = 'پخش تمام شد'; if($('audStopBtn')) $('audStopBtn').classList.add('hidden'); };
-        }
+          },
+          function(){
+            if($('audStatus')) $('audStatus').textContent = 'برای پخش آفلاین، یک فایل MP3/OGG بارگذاری کنید یا به اینترنت متصل شوید.';
+            if($('audStopBtn')) $('audStopBtn').classList.add('hidden');
+          }
+        );
       };
       $('audStopBtn').onclick = function(){ stopAllSpeech(); $('audStopBtn').classList.add('hidden'); $('audStatus').textContent = 'متوقف شد'; };
       $('audSpeedSel').onchange = function(){
@@ -3354,17 +3624,19 @@ function renderLesson(){
         $('qzResultSlot').innerHTML = resHtml;
       };
     } else if(p.kind === 'videos'){
-      for(var si=0; si<6; si++){
-        (function(slotIdx){
-          var holder = $('vslotMedia_' + slotIdx);
-          if(!holder) return;
-          getMedia('videos', lkey + '_slot_' + slotIdx, function(blob){
-            if(!blob) return;
-            var vu = URL.createObjectURL(blob);
-            holder.innerHTML += '<video controls style="width:100%;border-radius:10px;max-height:260px;background:#000;margin-top:6px" src="'+vu+'"></video>';
-          });
-        })(si);
-      }
+      $('vsPrevBtn').onclick = function(){ if(vidIdx>0){ vidIdx--; drawPage(); } };
+      $('vsNextBtn').onclick = function(){ if(vidIdx<5){ vidIdx++; drawPage(); } };
+      Array.prototype.forEach.call(document.querySelectorAll('#lessonSwipeWrap .pager-dot[data-vi]'), function(d){
+        d.onclick = function(){ vidIdx = Number(d.getAttribute('data-vi')); drawPage(); };
+      });
+      bindSwipe($('vidSlotSwipe'), function(){ if(vidIdx>0){ vidIdx--; drawPage(); } }, function(){ if(vidIdx<5){ vidIdx++; drawPage(); } });
+      getMedia('videos', lkey + '_slot_' + vidIdx, function(blob){
+        var holder = $('vslotMedia_' + vidIdx);
+        if(!holder || !blob) return;
+        var vu = URL.createObjectURL(blob);
+        holder.innerHTML += '<div class="status-ok" style="margin-top:6px">✅ بارگذاری‌شده (آفلاین)</div>'
+          + '<video controls style="width:100%;border-radius:10px;max-height:260px;background:#000;margin-top:6px" src="'+vu+'"></video>';
+      });
       getMedia('videos', lkey, function(blob){
         var lsSlot = $('legacyOfflineVidSlot'); if(!lsSlot || !blob) return;
         if(localVideoUrl) URL.revokeObjectURL(localVideoUrl);
@@ -3421,13 +3693,75 @@ function renderLibrary(){
       + '<div class="tiny muted">'+faNum(s.chapters.length)+' فصل • '+faNum(totalL)+' درس مستقل</div></div></div>'
       + '<div class="btn-row">'
       + '<button class="btn btn-primary btn-sm" onclick="go(\'lesson\',{subj:\''+s.id+'\',ch:0,l:0})">باز کردن کتاب</button>'
-      + '<button class="btn btn-soft btn-sm" onclick="openPdfViewer(\'book_'+s.id+'\',\''+esc(s.name)+'\')">📄 PDF کتاب</button>'
+      + '<button class="btn btn-soft btn-sm" onclick="go(\'pdf_hub\',{subj:\''+s.id+'\',pdfKey:\'book_'+s.id+'\',title:\''+esc(s.name)+'\'})">📄 بخش PDF</button>'
       + '<button class="btn btn-outline btn-sm" onclick="go(\'summary\',{subj:\''+s.id+'\',ch:0})">📌 جمع‌بندی</button>'
       + '</div></div>';
   }).join('');
   $('appMain').innerHTML = '<h2 style="margin:0 0 10px;font-size:19px;font-weight:900">📚 کتابخانه پایه نهم</h2>'
     + '<p class="small muted" style="margin-bottom:12px">همه ۱۰ کتاب درسی رسمی پایه نهم به ترتیب، همراه با درسنامه مستقل و قابلیت پیوست و مطالعه فایل PDF کاملاً آفلاین.</p>'
     + '<div class="lib-grid">'+cards+'</div>';
+}
+
+/* ---------- Dedicated Offline PDF Hub (IndexedDB) ---------- */
+function renderPdfHub(){
+  var selSubj = activeParams.subj || 'math';
+  var selPdfKey = activeParams.pdfKey || '';
+  var selTitle = activeParams.title || '';
+
+  var sOpts = CURRICULUM.map(function(s){
+    return '<option value="'+s.id+'"'+(s.id===selSubj?' selected':'')+'>'+s.icon+' '+esc(s.name)+'</option>';
+  }).join('');
+
+  $('appMain').innerHTML = '<div class="row-between" style="margin-bottom:10px">'
+    + '<h2 style="margin:0;font-size:18.5px;font-weight:900">📄 بخش کتاب‌ها و جزوه‌های PDF</h2>'
+    + '<button class="btn btn-soft btn-sm" onclick="go(\'home\')">← خانه</button></div>'
+    + '<p class="small muted" style="margin:0 0 10px">همه فایل‌های PDF کتاب‌های درسی و جزوه‌ها به صورت کاملاً آفلاین در حافظه برنامه (IndexedDB) نگهداری می‌شوند.</p>'
+    + '<div class="card"><div class="field" style="margin-bottom:6px"><label>انتخاب کتاب درسی</label>'
+    + '<select class="input" id="pdfHubSubj">'+sOpts+'</select></div>'
+    + '<div id="pdfHubActiveCard"></div>'
+    + '<div id="pdfHubList" style="margin-top:10px"></div></div>';
+
+  function drawList(){
+    var sId = $('pdfHubSubj').value;
+    var sObj = getSubject(sId);
+    var items = [{ key: 'book_' + sId, title: 'کتاب کامل ' + sObj.name, kind: 'کتاب درسی' }];
+    sObj.chapters.forEach(function(ch, ci){
+      ch.lessons.forEach(function(ls, li){
+        items.push({ key: 'pdf_' + sId + '_' + ci + '_' + li, title: ls.t, kind: ch.title, ci: ci, li: li });
+      });
+    });
+
+    var listHtml = items.map(function(it, idx){
+      return '<div class="pdf-hub-item" id="phi_'+idx+'">'
+        + '<div style="min-width:0;flex:1"><strong class="small">'+esc(it.title)+'</strong>'
+        + '<div class="tiny muted">'+esc(it.kind)+' • <span id="phs_'+idx+'">در حال بررسی...</span></div></div>'
+        + '<div class="btn-row">'
+        + '<button class="btn btn-primary btn-sm" onclick="openPdfViewer(\''+it.key+'\',\''+esc(it.title)+'\')">مشاهده / افزودن</button>'
+        + (it.ci !== undefined ? '<button class="btn btn-soft btn-sm" onclick="go(\'lesson\',{subj:\''+sId+'\',ch:'+it.ci+',l:'+it.li+'})">درس ↗</button>' : '')
+        + '</div></div>';
+    }).join('');
+    $('pdfHubList').innerHTML = listHtml;
+
+    items.forEach(function(it, idx){
+      getMedia('pdfs', it.key, function(blob){
+        var el = $('phs_' + idx);
+        if(!el) return;
+        el.innerHTML = blob ? '<span class="status-ok">✅ بارگذاری‌شده (آفلاین)</span>' : 'هنوز فایلی اضافه نشده';
+      });
+    });
+
+    if(selPdfKey && sId === selSubj){
+      $('pdfHubActiveCard').innerHTML = '<div class="rule-box" style="margin:8px 0">'
+        + '<strong>انتخاب فعلی از درس:</strong> '+esc(selTitle || selPdfKey)
+        + '<div class="btn-row" style="margin-top:8px">'
+        + '<button class="btn btn-indigo btn-sm" onclick="openPdfViewer(\''+selPdfKey+'\',\''+esc(selTitle || 'جزوه درس')+'\')">📄 باز کردن / پیوست PDF همین درس</button>'
+        + '</div></div>';
+    } else {
+      $('pdfHubActiveCard').innerHTML = '';
+    }
+  }
+  $('pdfHubSubj').onchange = function(){ selPdfKey = ''; drawList(); };
+  drawList();
 }
 
 /* ---------- Chapter-End Golden Summary Deck & Synthesis Exam ---------- */
@@ -4183,23 +4517,16 @@ function renderSettings(){
   var oc = state.otaConfig || DEFAULT_OTA_CONFIG;
   var cachedVer = '';
   try{ cachedVer = localStorage.getItem(OTA_VER_KEY) || ''; }catch(e){}
-  var hasCachedHtml = false;
-  try{ hasCachedHtml = !!localStorage.getItem(OTA_HTML_KEY); }catch(e){}
   var effectiveVer = (cachedVer && compareSemver(cachedVer, APP_VERSION) > 0) ? cachedVer : APP_VERSION;
   var hasNewVer = compareSemver(oc.latestVersion || effectiveVer, effectiveVer) > 0;
-  var dlUrl = safeUrl(oc.githubUrl || DEFAULT_OTA_CONFIG.githubUrl);
-  var pagesUrl = safeUrl(oc.pagesUrl || DEFAULT_OTA_CONFIG.pagesUrl);
 
-  $('appMain').innerHTML = '<h2 style="margin:0 0 12px;font-size:19px;font-weight:900">⚙️ تنظیمات و بروزرسانی</h2>'
+  $('appMain').innerHTML = '<h2 style="margin:0 0 12px;font-size:19px;font-weight:900">⚙️ تنظیمات</h2>'
     + '<div class="card" id="otaCard" style="border:2px solid var(--blue-soft)">'
-    + '<h3 class="card-title">🔄 به‌روزرسانی خودکار برنامه و محتوا</h3>'
-    + '<div class="small muted" style="margin-bottom:10px">نسخه فعلی نصب‌شده: <strong class="num">نسخه '+faNum(effectiveVer)+'</strong>'+(hasCachedHtml?' <span class="pill-tag">به‌روزشده آفلاین</span>':'')+'</div>'
+    + '<h3 class="card-title">🔄 به‌روزرسانی برنامه</h3>'
+    + '<div class="small muted" style="margin-bottom:10px">نسخه فعلی نصب‌شده: <strong class="num">نسخه '+faNum(effectiveVer)+'</strong> <span id="otaPersistBadge"></span></div>'
     + (hasNewVer ? '<div class="announce-bar">🎉 نسخه جدید <strong>'+esc(oc.latestVersion)+'</strong> آماده دریافت است!'+(oc.changelog?'<br><span class="small">'+esc(oc.changelog)+'</span>':'')+'</div>' : '')
     + '<div class="btn-row">'
-    + '<button class="btn btn-primary btn-sm" id="checkOtaBtn">بررسی و به‌روزرسانی خودکار برنامه</button>'
-    + (dlUrl ? '<a class="btn btn-green btn-sm" href="'+esc(dlUrl)+'" target="_blank" rel="noopener noreferrer">دانلود مستقیم نسخه جدید</a>' : '')
-    + (pagesUrl ? '<a class="btn btn-soft btn-sm" href="'+esc(pagesUrl)+'" target="_blank" rel="noopener noreferrer">نسخه آنلاین</a>' : '')
-    + (hasCachedHtml ? '<button class="btn btn-soft btn-sm" id="clearOtaCacheBtn">بازگشت به نسخه پایه</button>' : '')
+    + '<button class="btn btn-primary btn-block" id="checkOtaBtn">🔄 بررسی و به‌روزرسانی برنامه (نسخه '+faNum(effectiveVer)+')</button>'
     + '</div><div id="otaStatus" class="small muted" style="margin-top:8px;white-space:pre-line"></div></div>'
     + '<div class="card">'
     + '<div class="field"><label>نام شما (برای نمایش پیام خوش‌آمدگویی)</label>'
@@ -4227,6 +4554,13 @@ function renderSettings(){
     + '<div class="card"><h3 class="card-title" style="color:var(--coral)">شروع دوباره</h3>'
     + '<button class="btn btn-coral btn-sm" id="resetBtn">پاک کردن پیشرفت و شروع از صفر</button></div>';
 
+  readOtaHtml(function(cachedHtml){
+    var b = $('otaPersistBadge');
+    if(b && cachedHtml && cachedVer && compareSemver(cachedVer, APP_VERSION) > 0){
+      b.innerHTML = '<span class="pill-tag">ذخیره‌شده دائمی آفلاین ✓</span>';
+    }
+  });
+
   $('saveNameBtn').onclick = function(){
     var v = $('setName').value.trim();
     if(v){ state.studentName = v; saveState(); toast('نام ذخیره شد ✓'); }
@@ -4237,21 +4571,13 @@ function renderSettings(){
   $('fsMdBtn').onclick = function(){ state.fontSize = 'md'; saveState(); renderSettings(); };
   $('fsLgBtn').onclick = function(){ state.fontSize = 'lg'; saveState(); renderSettings(); };
 
-  if($('clearOtaCacheBtn')){
-    $('clearOtaCacheBtn').onclick = function(){
-      try{ localStorage.removeItem(OTA_HTML_KEY); localStorage.removeItem(OTA_VER_KEY); }catch(e){}
-      toast('نسخه کش‌شده پاک شد. برنامه به نسخه پایه برمی‌گردد.');
-      setTimeout(function(){ try{ location.reload(); }catch(e){ renderSettings(); } }, 700);
-    };
-  }
-
   $('checkOtaBtn').onclick = function(){
     var manifestUrl = safeUrl((state.otaConfig && state.otaConfig.manifestUrl) || DEFAULT_OTA_CONFIG.manifestUrl);
     var defaultHtmlUrl = safeUrl((state.otaConfig && state.otaConfig.githubUrl) || DEFAULT_OTA_CONFIG.githubUrl);
     var binUrl = safeUrl((state.otaConfig && state.otaConfig.jsonBinUrl) || DEFAULT_OTA_CONFIG.jsonBinUrl);
     var mk = (state.otaConfig && state.otaConfig.masterKey) || DEFAULT_OTA_CONFIG.masterKey;
     var status = $('otaStatus');
-    var offlineMsg = 'اتصال به سرور برقرار نشد. اگر آفلاین هستید یا مرورگر محلی اندروید دسترسی اینترنت را محدود کرده، می‌توانید با اتصال اینترنت دوباره تلاش کنید یا از دکمه «دانلود مستقیم نسخه جدید» استفاده کنید. تمام پیشرفت و سکه‌های شما کاملاً محفوظ است.';
+    var offlineMsg = 'اتصال به سرور برقرار نشد. اگر آفلاین هستید، هنگام اتصال به اینترنت دوباره دکمه «بررسی و به‌روزرسانی برنامه» را لمس کنید. تمام پیشرفت و سکه‌های شما کاملاً محفوظ است.';
 
     function trySelfUpdateHtml(htmlUrl, targetVer, info){
       if(!htmlUrl){ finishWithoutReload(info); return; }
@@ -4263,28 +4589,19 @@ function renderSettings(){
         }).then(function(htmlText){
           if(htmlText && htmlText.indexOf('<!DOCTYPE html>') !== -1 && htmlText.indexOf('</html>') !== -1 && htmlText.indexOf(STORAGE_KEY) !== -1){
             var saveVer = targetVer || info.version || APP_VERSION;
-            var cachedOk = false;
-            try{
-              localStorage.setItem(OTA_HTML_KEY, htmlText);
-              localStorage.setItem(OTA_VER_KEY, saveVer);
-              cachedOk = true;
-            }catch(qe){ cachedOk = false; }
-            if(cachedOk){
-              var msg = 'برنامه با موفقیت به آخرین نسخه ارتقا یافت!' + (info.notes ? ' — ' + info.notes : '') + (info.announcement ? ' (' + info.announcement + ')' : '');
-              status.textContent = msg;
-              toast('برنامه با موفقیت به آخرین نسخه ارتقا یافت! 🎉');
-              setTimeout(function(){
-                try{
-                  window.__SA_OTA_BOOTED__ = true;
-                  var _boot = htmlText.replace('<'+'script>', '<'+'script>window.__SA_OTA_BOOTED__=true;');
-                  document.open();
-                  document.write(_boot);
-                  document.close();
-                }catch(re){ try{ location.reload(); }catch(e2){} }
-              }, 1100);
-              return;
-            }
-            status.textContent = 'نسخه جدید دریافت شد اما حافظه مرورگر کافی نبود. لطفاً از دکمه «دانلود مستقیم نسخه جدید» استفاده کنید.';
+            saveOtaHtml(htmlText, saveVer, function(savedOk){
+              if(savedOk){
+                saveState();
+                var msg = 'برنامه با موفقیت به نسخه '+faNum(saveVer)+' ارتقا یافت و برای همیشه در حافظه آفلاین ذخیره شد!' + (info.notes ? ' — ' + info.notes : '');
+                status.textContent = msg;
+                toast('برنامه به نسخه '+faNum(saveVer)+' ارتقا یافت و ذخیره شد! 🎉');
+                setTimeout(function(){
+                  try{ applyBootHtml(htmlText); }catch(re){ try{ location.reload(); }catch(e2){} }
+                }, 950);
+              } else {
+                status.textContent = 'نسخه جدید دریافت شد اما حافظه IndexedDB دستگاه در دسترس نبود.';
+              }
+            });
           } else {
             finishWithoutReload(info);
           }
@@ -4302,7 +4619,6 @@ function renderSettings(){
       var annTxt = info.announcement ? ('\nاعلان: ' + info.announcement) : '';
       status.textContent = 'اطلاعات و محتوا بررسی و به‌روزرسانی شد' + extra + '.' + noteTxt + annTxt;
       toast('به‌روزرسانی انجام شد' + extra);
-      renderSettings();
     }
 
     function fallbackJsonBin(){
@@ -4325,10 +4641,9 @@ function renderSettings(){
       }
     }
 
-    status.textContent = 'در حال بررسی نسخه جدید از گیت‌هاب...';
+    status.textContent = 'در حال بررسی نسخه جدید...';
     if(manifestUrl){
       try{
-        /* Headerless GET avoids CORS preflight on Android file:// and content:// viewers */
         fetch(manifestUrl, { cache: 'no-store' }).then(function(r){
           if(!r.ok) throw new Error('MANIFEST HTTP ' + r.status);
           return r.json();
@@ -4340,8 +4655,8 @@ function renderSettings(){
           if(htmlSrc && info.version && compareSemver(info.version, curVer) > 0){
             trySelfUpdateHtml(htmlSrc, info.version, info);
           } else if(info.version && compareSemver(info.version, curVer) < 0){
-            status.textContent = 'شما هم‌اکنون نسخه جدیدتر ('+faNum(curVer)+') را دارید؛ نسخه ثبت‌شده روی گیت‌هاب قدیمی‌تر ('+faNum(info.version)+') است. محتوای جدید (اگر بود) بررسی شد.';
-            toast('نسخه فعلی شما جدیدتر است ✓');
+            status.textContent = 'شما هم‌اکنون جدیدترین نسخه ('+faNum(curVer)+') را دارید.';
+            toast('نسخه فعلی شما به‌روز است ✓');
           } else if(info.version && compareSemver(info.version, curVer) === 0){
             status.textContent = 'برنامه روی آخرین نسخه ('+faNum(curVer)+') است.';
             if(info.added) finishWithoutReload(info);
@@ -4350,7 +4665,6 @@ function renderSettings(){
             finishWithoutReload(info);
           }
         }).catch(function(){
-          /* Try direct index.html fetch before JSONBin fallback */
           if(defaultHtmlUrl){
             try{
               fetch(defaultHtmlUrl, { cache: 'no-store' }).then(function(res){
@@ -4363,26 +4677,23 @@ function renderSettings(){
                   var curV = '';
                   try{ curV = localStorage.getItem(OTA_VER_KEY) || APP_VERSION; }catch(e){ curV = APP_VERSION; }
                   if(compareSemver(vStr, curV) <= 0){
-                    status.textContent = 'شما هم‌اکنون جدیدترین نسخه ('+faNum(curV)+') را دارید؛ فایل گیت‌هاب هنوز قدیمی‌تر یا برابر است ('+faNum(vStr)+').';
+                    status.textContent = 'شما هم‌اکنون جدیدترین نسخه ('+faNum(curV)+') را دارید.';
                     toast('برنامه روی آخرین نسخه است ✓');
                     return;
                   }
-                  try{
-                    localStorage.setItem(OTA_HTML_KEY, htmlText);
-                    localStorage.setItem(OTA_VER_KEY, vStr);
-                    status.textContent = 'برنامه با موفقیت به نسخه '+faNum(vStr)+' ارتقا یافت!';
-                    toast('برنامه با موفقیت به آخرین نسخه ارتقا یافت! 🎉');
-                    setTimeout(function(){
-                      try{
-                        window.__SA_OTA_BOOTED__ = true;
-                        var _boot = htmlText.replace('<'+'script>', '<'+'script>window.__SA_OTA_BOOTED__=true;');
-                        document.open();
-                        document.write(_boot);
-                        document.close();
-                      }catch(re){ try{ location.reload(); }catch(e2){} }
-                    }, 1100);
-                    return;
-                  }catch(qe){}
+                  saveOtaHtml(htmlText, vStr, function(savedOk){
+                    if(savedOk){
+                      saveState();
+                      status.textContent = 'برنامه با موفقیت به نسخه '+faNum(vStr)+' ارتقا یافت و برای همیشه در حافظه آفلاین ذخیره شد!';
+                      toast('برنامه به آخرین نسخه ارتقا یافت! 🎉');
+                      setTimeout(function(){
+                        try{ applyBootHtml(htmlText); }catch(re){ try{ location.reload(); }catch(e2){} }
+                      }, 950);
+                    } else {
+                      fallbackJsonBin();
+                    }
+                  });
+                  return;
                 }
                 fallbackJsonBin();
               }).catch(fallbackJsonBin);
@@ -4484,13 +4795,18 @@ function setupSecretTrigger(){
 function openSecretStudio(){
   var oc = state.otaConfig || DEFAULT_OTA_CONFIG;
   var activeTab = 'keys';
+  var resSub = 'videos';
+  var medSlotIdx = 0;
+  var resSubjMem = 'math';
+  var resChMem = 0;
+  var resLMem = 0;
 
   function drawTab(tab){
     activeTab = tab;
     var tabsHtml = '<div class="sec-tabs">'
       + '<button class="sec-tab'+(tab==='keys'?' active':'')+'" data-st="keys">🔑 کلید جامع فوری</button>'
       + '<button class="sec-tab'+(tab==='report'?' active':'')+'" data-st="report">📊 گزارش عملکرد دانش‌آموز</button>'
-      + '<button class="sec-tab'+(tab==='media'?' active':'')+'" data-st="media">🎬 ۶ جایگاه ویدیو، صوت و PDF</button>'
+      + '<button class="sec-tab'+(tab==='media'?' active':'')+'" data-st="media">📚 کتابخانه جامع منابع</button>'
       + '<button class="sec-tab'+(tab==='ota'?' active':'')+'" data-st="ota">🔄 گیت‌هاب و JSONBin</button>'
       + '</div>';
 
@@ -4524,36 +4840,34 @@ function openSecretStudio(){
             return '<div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="small">'+esc(h.title)+'</span><strong class="num">'+faNum(h.score)+' از ۲۰</strong></div>';
           }).join('') : '<p class="small muted">هنوز آزمونی ثبت نشده است.</p>') + '</div>';
     } else if(tab === 'media'){
-      var mOpts = CURRICULUM.map(function(s){ return '<option value="'+s.id+'">'+esc(s.name)+'</option>'; }).join('');
-      body = '<div class="btn-row" style="margin-bottom:8px">'
+      var mOpts = CURRICULUM.map(function(s){
+        return '<option value="'+s.id+'"'+(s.id===resSubjMem?' selected':'')+'>'+esc(s.name)+'</option>';
+      }).join('');
+      body = '<div class="res-subtabs">'
+        + '<button class="res-subtab'+(resSub==='pptx'?' active':'')+'" data-rsub="pptx">📊 کل پاورپوینت‌ها</button>'
+        + '<button class="res-subtab'+(resSub==='videos'?' active':'')+'" data-rsub="videos">🎬 ویدیوها (۶ اسلات هر درس)</button>'
+        + '<button class="res-subtab'+(resSub==='pdfs'?' active':'')+'" data-rsub="pdfs">📄 فایل‌های PDF</button>'
+        + '</div>'
+        + '<div class="btn-row" style="margin-bottom:8px">'
         + '<select class="input" id="secMedSubj" style="flex:1">'+mOpts+'</select>'
         + '<select class="input" id="secMedCh" style="flex:1"></select>'
         + '<select class="input" id="secMedL" style="flex:1"></select></div>'
-        + '<div class="vslot-card"><strong class="small">📎 فایل صوتی و PDF آفلاین همین درس (IndexedDB)</strong>'
-        + '<div class="btn-row" style="margin-top:6px">'
-        + '<label class="btn btn-indigo btn-sm" style="cursor:pointer">آپلود صوت MP3/OGG<input type="file" accept="audio/*" id="secAudUpload" class="hidden"></label>'
-        + '<label class="btn btn-outline btn-sm" style="cursor:pointer">آپلود PDF درس<input type="file" accept="application/pdf" id="secPdfUpload" class="hidden"></label>'
-        + '</div></div>'
-        + '<div class="vslot-card"><strong class="small">📺 لینک مستقیم شاد / آپارات همین درس</strong>'
-        + '<input class="input ltr" id="secMedShad" style="margin-top:6px" placeholder="https://web.shad.ir/...">'
-        + '<input class="input ltr" id="secMedAp" style="margin-top:6px" placeholder="https://www.aparat.com/v/...">'
-        + '<button class="btn btn-primary btn-sm" style="margin-top:6px" id="secSaveLinks">ذخیره لینک شاد/آپارات</button></div>'
-        + '<div id="secSlotsWrap"></div>';
+        + '<div id="secResBody"></div>';
     } else {
       body = '<div class="field"><label>آدرس فایل update.json گیت‌هاب (GET بدون هدر)</label>'
         + '<input class="input ltr" id="secManUrl" value="'+esc(oc.manifestUrl||'')+'"></div>'
-        + '<div class="field"><label>لینک دانلود مستقیم نسخه جدید (GitHub Raw index.html)</label>'
+        + '<div class="field"><label>لینک خام index.html گیت‌هاب</label>'
         + '<input class="input ltr" id="secGhUrl" value="'+esc(oc.githubUrl||'')+'"></div>'
         + '<div class="field"><label>آدرس JSONBin پشتیبان (Fallback)</label>'
         + '<input class="input ltr" id="secBinUrl" value="'+esc(oc.jsonBinUrl||'')+'"></div>'
         + '<div class="field"><label>کلید دسترسی X-Master-Key</label>'
         + '<input class="input ltr" id="secBinKey" value="'+esc(oc.masterKey||'')+'"></div>'
-        + '<div class="field"><label>لینک نسخه آنلاین (GitHub Pages)</label>'
+        + '<div class="field"><label>لینک گیت‌هاب پیجز</label>'
         + '<input class="input ltr" id="secPagesUrl" value="'+esc(oc.pagesUrl||'')+'"></div>'
         + '<div class="field"><label>تغییر رمز چهار رقمی</label>'
         + '<input class="input ltr" id="secNewPin" value="'+esc(state.pin||'1234')+'"></div>'
         + '<button class="btn btn-primary btn-block" id="secSaveCfg">ذخیره تنظیمات انتشار</button>'
-        + '<button class="btn btn-green btn-block" style="margin-top:8px" id="secRunOtaBtn">🔄 بررسی و اعمال فوری بروزرسانی</button>'
+        + '<button class="btn btn-green btn-block" style="margin-top:8px" id="secRunOtaBtn">🔄 بررسی و اعمال فوری به‌روزرسانی</button>'
         + '<div class="divider"></div>'
         + '<h4 style="margin:6px 0">افزودن درس جدید روی این دستگاه</h4>'
         + '<div class="field"><label>درس</label><select class="input" id="secSubj">'+CURRICULUM.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>';}).join('')+'</select></div>'
@@ -4583,96 +4897,190 @@ function openSecretStudio(){
       $('scKeyCh').onchange = showKey;
       fillCh();
     } else if(tab === 'media'){
+      Array.prototype.forEach.call(document.querySelectorAll('.res-subtab'), function(rb){
+        rb.onclick = function(){
+          resSub = rb.getAttribute('data-rsub');
+          drawTab('media');
+        };
+      });
       function fillMedCh(){
         var s = getSubject($('secMedSubj').value);
-        $('secMedCh').innerHTML = s.chapters.map(function(c, i){ return '<option value="'+i+'">'+esc(c.title)+'</option>'; }).join('');
+        resSubjMem = s.id;
+        $('secMedCh').innerHTML = s.chapters.map(function(c, i){
+          return '<option value="'+i+'"'+(i===resChMem?' selected':'')+'>'+esc(c.title)+'</option>';
+        }).join('');
+        if(resChMem >= s.chapters.length){ resChMem = 0; $('secMedCh').value = '0'; }
         fillMedL();
       }
       function fillMedL(){
         var s = getSubject($('secMedSubj').value);
-        var ch = s.chapters[Number($('secMedCh').value)||0] || s.chapters[0];
-        $('secMedL').innerHTML = ch.lessons.map(function(l, i){ return '<option value="'+i+'">'+esc(l.t)+'</option>'; }).join('');
-        drawSlots();
+        var ci = Number($('secMedCh').value) || 0;
+        resChMem = ci;
+        var ch = s.chapters[ci] || s.chapters[0];
+        if(resLMem >= ch.lessons.length) resLMem = 0;
+        $('secMedL').innerHTML = ch.lessons.map(function(l, i){
+          return '<option value="'+i+'"'+(i===resLMem?' selected':'')+'>'+esc(l.t)+'</option>';
+        }).join('');
+        drawResBody();
       }
-      function medKey(){ return $('secMedSubj').value + '_' + (Number($('secMedCh').value)||0) + '_' + (Number($('secMedL').value)||0); }
-      function drawSlots(){
+      function medKey(){
+        var sId = $('secMedSubj').value;
+        var ci = Number($('secMedCh').value) || 0;
+        var li = Number($('secMedL').value) || 0;
+        resSubjMem = sId; resChMem = ci; resLMem = li;
+        return sId + '_' + ci + '_' + li;
+      }
+      function drawResBody(){
         var lk = medKey();
-        if(!state.customContent.videoSlots) state.customContent.videoSlots = {};
-        var arr = state.customContent.videoSlots[lk] || [];
-        var lkObj = (state.customContent.links && state.customContent.links[lk]) || {};
-        $('secMedShad').value = lkObj.shad || '';
-        $('secMedAp').value = lkObj.aparat || '';
-        var sHtml = '';
-        for(var i=0; i<6; i++){
-          var sl = arr[i] || { title:'', url:'', hasFile:false };
-          sHtml += '<div class="vslot-card"><strong class="small">جایگاه ویدیو '+faNum(i+1)+(sl.hasFile?' (فایل آفلاین ✓)':'')+'</strong>'
-            + '<input class="input" id="vsT_'+i+'" style="margin-top:5px" placeholder="عنوان ویدیو (مثلاً: تدریس کامل بخش اول)" value="'+esc(sl.title||'')+'">'
-            + '<input class="input ltr" id="vsU_'+i+'" style="margin-top:5px" placeholder="لینک ویدیو (آپارات / شاد / MP4)" value="'+esc(sl.url||'')+'">'
+        var sObj = getSubject(resSubjMem);
+        var chObj = sObj.chapters[resChMem] || sObj.chapters[0];
+        var lsObj = chObj.lessons[resLMem] || chObj.lessons[0];
+
+        if(resSub === 'pptx'){
+          if(!state.customContent.customSlides) state.customContent.customSlides = {};
+          var cs = state.customContent.customSlides[lk] || { title:'', body:'' };
+          $('secResBody').innerHTML = '<div class="vslot-card">'
+            + '<div class="row-between"><strong>📊 '+esc(lsObj.t)+'</strong>'
+            + '<button class="btn btn-indigo btn-sm" id="secPreviewPptx">👁 پیش‌نمایش اسلاید</button></div>'
+            + '<div class="tiny muted" style="margin:6px 0">اسلایدهای ۷گانه استاندارد آماده است. می‌توانید یک اسلاید تکمیلی اختصاصی نیز برای این درس ذخیره کنید:</div>'
+            + '<input class="input" id="secCsTitle" placeholder="عنوان اسلاید تکمیلی" value="'+esc(cs.title||'')+'">'
+            + '<textarea id="secCsBody" style="margin-top:6px" placeholder="متن یا نکته طلایی اسلاید تکمیلی...">'+esc(cs.body||'')+'</textarea>'
             + '<div class="btn-row" style="margin-top:6px">'
-            + '<button class="btn btn-primary btn-sm vs-save" data-si="'+i+'">ذخیره اسلات '+faNum(i+1)+'</button>'
-            + '<label class="btn btn-green btn-sm" style="cursor:pointer">آپلود MP4 آفلاین<input type="file" accept="video/*" class="hidden vs-file" data-si="'+i+'"></label>'
-            + '<button class="btn btn-coral btn-sm vs-del" data-si="'+i+'">پاک کردن</button>'
+            + '<button class="btn btn-primary btn-sm" id="secSaveCsBtn">ذخیره اسلاید تکمیلی</button>'
+            + '<button class="btn btn-coral btn-sm" id="secDelCsBtn">حذف اسلاید تکمیلی</button>'
             + '</div></div>';
-        }
-        $('secSlotsWrap').innerHTML = sHtml;
-        Array.prototype.forEach.call(document.querySelectorAll('.vs-save'), function(b){
-          b.onclick = function(){
-            var i = Number(b.getAttribute('data-si'));
-            if(!state.customContent.videoSlots[lk]) state.customContent.videoSlots[lk] = [];
-            var prev = state.customContent.videoSlots[lk][i] || {};
-            var u = $('vsU_'+i).value.trim();
-            if(u && !safeUrl(u)){ toast('لینک باید با https:// یا http:// شروع شود.'); return; }
-            state.customContent.videoSlots[lk][i] = { title:$('vsT_'+i).value.trim(), url:u, hasFile:!!prev.hasFile };
-            saveState(); toast('اسلات '+faNum(i+1)+' ذخیره شد ✓');
+          $('secPreviewPptx').onclick = function(){ openLessonPptx(resSubjMem, resChMem, resLMem); };
+          $('secSaveCsBtn').onclick = function(){
+            state.customContent.customSlides[lk] = { title: $('secCsTitle').value.trim(), body: $('secCsBody').value.trim() };
+            saveState(); toast('اسلاید تکمیلی ذخیره شد ✓');
           };
-        });
-        Array.prototype.forEach.call(document.querySelectorAll('.vs-file'), function(inp){
-          inp.onchange = function(e){
+          $('secDelCsBtn').onclick = function(){
+            delete state.customContent.customSlides[lk];
+            saveState(); drawResBody(); toast('اسلاید تکمیلی حذف شد.');
+          };
+        } else if(resSub === 'videos'){
+          if(!state.customContent.videoSlots) state.customContent.videoSlots = {};
+          var arr = state.customContent.videoSlots[lk] || [];
+          var lkObj = (state.customContent.links && state.customContent.links[lk]) || {};
+          var sl = arr[medSlotIdx] || { title:'', url:'', hasFile:false };
+          var sDots = '';
+          for(var sd=0; sd<6; sd++){
+            var it = arr[sd];
+            var okD = it && (it.title || it.url || it.hasFile);
+            sDots += '<button class="pager-dot'+(sd===medSlotIdx?' active':'')+'" data-msd="'+sd+'" style="'+(okD && sd!==medSlotIdx?'background:var(--green)':'')+'"></button>';
+          }
+          $('secResBody').innerHTML = '<div class="vslot-card" id="secVidSwipe">'
+            + '<div class="row-between"><strong class="small">جایگاه ویدیو '+faNum(medSlotIdx+1)+' از ۶</strong>'
+            + '<span id="secSlotStatus">'+(sl.hasFile?'<span class="status-ok">✅ بارگذاری‌شده (آفلاین)</span>':'<span class="tiny muted">آماده بارگذاری</span>')+'</span></div>'
+            + '<input class="input" id="vsT" style="margin-top:6px" placeholder="عنوان ویدیو (مثلاً: تدریس کامل بخش اول)" value="'+esc(sl.title||'')+'">'
+            + '<input class="input ltr" id="vsU" style="margin-top:6px" placeholder="لینک مستقیم ویدیو (آپارات / شاد / MP4)" value="'+esc(sl.url||'')+'">'
+            + '<div class="btn-row" style="margin-top:8px">'
+            + '<button class="btn btn-primary btn-sm" id="vsSaveBtn">ذخیره لینک/عنوان</button>'
+            + '<label class="btn btn-green btn-sm" style="cursor:pointer">📥 بارگذاری به صورت آفلاین<input type="file" accept="video/*" class="hidden" id="vsFileInp"></label>'
+            + '<button class="btn btn-coral btn-sm" id="vsDelBtn">پاک کردن</button>'
+            + '</div></div>'
+            + '<div class="pager-bar" style="margin:8px 0">'
+            + '<button class="btn btn-soft btn-sm" id="msPrevBtn" '+(medSlotIdx===0?'disabled':'')+'>▶ اسلات قبلی</button>'
+            + '<span class="pager-ind num">اسلات '+faNum(medSlotIdx+1)+' / ۶</span>'
+            + '<button class="btn btn-primary btn-sm" id="msNextBtn" '+(medSlotIdx===5?'disabled':'')+'>اسلات بعدی ◀</button>'
+            + '</div><div class="pager-dots">'+sDots+'</div>'
+            + '<div class="vslot-card"><strong class="small">📺 لینک شاد/آپارات و 📎 فایل صوتی درس</strong>'
+            + '<input class="input ltr" id="secMedShad" style="margin-top:6px" placeholder="لینک شاد: https://web.shad.ir/..." value="'+esc(lkObj.shad||'')+'">'
+            + '<input class="input ltr" id="secMedAp" style="margin-top:6px" placeholder="لینک آپارات: https://www.aparat.com/v/..." value="'+esc(lkObj.aparat||'')+'">'
+            + '<div class="btn-row" style="margin-top:6px">'
+            + '<button class="btn btn-primary btn-sm" id="secSaveLinks">ذخیره لینک شاد/آپارات</button>'
+            + '<label class="btn btn-indigo btn-sm" style="cursor:pointer">📎 آپلود صوت MP3/OGG<input type="file" accept="audio/*" id="secAudUpload" class="hidden"></label>'
+            + '</div></div>';
+
+          getMedia('videos', lk + '_slot_' + medSlotIdx, function(blob){
+            var stEl = $('secSlotStatus');
+            if(stEl && blob) stEl.innerHTML = '<span class="status-ok">✅ بارگذاری‌شده (آفلاین)</span>';
+          });
+          $('msPrevBtn').onclick = function(){ if(medSlotIdx>0){ medSlotIdx--; drawResBody(); } };
+          $('msNextBtn').onclick = function(){ if(medSlotIdx<5){ medSlotIdx++; drawResBody(); } };
+          Array.prototype.forEach.call(document.querySelectorAll('#secResBody .pager-dot[data-msd]'), function(d){
+            d.onclick = function(){ medSlotIdx = Number(d.getAttribute('data-msd')); drawResBody(); };
+          });
+          bindSwipe($('secVidSwipe'), function(){ if(medSlotIdx>0){ medSlotIdx--; drawResBody(); } }, function(){ if(medSlotIdx<5){ medSlotIdx++; drawResBody(); } });
+          $('vsSaveBtn').onclick = function(){
+            if(!state.customContent.videoSlots[lk]) state.customContent.videoSlots[lk] = [];
+            var prev = state.customContent.videoSlots[lk][medSlotIdx] || {};
+            var u = $('vsU').value.trim();
+            if(u && !safeUrl(u)){ toast('لینک باید با https:// یا http:// شروع شود.'); return; }
+            state.customContent.videoSlots[lk][medSlotIdx] = { title:$('vsT').value.trim(), url:u, hasFile:!!prev.hasFile };
+            saveState(); drawResBody(); toast('اسلات '+faNum(medSlotIdx+1)+' ذخیره شد ✓');
+          };
+          $('vsFileInp').onchange = function(e){
             var f = e.target.files && e.target.files[0]; if(!f) return;
-            var i = Number(inp.getAttribute('data-si'));
-            saveMedia('videos', lk + '_slot_' + i, f, function(ok){
+            saveMedia('videos', lk + '_slot_' + medSlotIdx, f, function(ok){
               if(!ok){ toast('خطا در ذخیره فایل MP4 در IndexedDB.'); return; }
               if(!state.customContent.videoSlots[lk]) state.customContent.videoSlots[lk] = [];
-              state.customContent.videoSlots[lk][i] = {
-                title: ($('vsT_'+i).value.trim() || f.name || ('ویدیوی آفلاین '+faNum(i+1))),
-                url: $('vsU_'+i).value.trim(),
+              state.customContent.videoSlots[lk][medSlotIdx] = {
+                title: ($('vsT').value.trim() || f.name || ('ویدیوی آفلاین '+faNum(medSlotIdx+1))),
+                url: $('vsU').value.trim(),
                 hasFile: true
               };
-              saveState(); drawSlots(); toast('ویدیوی MP4 در اسلات '+faNum(i+1)+' ذخیره شد ✓');
+              saveState(); drawResBody(); toast('ویدیوی MP4 در اسلات '+faNum(medSlotIdx+1)+' به صورت آفلاین ذخیره شد ✓');
             });
           };
-        });
-        Array.prototype.forEach.call(document.querySelectorAll('.vs-del'), function(b){
-          b.onclick = function(){
-            var i = Number(b.getAttribute('data-si'));
-            deleteMedia('videos', lk + '_slot_' + i, function(){
-              if(state.customContent.videoSlots[lk]) state.customContent.videoSlots[lk][i] = null;
-              saveState(); drawSlots(); toast('اسلات '+faNum(i+1)+' پاک شد.');
+          $('vsDelBtn').onclick = function(){
+            deleteMedia('videos', lk + '_slot_' + medSlotIdx, function(){
+              if(state.customContent.videoSlots[lk]) state.customContent.videoSlots[lk][medSlotIdx] = null;
+              saveState(); drawResBody(); toast('اسلات '+faNum(medSlotIdx+1)+' پاک شد.');
             });
           };
-        });
+          $('secSaveLinks').onclick = function(){
+            if(!state.customContent.links) state.customContent.links = {};
+            if(!state.customContent.links[lk]) state.customContent.links[lk] = {};
+            var sh = $('secMedShad').value.trim(), ap = $('secMedAp').value.trim();
+            if(sh && safeUrl(sh)) state.customContent.links[lk].shad = sh;
+            if(ap && safeUrl(ap)) state.customContent.links[lk].aparat = ap;
+            saveState(); toast('لینک شاد/آپارات ذخیره شد ✓');
+          };
+          $('secAudUpload').onchange = function(e){
+            var f = e.target.files && e.target.files[0]; if(!f) return;
+            saveMedia('audios', lk, f, function(ok){ toast(ok ? 'فایل صوتی درس ذخیره شد ✓' : 'خطا در ذخیره صوت.'); });
+          };
+        } else {
+          var bookKey = 'book_' + resSubjMem;
+          var lessonPdfKey = 'pdf_' + lk;
+          $('secResBody').innerHTML = '<div class="vslot-card">'
+            + '<div class="row-between"><strong>📘 کتاب کامل: '+esc(sObj.name)+'</strong><span id="secBookPdfSt" class="tiny muted">در حال بررسی...</span></div>'
+            + '<div class="btn-row" style="margin-top:8px">'
+            + '<label class="btn btn-green btn-sm" style="cursor:pointer">📥 آپلود / جایگزینی PDF کتاب<input type="file" accept="application/pdf" id="secBookPdfInp" class="hidden"></label>'
+            + '<button class="btn btn-primary btn-sm" id="secBookPdfView">👁 مشاهده</button>'
+            + '<button class="btn btn-coral btn-sm" id="secBookPdfDel">حذف</button></div></div>'
+            + '<div class="vslot-card">'
+            + '<div class="row-between"><strong>📄 جزوه PDF درس: '+esc(lsObj.t)+'</strong><span id="secLPdfSt" class="tiny muted">در حال بررسی...</span></div>'
+            + '<div class="btn-row" style="margin-top:8px">'
+            + '<label class="btn btn-green btn-sm" style="cursor:pointer">📥 آپلود / جایگزینی PDF درس<input type="file" accept="application/pdf" id="secLPdfInp" class="hidden"></label>'
+            + '<button class="btn btn-primary btn-sm" id="secLPdfView">👁 مشاهده</button>'
+            + '<button class="btn btn-coral btn-sm" id="secLPdfDel">حذف</button></div></div>';
+
+          getMedia('pdfs', bookKey, function(b){
+            var el = $('secBookPdfSt'); if(el) el.innerHTML = b ? '<span class="status-ok">✅ بارگذاری‌شده (آفلاین)</span>' : 'خالی';
+          });
+          getMedia('pdfs', lessonPdfKey, function(b){
+            var el = $('secLPdfSt'); if(el) el.innerHTML = b ? '<span class="status-ok">✅ بارگذاری‌شده (آفلاین)</span>' : 'خالی';
+          });
+          $('secBookPdfInp').onchange = function(e){
+            var f = e.target.files && e.target.files[0]; if(!f) return;
+            saveMedia('pdfs', bookKey, f, function(ok){ toast(ok ? 'PDF کتاب ذخیره شد ✓' : 'خطا در ذخیره PDF.'); drawResBody(); });
+          };
+          $('secBookPdfView').onclick = function(){ openPdfViewer(bookKey, sObj.name); };
+          $('secBookPdfDel').onclick = function(){ deleteMedia('pdfs', bookKey, function(){ toast('PDF کتاب حذف شد.'); drawResBody(); }); };
+          $('secLPdfInp').onchange = function(e){
+            var f = e.target.files && e.target.files[0]; if(!f) return;
+            saveMedia('pdfs', lessonPdfKey, f, function(ok){ toast(ok ? 'PDF درس ذخیره شد ✓' : 'خطا در ذخیره PDF.'); drawResBody(); });
+          };
+          $('secLPdfView').onclick = function(){ openPdfViewer(lessonPdfKey, lsObj.t); };
+          $('secLPdfDel').onclick = function(){ deleteMedia('pdfs', lessonPdfKey, function(){ toast('PDF درس حذف شد.'); drawResBody(); }); };
+        }
       }
-      $('secMedSubj').onchange = fillMedCh;
-      $('secMedCh').onchange = fillMedL;
-      $('secMedL').onchange = drawSlots;
+      $('secMedSubj').onchange = function(){ resChMem = 0; resLMem = 0; medSlotIdx = 0; fillMedCh(); };
+      $('secMedCh').onchange = function(){ resLMem = 0; medSlotIdx = 0; fillMedL(); };
+      $('secMedL').onchange = function(){ medSlotIdx = 0; drawResBody(); };
       fillMedCh();
-      $('secSaveLinks').onclick = function(){
-        var lk = medKey();
-        if(!state.customContent.links) state.customContent.links = {};
-        if(!state.customContent.links[lk]) state.customContent.links[lk] = {};
-        var sh = $('secMedShad').value.trim(), ap = $('secMedAp').value.trim();
-        if(sh && safeUrl(sh)) state.customContent.links[lk].shad = sh;
-        if(ap && safeUrl(ap)) state.customContent.links[lk].aparat = ap;
-        saveState(); toast('لینک شاد/آپارات ذخیره شد ✓');
-      };
-      $('secAudUpload').onchange = function(e){
-        var f = e.target.files && e.target.files[0]; if(!f) return;
-        saveMedia('audios', medKey(), f, function(ok){ toast(ok ? 'فایل صوتی درس ذخیره شد ✓' : 'خطا در ذخیره صوت.'); });
-      };
-      $('secPdfUpload').onchange = function(e){
-        var f = e.target.files && e.target.files[0]; if(!f) return;
-        saveMedia('pdfs', 'pdf_' + medKey(), f, function(ok){ toast(ok ? 'فایل PDF درس ذخیره شد ✓' : 'خطا در ذخیره PDF.'); });
-      };
     } else if(tab === 'ota'){
       $('secSaveCfg').onclick = function(){
         state.otaConfig.manifestUrl = $('secManUrl').value.trim();
@@ -4781,6 +5189,20 @@ initPhotoDB();
 setupSecretTrigger();
 initScratchpad();
 renderHome();
+
+try{
+  if(window.history && window.history.replaceState){
+    window.history.replaceState({ view: 'home' }, '');
+  }
+  window.addEventListener('popstate', function(){
+    if(currentView && currentView !== 'home'){
+      go('home', {}, true);
+    } else {
+      saveState();
+      toast('پیشرفت شما ذخیره شد ✅');
+    }
+  });
+}catch(e){}
 
 })();
 </script>
