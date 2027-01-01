@@ -718,6 +718,30 @@ body.dark .pager-ind{color:#93C5FD}
   padding:10px 12px;margin-bottom:8px;
 }
 .pdf-frame{width:100%;height:62vh;border:1px solid var(--border);border-radius:12px;background:#fff}
+.pdf-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:12px;
+  padding:8px 10px;margin-bottom:8px;
+}
+.pdf-stage{
+  width:100%;min-height:54vh;max-height:calc(100dvh - 235px);overflow:auto;
+  border:1px solid var(--border);border-radius:12px;background:#E2E8F0;
+  display:flex;align-items:flex-start;justify-content:center;padding:10px;
+  touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;
+}
+body.dark .pdf-stage{background:#0F172A}
+.pdf-canvas-el{
+  display:block;max-width:none;height:auto;background:#fff;border-radius:6px;
+  box-shadow:0 4px 16px rgba(15,23,42,.18);transform-origin:top center;
+}
+.pdf-page-inp{
+  width:52px;padding:4px 6px;border:1px solid var(--border);border-radius:8px;
+  background:var(--surface);color:var(--text);text-align:center;font-size:13px;font-weight:800;
+}
+.pdf-info-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);margin-top:6px;
+}
 .transcript-box{
   margin-top:10px;background:var(--surface-2);border:1px solid var(--border);
   border-radius:12px;padding:8px 12px;
@@ -1082,9 +1106,9 @@ function closeModal(id){
   if(id === 'transcriptModal' || id === 'pptxModal' || id === 'secretModal'){
     stopAllSpeech();
   }
-  if(id === 'pdfModal' && activePdfUrl){
-    try{ URL.revokeObjectURL(activePdfUrl); }catch(e){}
-    activePdfUrl = null;
+  if(id === 'pdfModal'){
+    if(window._activePdfImgUrl){ try{ URL.revokeObjectURL(window._activePdfImgUrl); }catch(e){} window._activePdfImgUrl = null; }
+    if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
   }
   if(id === 'gameModal' && window._gameTimer){
     clearInterval(window._gameTimer);
@@ -3701,14 +3725,94 @@ function openLessonPptx(subjId, chIdx, lIdx){
 }
 window.openLessonPptx = openLessonPptx;
 
-/* ---------- Offline PDF Reader Modal (IndexedDB) ---------- */
+/* ---------- Offline Canvas PDF Reader Modal (Android Chrome/WebView Safe — Zero Broken Iframe) ---------- */
+function getCleanPdfFilename(pdfKey, title){
+  var map = {
+    book_math: 'کتاب-ریاضی-نهم.pdf',
+    book_science: 'کتاب-علوم-تجربی-نهم.pdf',
+    book_persian: 'کتاب-ادبیات-فارسی-نهم.pdf',
+    book_writing: 'کتاب-نگارش-نهم.pdf',
+    book_english: 'کتاب-زبان-انگلیسی-نهم.pdf',
+    book_arabic: 'کتاب-عربی-نهم.pdf',
+    book_social: 'کتاب-مطالعات-اجتماعی-نهم.pdf',
+    book_payam: 'کتاب-پیامهای-آسمان-نهم.pdf',
+    book_defense: 'کتاب-آمادگی-دفاعی-نهم.pdf',
+    book_tech: 'کتاب-کاروفناوری-نهم.pdf',
+    book_defense_tech: 'کتاب-آمادگی-دفاعی-نهم.pdf'
+  };
+  if(pdfKey && map[pdfKey]) return map[pdfKey];
+  var base = String(title || 'book').replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
+  if(!base) base = 'کتاب-درسی-نهم';
+  if(!/\.pdf$/i.test(base)) base += '.pdf';
+  return base;
+}
+function inspectPdfBinary(uint8){
+  var info = { pageCount: 0, jpegs: [], texts: [] };
+  if(!uint8 || !uint8.length) return info;
+  /* 1. Extract embedded JPEG streams (common in scanned textbook PDFs) */
+  var maxJpegs = 450;
+  var i = 0, len = uint8.length;
+  while(i < len - 3 && info.jpegs.length < maxJpegs){
+    if(uint8[i] === 0xFF && uint8[i+1] === 0xD8 && uint8[i+2] === 0xFF){
+      var j = i + 3;
+      var foundEnd = -1;
+      while(j < len - 1){
+        if(uint8[j] === 0xFF && uint8[j+1] === 0xD9){ foundEnd = j + 2; break; }
+        j++;
+      }
+      if(foundEnd !== -1 && (foundEnd - i) > 4096){
+        info.jpegs.push(uint8.subarray(i, foundEnd));
+        i = foundEnd;
+        continue;
+      }
+    }
+    i++;
+  }
+  /* 2. Count PDF pages & extract any plain text blocks without loading whole binary into UTF-16 */
+  var latin = '';
+  var scanLen = Math.min(len, 1800000);
+  var step = 16384;
+  var parts = [];
+  for(var off = 0; off < scanLen; off += step){
+    var end = Math.min(scanLen, off + step);
+    var s = '';
+    for(var k = off; k < end; k++) s += String.fromCharCode(uint8[k]);
+    parts.push(s);
+  }
+  latin = parts.join('');
+  var pgMatches = latin.match(/\/Type\s*\/Page\b(?!s)/g);
+  if(pgMatches && pgMatches.length) info.pageCount = pgMatches.length;
+  var cntMatch = latin.match(/\/Type\s*\/Pages[\s\S]{0,300}?\/Count\s+(\d+)/);
+  if(cntMatch){
+    var cNum = parseInt(cntMatch[1], 10);
+    if(cNum > info.pageCount) info.pageCount = cNum;
+  }
+  if(info.jpegs.length > info.pageCount) info.pageCount = info.jpegs.length;
+  /* Extract basic uncompressed BT...ET text snippets if available */
+  var btRe = /BT\s([\s\S]{10,4000}?)ET/g;
+  var bm;
+  while((bm = btRe.exec(latin)) !== null && info.texts.length < 300){
+    var strRe = /\(([^()]{2,220})\)\s*Tj/g;
+    var sm, lines = [];
+    while((sm = strRe.exec(bm[1])) !== null){
+      var cleaned = sm[1].replace(/\\([()\\])/g, '$1').replace(/[^\x20-\x7E\u0600-\u06FF]/g, '').trim();
+      if(cleaned.length > 1) lines.push(cleaned);
+    }
+    if(lines.length) info.texts.push(lines.join(' '));
+  }
+  if(!info.pageCount) info.pageCount = Math.max(1, info.texts.length || info.jpegs.length || 1);
+  return info;
+}
 function openPdfViewer(pdfKey, title, isCreatorMode, pageNum){
   var creator = !!isCreatorMode;
-  var pNum = parseInt(pageNum, 10) || 0;
-  $('pdfModalTitle').textContent = '📄 ' + (title || 'فایل PDF آفلاین') + (pNum > 0 ? (' — صفحه ' + faNum(pNum)) : '');
-  $('pdfModalBody').innerHTML = '<p class="small muted">در حال بارگذاری فایل PDF...</p>';
+  var startPage = Math.max(1, parseInt(pageNum, 10) || 1);
+  var cleanFile = getCleanPdfFilename(pdfKey, title);
+  $('pdfModalTitle').textContent = '📄 ' + (title || 'فایل PDF آفلاین');
+  $('pdfModalBody').innerHTML = '<div class="card" style="text-align:center;padding:24px"><p class="small muted" style="margin:0">در حال آماده‌سازی نمایشگر صفحه‌به‌صفحه کتاب...</p></div>';
   openModal('pdfModal');
+
   getMedia('pdfs', pdfKey, function(blob){
+    if(window._activePdfImgUrl){ try{ URL.revokeObjectURL(window._activePdfImgUrl); }catch(e){} window._activePdfImgUrl = null; }
     if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
     if(!blob){
       var emptyHtml = '<div class="card" style="text-align:center;padding:26px 16px">'
@@ -3724,38 +3828,320 @@ function openPdfViewer(pdfKey, title, isCreatorMode, pageNum){
         $('pdfQuickAdd').onchange = function(e){
           var f = e.target.files && e.target.files[0]; if(!f) return;
           saveMedia('pdfs', pdfKey, f, function(ok){
-            if(ok){ toast('فایل PDF آفلاین ذخیره شد ✓'); openPdfViewer(pdfKey, title, true, pNum); }
+            if(ok){ toast('فایل PDF آفلاین ذخیره شد ✓'); openPdfViewer(pdfKey, title, true, startPage); }
             else toast('ذخیره در IndexedDB ممکن نشد.');
           });
         };
       }
       return;
     }
-    activePdfUrl = URL.createObjectURL(blob);
-    var pdfSrc = activePdfUrl + (pNum > 0 ? ('#page=' + pNum) : '');
-    var controls = '<div class="btn-row" style="margin-top:10px">'
-      + (pNum > 0 ? '<span class="pill-tag">شروع از صفحه '+faNum(pNum)+'</span>' : '')
-      + '<a class="btn btn-primary btn-sm" href="'+activePdfUrl+'" download="'+esc((title||'file')+'.pdf')+'">دانلود / باز کردن در نمایشگر گوشی</a>';
-    if(creator){
-      controls += '<label class="btn btn-soft btn-sm" style="cursor:pointer">جایگزینی PDF<input type="file" accept="application/pdf" id="pdfRepAdd" class="hidden"></label>'
-        + '<button class="btn btn-coral btn-sm" id="pdfDelBtn">حذف PDF</button>';
+
+    /* Convert IndexedDB Blob into a clean downloadable PDF File object */
+    var pdfFileObj = blob;
+    try{
+      if(typeof window.File === 'function'){
+        pdfFileObj = new window.File([blob], cleanFile, { type:'application/pdf' });
+      }
+    }catch(e){}
+    activePdfUrl = URL.createObjectURL(pdfFileObj);
+
+    var sizeMb = (blob.size / (1024 * 1024));
+    var sizeTxt = sizeMb >= 1 ? (faNum(sizeMb.toFixed(1)) + ' مگابایت') : (faNum(Math.max(1, Math.round(blob.size / 1024))) + ' کیلوبایت');
+
+    var curPage = startPage;
+    var totalPages = Math.max(1, startPage);
+    var zoom = 1;
+    var pdfDoc = null;
+    var parsedInfo = { pageCount: 1, jpegs: [], texts: [] };
+
+    function triggerCleanDownload(){
+      try{
+        var a = document.createElement('a');
+        a.href = activePdfUrl;
+        a.download = cleanFile;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} }, 1200);
+        toast('فایل ' + cleanFile + ' آماده باز شدن در نمایشگر گوشی است 📄');
+      }catch(e){
+        toast('برای باز کردن فایل، روی دکمه دانلود بزنید.');
+      }
     }
-    controls += '</div>';
-    $('pdfModalBody').innerHTML = '<iframe class="pdf-frame" style="height:calc(100dvh - 140px)" src="'+pdfSrc+'"></iframe>' + controls;
-    if(creator && $('pdfRepAdd')){
-      $('pdfRepAdd').onchange = function(e){
-        var f = e.target.files && e.target.files[0]; if(!f) return;
-        saveMedia('pdfs', pdfKey, f, function(ok){ if(ok){ toast('فایل PDF جدید ذخیره شد ✓'); openPdfViewer(pdfKey, title, true, pNum); } });
+
+    function buildShell(){
+      var controls = '<div class="pdf-toolbar">'
+        + '<div class="btn-row" style="gap:5px;align-items:center">'
+        + '<button class="btn btn-soft btn-sm" id="pdfPrevBtn">▶ صفحه قبلی</button>'
+        + '<input type="number" min="1" class="pdf-page-inp" id="pdfPageInp" value="'+curPage+'">'
+        + '<span class="small muted" id="pdfTotalLbl">از '+faNum(totalPages)+'</span>'
+        + '<button class="btn btn-primary btn-sm" id="pdfNextBtn">صفحه بعدی ◀</button>'
+        + '</div>'
+        + '<div class="btn-row" style="gap:4px;align-items:center">'
+        + '<button class="btn btn-soft btn-sm" id="pdfZoomOut" title="کوچک‌نمایی">➖</button>'
+        + '<span class="small" id="pdfZoomVal" style="min-width:42px;text-align:center;font-weight:800">۱۰۰٪</span>'
+        + '<button class="btn btn-soft btn-sm" id="pdfZoomIn" title="بزرگ‌نمایی">➕</button>'
+        + '</div></div>'
+        + '<div class="pdf-stage" id="pdfStage"><canvas class="pdf-canvas-el" id="pdfCanvas"></canvas></div>'
+        + '<div class="pdf-info-strip">'
+        + '<span id="pdfRenderMode">حالت نمایش: صفحه‌به‌صفحه آفلاین</span>'
+        + '<span>حجم فایل: '+sizeTxt+' • '+esc(cleanFile)+'</span></div>'
+        + '<div class="btn-row" style="margin-top:10px">'
+        + '<a class="btn btn-green btn-sm" id="pdfNativeDlBtn" href="'+activePdfUrl+'" download="'+esc(cleanFile)+'">📥 دانلود / باز کردن در نمایشگر گوشی</a>';
+      if(creator){
+        controls += '<label class="btn btn-soft btn-sm" style="cursor:pointer">جایگزینی PDF<input type="file" accept="application/pdf" id="pdfRepAdd" class="hidden"></label>'
+          + '<button class="btn btn-coral btn-sm" id="pdfDelBtn">حذف PDF</button>';
+      }
+      controls += '</div>';
+      $('pdfModalBody').innerHTML = controls;
+
+      $('pdfPrevBtn').onclick = function(){ if(curPage > 1){ curPage--; renderCurrentPage(); } };
+      $('pdfNextBtn').onclick = function(){ if(curPage < totalPages){ curPage++; renderCurrentPage(); } };
+      $('pdfPageInp').onchange = function(){
+        var np = Math.max(1, Math.min(totalPages, parseInt(this.value, 10) || 1));
+        curPage = np; renderCurrentPage();
       };
-    }
-    if(creator && $('pdfDelBtn')){
-      $('pdfDelBtn').onclick = function(){
-        deleteMedia('pdfs', pdfKey, function(){
-          if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
-          toast('فایل PDF حذف شد.'); openPdfViewer(pdfKey, title, true, pNum);
+      $('pdfZoomOut').onclick = function(){ zoom = Math.max(0.6, Math.round((zoom - 0.2) * 10) / 10); renderCurrentPage(); };
+      $('pdfZoomIn').onclick = function(){ zoom = Math.min(2.6, Math.round((zoom + 0.2) * 10) / 10); renderCurrentPage(); };
+      $('pdfNativeDlBtn').onclick = function(ev){
+        if(ev && ev.preventDefault) ev.preventDefault();
+        triggerCleanDownload();
+      };
+
+      /* Touch pinch-to-zoom on Android screens */
+      var stage = $('pdfStage');
+      if(stage){
+        var pinchStartDist = 0, pinchStartZoom = 1;
+        stage.addEventListener('touchstart', function(e){
+          if(e.touches && e.touches.length === 2){
+            var dx = e.touches[0].clientX - e.touches[1].clientX;
+            var dy = e.touches[0].clientY - e.touches[1].clientY;
+            pinchStartDist = Math.sqrt(dx * dx + dy * dy);
+            pinchStartZoom = zoom;
+          }
         });
-      };
+        stage.addEventListener('touchmove', function(e){
+          if(e.touches && e.touches.length === 2 && pinchStartDist > 10){
+            var dx = e.touches[0].clientX - e.touches[1].clientX;
+            var dy = e.touches[0].clientY - e.touches[1].clientY;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            var nz = Math.max(0.6, Math.min(2.6, Math.round((pinchStartZoom * (dist / pinchStartDist)) * 20) / 20));
+            if(Math.abs(nz - zoom) >= 0.08){
+              zoom = nz;
+              var c = $('pdfCanvas');
+              if(c) c.style.width = Math.round(Math.min(stage.clientWidth - 20, 680) * zoom) + 'px';
+              if($('pdfZoomVal')) $('pdfZoomVal').textContent = faNum(Math.round(zoom * 100)) + '٪';
+            }
+          }
+        });
+      }
+      bindSwipe($('pdfStage'),
+        function(){ if(curPage > 1 && zoom <= 1.05){ curPage--; renderCurrentPage(); } },
+        function(){ if(curPage < totalPages && zoom <= 1.05){ curPage++; renderCurrentPage(); } }
+      );
+      if(creator && $('pdfRepAdd')){
+        $('pdfRepAdd').onchange = function(e){
+          var f = e.target.files && e.target.files[0]; if(!f) return;
+          saveMedia('pdfs', pdfKey, f, function(ok){ if(ok){ toast('فایل PDF جدید ذخیره شد ✓'); openPdfViewer(pdfKey, title, true, curPage); } });
+        };
+      }
+      if(creator && $('pdfDelBtn')){
+        $('pdfDelBtn').onclick = function(){
+          deleteMedia('pdfs', pdfKey, function(){
+            if(window._activePdfImgUrl){ try{ URL.revokeObjectURL(window._activePdfImgUrl); }catch(e){} window._activePdfImgUrl = null; }
+            if(activePdfUrl){ try{ URL.revokeObjectURL(activePdfUrl); }catch(e){} activePdfUrl = null; }
+            toast('فایل PDF حذف شد.'); openPdfViewer(pdfKey, title, true, 1);
+          });
+        };
+      }
     }
+
+    function updateToolbar(){
+      if($('pdfPageInp')) $('pdfPageInp').value = curPage;
+      if($('pdfTotalLbl')) $('pdfTotalLbl').textContent = 'از ' + faNum(totalPages);
+      if($('pdfPrevBtn')) $('pdfPrevBtn').disabled = curPage <= 1;
+      if($('pdfNextBtn')) $('pdfNextBtn').disabled = curPage >= totalPages;
+      if($('pdfZoomVal')) $('pdfZoomVal').textContent = faNum(Math.round(zoom * 100)) + '٪';
+      $('pdfModalTitle').textContent = '📄 ' + (title || 'کتاب PDF') + ' — صفحه ' + faNum(curPage) + ' از ' + faNum(totalPages);
+    }
+
+    function drawSheetCard(linesArr, subtitle){
+      var canvas = $('pdfCanvas'); if(!canvas) return;
+      var stage = $('pdfStage');
+      var baseW = Math.max(300, Math.min((stage && stage.clientWidth ? stage.clientWidth - 24 : 360), 640));
+      var w = Math.round(baseW * zoom);
+      var h = Math.round(w * 1.414);
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      var ctx = canvas.getContext('2d');
+      if(!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      /* Top header bar */
+      ctx.fillStyle = '#4F46E5';
+      ctx.fillRect(0, 0, w, Math.max(38, Math.round(w * 0.1)));
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold ' + Math.max(13, Math.round(w * 0.04)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(title || 'کتاب درسی نهم').slice(0, 38), w / 2, Math.max(25, Math.round(w * 0.065)));
+      /* Page badge */
+      ctx.fillStyle = '#EEF2FF';
+      ctx.fillRect(20, Math.round(w * 0.14), w - 40, 34);
+      ctx.fillStyle = '#312E81';
+      ctx.font = 'bold ' + Math.max(12, Math.round(w * 0.036)) + 'px sans-serif';
+      ctx.fillText('صفحه ' + faNum(curPage) + ' از ' + faNum(totalPages), w / 2, Math.round(w * 0.14) + 22);
+      /* Body lines */
+      ctx.fillStyle = '#1E293B';
+      ctx.font = Math.max(12, Math.round(w * 0.034)) + 'px sans-serif';
+      ctx.textAlign = 'right';
+      var y = Math.round(w * 0.28);
+      var maxLineW = w - 48;
+      for(var i = 0; i < linesArr.length && y < h - 46; i++){
+        var words = String(linesArr[i]).split(' ');
+        var line = '';
+        for(var j = 0; j < words.length; j++){
+          var test = line ? (line + ' ' + words[j]) : words[j];
+          if(ctx.measureText(test).width > maxLineW && line){
+            ctx.fillText(line, w - 24, y);
+            y += Math.max(20, Math.round(w * 0.062));
+            line = words[j];
+          } else {
+            line = test;
+          }
+        }
+        if(line && y < h - 46){
+          ctx.fillText(line, w - 24, y);
+          y += Math.max(22, Math.round(w * 0.068));
+        }
+      }
+      if(subtitle){
+        ctx.fillStyle = '#64748B';
+        ctx.font = Math.max(11, Math.round(w * 0.029)) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(subtitle, w / 2, h - 22);
+      }
+    }
+
+    function renderBinaryPage(){
+      var canvas = $('pdfCanvas'); if(!canvas) return;
+      if(parsedInfo.jpegs.length >= curPage){
+        var jpegBytes = parsedInfo.jpegs[curPage - 1];
+        if(window._activePdfImgUrl){ try{ URL.revokeObjectURL(window._activePdfImgUrl); }catch(e){} }
+        var jBlob = new Blob([jpegBytes], { type:'image/jpeg' });
+        window._activePdfImgUrl = URL.createObjectURL(jBlob);
+        var img = new Image();
+        img.onload = function(){
+          var stage = $('pdfStage');
+          var baseW = Math.max(280, Math.min((stage && stage.clientWidth ? stage.clientWidth - 24 : 360), 680));
+          var w = Math.round(baseW * zoom);
+          var ratio = img.naturalHeight && img.naturalWidth ? (img.naturalHeight / img.naturalWidth) : 1.414;
+          var h = Math.round(w * ratio);
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          canvas.style.width = w + 'px';
+          canvas.style.height = h + 'px';
+          var ctx = canvas.getContext('2d');
+          if(ctx){
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+          }
+          if($('pdfRenderMode')) $('pdfRenderMode').textContent = 'نمایش صفحه‌به‌صفحه تصویر کتاب (آفلاین ✓)';
+        };
+        img.onerror = function(){
+          drawSheetCard([
+            'تصویر این صفحه در فرمت فشرده ذخیره شده است.',
+            'برای نمایش تمام‌کیفیت کتاب در نمایشگر بومی گوشی، دکمه سبز پایین را لمس کنید.'
+          ], cleanFile);
+        };
+        img.src = window._activePdfImgUrl;
+        return;
+      }
+      if(parsedInfo.texts.length >= curPage){
+        drawSheetCard([parsedInfo.texts[curPage - 1]], 'متن استخراج‌شده آفلاین از PDF');
+        if($('pdfRenderMode')) $('pdfRenderMode').textContent = 'نمایش متنی آفلاین PDF ✓';
+        return;
+      }
+      drawSheetCard([
+        'فایل کتاب با موفقیت در حافظه آفلاین ذخیره است (' + sizeTxt + ').',
+        'تعداد کل صفحات شناسایی‌شده: ' + faNum(totalPages) + ' صفحه',
+        'این نسخه PDF با فشرده‌سازی برداری ساخته شده است.',
+        'برای خواندن دقیق تمام فرمول‌ها و تصاویر رنگی در نمایشگر بومی گوشی اندروید، دکمه سبز «دانلود / باز کردن در نمایشگر گوشی» را لمس کنید.'
+      ], cleanFile + ' • بدون نیاز به اینترنت');
+      if($('pdfRenderMode')) $('pdfRenderMode').textContent = 'حالت ایمن اندروید (بدون کادر خاکستری iframe)';
+    }
+
+    function renderCurrentPage(){
+      updateToolbar();
+      if(pdfDoc && typeof pdfDoc.getPage === 'function'){
+        pdfDoc.getPage(curPage).then(function(page){
+          var canvas = $('pdfCanvas'); if(!canvas) return;
+          var stage = $('pdfStage');
+          var baseW = Math.max(280, Math.min((stage && stage.clientWidth ? stage.clientWidth - 24 : 360), 680));
+          var vp1 = page.getViewport({ scale: 1 });
+          var scale = (baseW / vp1.width) * zoom;
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          var vp = page.getViewport({ scale: scale * dpr });
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          canvas.style.width = Math.round(vp.width / dpr) + 'px';
+          canvas.style.height = Math.round(vp.height / dpr) + 'px';
+          var ctx = canvas.getContext('2d');
+          page.render({ canvasContext: ctx, viewport: vp });
+          if($('pdfRenderMode')) $('pdfRenderMode').textContent = 'رندر برداری PDF روی Canvas ✓';
+        }).catch(function(){ renderBinaryPage(); });
+        return;
+      }
+      renderBinaryPage();
+    }
+
+    buildShell();
+
+    /* Load binary into pdfjsLib (if present) or pure-JS offline Canvas PDF extractor */
+    function readBlobAsArrayBuffer(b, cb){
+      if(b && typeof b.arrayBuffer === 'function'){
+        b.arrayBuffer().then(cb).catch(function(){ cb(null); });
+        return;
+      }
+      try{
+        var fr = new FileReader();
+        fr.onload = function(){ cb(fr.result); };
+        fr.onerror = function(){ cb(null); };
+        fr.readAsArrayBuffer(b);
+      }catch(e){ cb(null); }
+    }
+
+    readBlobAsArrayBuffer(blob, function(ab){
+      if(ab && window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function'){
+        try{
+          window.pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise.then(function(doc){
+            pdfDoc = doc;
+            totalPages = doc.numPages || 1;
+            curPage = Math.max(1, Math.min(totalPages, startPage));
+            renderCurrentPage();
+          }).catch(function(){
+            parsedInfo = inspectPdfBinary(new Uint8Array(ab));
+            totalPages = parsedInfo.pageCount;
+            curPage = Math.max(1, Math.min(totalPages, startPage));
+            renderCurrentPage();
+          });
+          return;
+        }catch(e){}
+      }
+      if(ab){
+        parsedInfo = inspectPdfBinary(new Uint8Array(ab));
+        totalPages = parsedInfo.pageCount;
+      }
+      curPage = Math.max(1, Math.min(totalPages, startPage));
+      renderCurrentPage();
+    });
   });
 }
 window.openPdfViewer = openPdfViewer;
@@ -4252,18 +4638,81 @@ function generateGeminiPersianAudio(text, apiKey, cb){
     })
     .catch(function(){ cb(null); });
 }
+function loadSpeechVoicesSafe(cb){
+  try{
+    if(!window.speechSynthesis){ cb([]); return; }
+    var vs = window.speechSynthesis.getVoices() || [];
+    if(vs.length){ cb(vs); return; }
+    var settled = false;
+    var timer = setTimeout(function(){
+      if(settled) return; settled = true;
+      var retry = [];
+      try{ retry = window.speechSynthesis.getVoices() || []; }catch(e){}
+      cb(retry);
+    }, 260);
+    var prev = window.speechSynthesis.onvoiceschanged;
+    window.speechSynthesis.onvoiceschanged = function(){
+      if(settled) return; settled = true;
+      clearTimeout(timer);
+      var loaded = [];
+      try{ loaded = window.speechSynthesis.getVoices() || []; }catch(e){}
+      try{ window.speechSynthesis.onvoiceschanged = prev || null; }catch(e){}
+      cb(loaded);
+    };
+  }catch(e){ cb([]); }
+}
+function pickBestSpeechVoice(voices, preferredVoice){
+  var vs = voices || [];
+  if(!vs.length) return { voice: null, isFaOrAr: false };
+  var wantFemale = (preferredVoice || getSelectedMsVoice()) === 'fa-IR-DilaraNeural';
+  var nameHint = wantFemale ? /dilara|female|woman|girl|sara|zahra|mina/i : /farid|male|man|boy|ali|reza|amir/i;
+  var faList = [], arList = [];
+  for(var i=0;i<vs.length;i++){
+    var lg = vs[i].lang || '';
+    if(/^fa/i.test(lg)) faList.push(vs[i]);
+    else if(/^ar/i.test(lg)) arList.push(vs[i]);
+  }
+  if(faList.length){
+    for(var f1=0;f1<faList.length;f1++){
+      if(/microsoft|neural|natural/i.test(faList[f1].name || '') && nameHint.test(faList[f1].name || '')) return { voice: faList[f1], isFaOrAr: true };
+    }
+    for(var f2=0;f2<faList.length;f2++){
+      if(/microsoft|neural|natural/i.test(faList[f2].name || '')) return { voice: faList[f2], isFaOrAr: true };
+    }
+    for(var f3=0;f3<faList.length;f3++){
+      if(nameHint.test(faList[f3].name || '')) return { voice: faList[f3], isFaOrAr: true };
+    }
+    return { voice: faList[0], isFaOrAr: true };
+  }
+  if(arList.length){
+    for(var a1=0;a1<arList.length;a1++){
+      if(/microsoft|neural|natural/i.test(arList[a1].name || '')) return { voice: arList[a1], isFaOrAr: true };
+    }
+    return { voice: arList[0], isFaOrAr: true };
+  }
+  for(var d=0;d<vs.length;d++){
+    if(vs[d].localService && vs[d].default) return { voice: vs[d], isFaOrAr: false };
+  }
+  return { voice: vs[0], isFaOrAr: false };
+}
 function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress, cacheKey){
   if(!state.sound) toast('صدای تدریس وصل شد 🔊');
   stopAllSpeech();
   var mySeq = activeTtsSeqId;
-  var chunks = splitTtsChunks(text, 160);
+  var chunks = splitTtsChunks(text, 150);
   if(!chunks.length){ onError && onError(); return; }
   var voiceName = getSelectedMsVoice();
   var voiceLbl = getMsVoiceLabel(voiceName);
-  var localV = findPersianOrArabicVoice(voiceName);
   var isOnline = (typeof navigator === 'undefined' || navigator.onLine !== false);
   var baseKey = cacheKey || ('tts_' + String(text || '').slice(0, 28));
   var msCacheKey = getMsCacheKey(baseKey, voiceName);
+  var startChimePlayed = false;
+
+  function playStartChimeOnce(){
+    if(startChimePlayed) return;
+    startChimePlayed = true;
+    playMelodicCue(0);
+  }
 
   function markCacheBadges(){
     var ids = ['audCacheBadge', 'trCacheBadge'];
@@ -4304,66 +4753,101 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
         }
       };
       a.onended = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onDone && onDone(); } };
-      a.onerror = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); runAudibleCueKaraoke(); } };
-      onStatus && onStatus(label || 'در حال پخش صدای ذخیره‌شده آفلاین ✓');
+      a.onerror = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); runStep2SpeechOrOnline(); } };
+      onStatus && onStatus(label || 'در حال پخش فایل صوتی آفلاین ✓');
       var pr = a.play();
-      if(pr && typeof pr.catch === 'function') pr.catch(function(){ runAudibleCueKaraoke(); });
-    }catch(e){ runAudibleCueKaraoke(); }
+      if(pr && typeof pr.catch === 'function') pr.catch(function(){ runStep2SpeechOrOnline(); });
+    }catch(e){ runStep2SpeechOrOnline(); }
   }
 
-  function runAudibleCueKaraoke(){
-    var idx = 0;
-    highlightKaraokeParagraph(0);
-    onProgress && onProgress(0, chunks.length);
-    playMelodicCue(0);
-    onStatus && onStatus('پخش آفلاین با ریتم صوتی و هایلایت هم‌زمان خط‌به‌خط...');
-    var ms = Math.max(1600, Math.round(3000 / (speed || 1)));
+  /* Last-resort silent karaoke reading mode (SINGLE soft start chime — zero per-sentence beeping!) */
+  function runGentleKaraokeOnly(startIdx, noteMsg){
+    var idx = startIdx || 0;
+    highlightKaraokeParagraph(idx);
+    onProgress && onProgress(idx, chunks.length);
+    playStartChimeOnce();
+    onStatus && onStatus(noteMsg || 'صدای فارسی روی این دستگاه پیدا نشد؛ هایلایت خط‌به‌خط فعال است (فایل MP3 اضافه کنید یا اینترنت را وصل کنید).');
+    var ms = Math.max(2000, Math.round(3600 / (speed || 1)));
     karaokeTimer = setInterval(function(){
       if(mySeq !== activeTtsSeqId){ clearKaraokeHighlight(); return; }
       idx++;
       if(idx >= chunks.length){
         clearKaraokeHighlight();
-        playMelodicCue(5);
         onDone && onDone();
         return;
       }
-      playMelodicCue(idx);
       onProgress && onProgress(idx, chunks.length);
       highlightKaraokeParagraph(idx);
     }, ms);
   }
 
-  function speakNative(startIdx){
-    if(!window.speechSynthesis || !localV) return false;
-    try{
-      var u = new SpeechSynthesisUtterance(chunks.slice(startIdx || 0).join(' '));
-      u.voice = localV; u.lang = localV.lang || 'fa-IR'; u.rate = speed || 1;
-      var kIdx = startIdx || 0;
-      onProgress && onProgress(kIdx, chunks.length);
-      highlightKaraokeParagraph(kIdx);
-      playMelodicCue(0);
-      karaokeTimer = setInterval(function(){
-        if(mySeq !== activeTtsSeqId){ clearKaraokeHighlight(); return; }
-        kIdx = Math.min(chunks.length - 1, kIdx + 1);
-        onProgress && onProgress(kIdx, chunks.length);
-        highlightKaraokeParagraph(kIdx);
-      }, Math.max(1800, Math.round(3400 / (speed || 1))));
-      u.onend = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); onDone && onDone(); } };
-      u.onerror = function(){ if(mySeq === activeTtsSeqId){ clearKaraokeHighlight(); runAudibleCueKaraoke(); } };
-      window.speechSynthesis.speak(u);
-      onStatus && onStatus('در حال پخش آفلاین با صدای دستگاه (' + (localV.name || 'فارسی') + ')...');
-      return true;
-    }catch(e){ return false; }
-  }
-
-  function proceedOnlineOrFallback(){
-    if(mySeq !== activeTtsSeqId) return;
-    if(!isOnline){
-      if(speakNative(0)) return;
-      runAudibleCueKaraoke();
+  /* Chunk-by-chunk SpeechSynthesisUtterance with live synchronized karaoke highlighting */
+  function speakWithDeviceChunks(voiceObj, startIdx, onFail){
+    if(!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined'){
+      onFail && onFail();
       return;
     }
-    var idx = 0;
+    var idx = startIdx || 0;
+    playStartChimeOnce();
+    var spokeAny = false;
+    function nextChunk(){
+      if(mySeq !== activeTtsSeqId) return;
+      if(idx >= chunks.length){
+        clearKaraokeHighlight();
+        onDone && onDone();
+        return;
+      }
+      try{
+        var u = new window.SpeechSynthesisUtterance(chunks[idx]);
+        if(voiceObj){
+          u.voice = voiceObj;
+          u.lang = voiceObj.lang || 'fa-IR';
+        } else {
+          u.lang = 'fa-IR';
+        }
+        u.rate = speed || 1;
+        u.pitch = voiceName === 'fa-IR-DilaraNeural' ? 1.05 : 0.94;
+        onProgress && onProgress(idx, chunks.length);
+        highlightKaraokeParagraph(idx);
+        var labelName = voiceObj && voiceObj.name ? voiceObj.name : 'فارسی دستگاه';
+        onStatus && onStatus('در حال خواندن درس با صدای ' + labelName + ' (بخش ' + faNum(idx + 1) + ' از ' + faNum(chunks.length) + ')');
+        var progressed = false;
+        var guardTimer = setTimeout(function(){
+          if(mySeq !== activeTtsSeqId || progressed) return;
+          if(!spokeAny && !(window.speechSynthesis && window.speechSynthesis.speaking)){
+            try{ window.speechSynthesis.cancel(); }catch(e){}
+            onFail && onFail();
+          }
+        }, 1800);
+        u.onstart = function(){ progressed = true; spokeAny = true; clearTimeout(guardTimer); };
+        u.onend = function(){
+          clearTimeout(guardTimer);
+          if(mySeq !== activeTtsSeqId) return;
+          progressed = true;
+          spokeAny = true;
+          idx++;
+          nextChunk();
+        };
+        u.onerror = function(){
+          clearTimeout(guardTimer);
+          if(mySeq !== activeTtsSeqId) return;
+          if(!spokeAny){ onFail && onFail(); }
+          else { idx++; nextChunk(); }
+        };
+        window.speechSynthesis.speak(u);
+      }catch(e){
+        onFail && onFail();
+      }
+    }
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    nextChunk();
+  }
+
+  /* Online Persian Audio Stream (MP3 chunks via <audio>) */
+  function speakOnlinePersianStream(startIdx, onFail){
+    if(!isOnline){ onFail && onFail(); return; }
+    var idx = startIdx || 0;
+    playStartChimeOnce();
     function playNext(){
       if(mySeq !== activeTtsSeqId) return;
       if(idx >= chunks.length){ clearKaraokeHighlight(); onDone && onDone(); return; }
@@ -4374,45 +4858,71 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
       activeAudioEl = a;
       onProgress && onProgress(idx, chunks.length);
       highlightKaraokeParagraph(idx);
-      onStatus && onStatus('در حال پخش صوتی معلم (بخش '+faNum(idx+1)+' از '+faNum(chunks.length)+')...');
+      onStatus && onStatus('در حال پخش صوتی آنلاین معلم (بخش '+faNum(idx+1)+' از '+faNum(chunks.length)+')...');
       a.onended = function(){ if(mySeq !== activeTtsSeqId) return; idx++; playNext(); };
-      a.onerror = function(){
-        if(mySeq !== activeTtsSeqId) return;
-        if(speakNative(idx)) return;
-        runAudibleCueKaraoke();
-      };
+      a.onerror = function(){ if(mySeq !== activeTtsSeqId) return; onFail && onFail(idx); };
       var p = a.play();
-      if(p && typeof p.catch === 'function') p.catch(function(){ if(mySeq === activeTtsSeqId && a.onerror) a.onerror(); });
+      if(p && typeof p.catch === 'function') p.catch(function(){ if(mySeq === activeTtsSeqId) onFail && onFail(idx); });
     }
     playNext();
   }
 
-  function runStep2NeuralSynthesis(){
-    if(!isOnline){ proceedOnlineOrFallback(); return; }
-    onStatus && onStatus('در حال ساخت صدای طبیعی ' + voiceLbl + ' و ذخیره آفلاین...');
-    generateMicrosoftNeuralAudio(text, voiceName, speed, mySeq, function(msBlob){
+  /* Step 2: Check speechSynthesis voices (fa, ar, or local device voice) with voiceschanged wait */
+  function runStep2SpeechOrOnline(){
+    loadSpeechVoicesSafe(function(voices){
       if(mySeq !== activeTtsSeqId) return;
-      if(msBlob){
-        saveCachedLessonAudio(msCacheKey, msBlob, function(ok){ if(ok) markCacheBadges(); });
-        playBlobAud(msBlob, 'صدای طبیعی ' + voiceLbl + ' پخش و برای همیشه آفلاین ذخیره شد ✓');
-        return;
-      }
-      /* Optional backup: user-provided Gemini key if set locally */
-      var gemKey = '';
-      try{ gemKey = (localStorage.getItem('ninth_grade_gemini_key') || '').trim(); }catch(e){}
-      if(gemKey){
-        generateGeminiPersianAudio(text, gemKey, function(gBlob){
-          if(mySeq !== activeTtsSeqId) return;
-          if(gBlob){
-            saveCachedLessonAudio(msCacheKey, gBlob, function(ok){ if(ok) markCacheBadges(); });
-            playBlobAud(gBlob, 'صدای طبیعی فارسی پخش و آفلاین ذخیره شد ✓');
-          } else {
-            proceedOnlineOrFallback();
-          }
+      var pick = pickBestSpeechVoice(voices, voiceName);
+
+      /* If device has a real Persian/Arabic voice, speak aloud immediately with zero delay & live karaoke! */
+      if(pick.isFaOrAr && pick.voice){
+        speakWithDeviceChunks(pick.voice, 0, function(){
+          speakOnlinePersianStream(0, function(){
+            runGentleKaraokeOnly(0);
+          });
         });
         return;
       }
-      proceedOnlineOrFallback();
+
+      /* If online and no local fa/ar voice, try MS Neural / optional Gemini key / online Persian stream first */
+      if(isOnline){
+        onStatus && onStatus('در حال اتصال به صدای طبیعی ' + voiceLbl + '...');
+        var gemKey = '';
+        try{ gemKey = (localStorage.getItem('ninth_grade_gemini_key') || '').trim(); }catch(e){}
+        if(gemKey){
+          generateGeminiPersianAudio(text, gemKey, function(gBlob){
+            if(mySeq !== activeTtsSeqId) return;
+            if(gBlob){
+              saveCachedLessonAudio(msCacheKey, gBlob, function(ok){ if(ok) markCacheBadges(); });
+              playBlobAud(gBlob, 'صدای طبیعی فارسی پخش و آفلاین ذخیره شد ✓');
+            } else {
+              speakOnlinePersianStream(0, function(failIdx){
+                speakWithDeviceChunks(null, failIdx || 0, function(){ runGentleKaraokeOnly(failIdx || 0); });
+              });
+            }
+          });
+          return;
+        }
+        generateMicrosoftNeuralAudio(text, voiceName, speed, mySeq, function(msBlob){
+          if(mySeq !== activeTtsSeqId) return;
+          if(msBlob){
+            saveCachedLessonAudio(msCacheKey, msBlob, function(ok){ if(ok) markCacheBadges(); });
+            playBlobAud(msBlob, 'صدای طبیعی ' + voiceLbl + ' پخش و آفلاین ذخیره شد ✓');
+            return;
+          }
+          speakOnlinePersianStream(0, function(failIdx){
+            /* Last try: Android WebView often speaks fa-IR even when getVoices() is empty */
+            speakWithDeviceChunks(pick.voice || null, failIdx || 0, function(){
+              runGentleKaraokeOnly(failIdx || 0);
+            });
+          });
+        });
+        return;
+      }
+
+      /* Offline fallback: attempt device speechSynthesis (lang='fa-IR'), then gentle single-chime karaoke */
+      speakWithDeviceChunks(pick.voice || null, 0, function(){
+        runGentleKaraokeOnly(0);
+      });
     });
   }
 
@@ -4436,8 +4946,7 @@ function playPersianTtsChunks(text, speed, onStatus, onDone, onError, onProgress
           playBlobAud(msCachedBlob, 'در حال پخش صدای آفلاین ' + voiceLbl + ' ✓');
           return;
         }
-        /* Step 2: Microsoft Neural TTS online + auto-cache forever */
-        runStep2NeuralSynthesis();
+        runStep2SpeechOrOnline();
       });
     });
   });
